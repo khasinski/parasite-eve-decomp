@@ -329,6 +329,7 @@ def host_unit(*names: str, path: pathlib.Path | None = None, prefix: str = "",
     path = path or find_definition(names[0], under)
     text = preprocess(path, prefix, include_dirs)
     text = _HOST_U_LONG.sub("typedef unsigned int u_long;", text)
+    text = _MAX_ALIGN_T.sub("", text)
     text = _STATIC_ASSERT.sub("", text)
     text = _REGISTER_PIN.sub("", text)
     text = _SECTION_ATTR.sub("", text)
@@ -418,6 +419,12 @@ _LIBC_PROTOTYPE = re.compile(
     + r")\s*\([^;{}()]*\)\s*;", re.M)
 
 
+# GCC's <stddef.h> defines max_align_t as an unnamed struct. Preprocessed text
+# would carry that definition into a harness that includes the header again,
+# which is a conflicting type. No unit uses it, so leave it out.
+_MAX_ALIGN_T = re.compile(r"typedef\s+struct\s*\{[^{}]*\}\s*max_align_t\s*;")
+
+
 def _host_libc_prototypes(text: str) -> str:
     return _LIBC_PROTOTYPE.sub(lambda m: _HOST_LIBC[m.group(1)], text)
 
@@ -445,6 +452,7 @@ def host_source(source: str, include_dirs=(), cwd: pathlib.Path | None = None) -
     if result.returncode != 0:
         raise RuntimeError(result.stderr)
     text = _HOST_U_LONG.sub("typedef unsigned int u_long;", result.stdout)
+    text = _MAX_ALIGN_T.sub("", text)
     text = _STATIC_ASSERT.sub("", text)
     text = _REGISTER_PIN.sub("", text)
     text = _SECTION_ATTR.sub("", text)
