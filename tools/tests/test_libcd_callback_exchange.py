@@ -6,6 +6,8 @@ import subprocess
 import tempfile
 import unittest
 
+from tools.tests.csource import provide_main_symbols
+
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 # Entire sys_2 TU at 0x8007A3CC (SYS.OBJ part 2, CdFlush to CdDataSync).
@@ -26,11 +28,12 @@ class LibcdCallbackExchangeTests(unittest.TestCase):
                 subprocess.run(["tools/scripts/cc.sh", f"src/main/psyq/libcd/{name}.c", str(obj)],
                                cwd=ROOT, check=True, capture_output=True)
                 linker_script = work / "code.ld"
-                linker_script.write_text(script)
+                linker_script.write_text(provide_main_symbols() + script)
                 subprocess.run(["mipsel-none-elf-ld", "-T", str(linker_script),
                                 str(obj), "-o", str(elf)], check=True)
                 subprocess.run(["mipsel-none-elf-objcopy", "-O", "binary",
                                 "--only-section=.text", str(elf), str(data)], check=True)
-                code = data.read_bytes()
+                # The unit has since been merged with the code after it.
+                code = data.read_bytes()[:size]
                 self.assertEqual(len(code), size)
                 self.assertEqual(hashlib.sha256(code).hexdigest(), digest)

@@ -254,7 +254,7 @@ void Battle_UpdateEntityFacing(BattleEntity *entity)
             core->previous_delta = entity->animStep;
         }
     }
-    direction = (s16)Battle_CalcRelativeAngle(D_8009D254, entity);
+    direction = (s16)Battle_CalcRelativeAngle(g_PlayerActor, entity);
     if (direction > 0x400) {
         if (direction < 0xC00) {
             Entity_SetActionMode(entity, 1);
@@ -283,7 +283,7 @@ void Battle_UpdateEntityFacing(BattleEntity *entity)
         core->motion.amplitude = 0x190;
         break;
     }
-    phase = (u16)D_8009D254->facingAngle + 0x800;
+    phase = (u16)g_PlayerActor->facingAngle + 0x800;
     motion->angle = phase;
     value = rsin((s16)phase);
     entity->posX.fixed += (motion->amplitude * value) << 4;
@@ -418,7 +418,7 @@ void Battle_StepEntityAnimState(BattleEntity *entity) {
         iter = (BattleEntity *)g_FieldActorListHead;
         all_done = 1;
         while (iter != 0) {
-            if (iter != D_8009D254 && iter->core != 0) {
+            if (iter != g_PlayerActor && iter->core != 0) {
                 all_done = 0;
             }
             iter = iter->next;

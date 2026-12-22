@@ -42,7 +42,7 @@ int FieldFx_CosineEmitter(int mode, RenderSparkEmitter *state)
     switch (mode) {
     case 0:
         state->phase = rand();
-        FieldFx_GetActorPosition((char *)D_8009D254, 0, &state->position.x);
+        FieldFx_GetActorPosition((char *)g_PlayerActor, 0, &state->position.x);
         return FieldFx_InitCallbackList(g_FieldFxActiveTaskSlot->end, 8, 24, (FieldFxTaskCallback)FieldFx_CosineEffect);
     case 1:
         if (g_FieldFxCurrentAge < 51) {
@@ -103,7 +103,7 @@ int FieldFx_SineEmitter(int mode, RenderSineEmitter *state)
     switch (mode) {
     case 0:
         state->phase = rand();
-        FieldFx_GetActorPosition((char *)D_8009D254, 0, &state->position.x);
+        FieldFx_GetActorPosition((char *)g_PlayerActor, 0, &state->position.x);
         return FieldFx_InitCallbackList(g_FieldFxActiveTaskSlot->end, 16, 16,
                              (FieldFxTaskCallback)FieldFx_SineSweepTriangle);
     case 1:
@@ -136,7 +136,7 @@ void FieldFx_DrawDiamondOutline(GteShortVector *position, int x, int y, int angl
     GteShortVector center, p0, p1, p2, p3;
     RenderLinePacket *line;
     int r, g, b, dx, dy;
-    line = (RenderLinePacket *)(D_800B0E38.packets[g_ActiveDrawSlot] + g_DrawPacketOffset);
+    line = (RenderLinePacket *)(g_OtBufferPrefix.packets[g_ActiveDrawSlot] + g_DrawPacketOffset);
     g_DrawPacketOffset += 64;
     gte_lwc2_0_0(position);
     gte_lwc2_1_4(position);
@@ -165,7 +165,7 @@ void FieldFx_DrawDiamondOutline(GteShortVector *position, int x, int y, int angl
     line->r = r; line->g = g; line->b = b; \
     line->x0 = a.x; line->y0 = a.y; \
     line->x1 = z.x; line->y1 = z.y; \
-    FieldFx_LinkBlendedPacket(D_800B0E38.ordering[g_ActiveDrawSlot] + 4, line, depth)
+    FieldFx_LinkBlendedPacket(g_OtBufferPrefix.ordering[g_ActiveDrawSlot] + 4, line, depth)
     EDGE(p0, p1);
     line++;
     EDGE(p1, p2);
@@ -253,7 +253,7 @@ int FieldFx_RingFlash(int mode, RenderSparkEmitter *state)
     case 0:
         state->phase = g_SparkEmitterPhaseSeed;
         g_SparkEmitterPhaseSeed += 1365;
-        FieldFx_GetActorPosition((char *)D_8009D254, 0, &state->position.x);
+        FieldFx_GetActorPosition((char *)g_PlayerActor, 0, &state->position.x);
         state->position.y -= 100;
         state->position.x += rcos(state->phase) * 300 / 4096;
         state->position.z += rsin(state->phase) * 300 / 4096;
@@ -362,7 +362,7 @@ int FieldFx_TwinModelEffect(int mode, FieldFxTwinModel *state)
         state->angle = rand();
         state->stage = 0;
         state->timer = 0;
-        FieldFx_GetActorPosition((char *)D_8009D254, 1, &state->position.x);
+        FieldFx_GetActorPosition((char *)g_PlayerActor, 1, &state->position.x);
         FieldFx_ModelScrollUv((union FieldTexturedModel *)D_800F3418, 0, 0);
         FieldFx_ModelScrollUv((union FieldTexturedModel *)g_FieldFxTwinModelB, 0, 0);
         break;
@@ -506,7 +506,7 @@ int FieldFx_RisingJitterEmitter(int mode, GteShortVector *state)
     GteShortVector *particle;
     switch (mode) {
     case 0:
-        FieldFx_GetActorPosition((char *)D_8009D254, 0, &state->x);
+        FieldFx_GetActorPosition((char *)g_PlayerActor, 0, &state->x);
         return FieldFx_InitCallbackList(g_FieldFxActiveTaskSlot->end, 8, 20,
                             (FieldFxTaskCallback)FieldFx_RisingJitterSprite);
     case 1:
@@ -571,7 +571,7 @@ int FieldFx_DriftingEmitter(int mode, GteShortVector *state)
     GteShortVector *particle;
     switch (mode) {
     case 0:
-        FieldFx_GetActorPosition((char *)D_8009D254, 1, &state->x);
+        FieldFx_GetActorPosition((char *)g_PlayerActor, 1, &state->x);
         return FieldFx_InitCallbackList(g_FieldFxActiveTaskSlot->end, 8, 20,
                             (FieldFxTaskCallback)FieldFx_DriftingEffect);
     case 1:
@@ -637,7 +637,7 @@ int FieldFx_TiltingSpriteEmitter(int mode, RenderSparkEmitter *state)
     switch (mode) {
     case 0:
         state->phase = rand();
-        FieldFx_GetActorPosition((char *)D_8009D254, 0, &state->position.x);
+        FieldFx_GetActorPosition((char *)g_PlayerActor, 0, &state->position.x);
         return FieldFx_InitCallbackList(g_FieldFxActiveTaskSlot->end, 16, 16,
                             (FieldFxTaskCallback)FieldFx_TiltingSprite);
     case 1:
@@ -690,7 +690,7 @@ int FieldFx_StarFanRingGlow(int mode, RenderSparkEmitter *state)
     switch (mode) {
     case 0:
         state->phase = rand();
-        FieldFx_GetActorPosition((char *)D_8009D254, 1, &state->position.x);
+        FieldFx_GetActorPosition((char *)g_PlayerActor, 1, &state->position.x);
         state->position.y -= 510;
         return 0;
     case 1:
@@ -782,7 +782,7 @@ int FieldFx_ConvergingEmitter(int mode, RenderConvergingEmitter *state)
     RenderConvergingSprite *particle;
     switch (mode) {
     case 0:
-        FieldFx_GetActorPosition((char *)D_8009D254, 1, &state->position.x);
+        FieldFx_GetActorPosition((char *)g_PlayerActor, 1, &state->position.x);
         state->target.x = state->position.x;
         state->target.y = state->position.y;
         state->target.z = state->position.z;
@@ -892,7 +892,7 @@ int FieldFx_SettlingEmitter(int mode, GteShortVector *state)
     int draw_mode;
     switch (mode) {
     case 0:
-        FieldFx_GetActorPosition((char *)D_8009D254, 1, &state->x);
+        FieldFx_GetActorPosition((char *)g_PlayerActor, 1, &state->x);
         return FieldFx_InitCallbackList(g_FieldFxActiveTaskSlot->end, 16, 32,
                             (FieldFxTaskCallback)FieldFx_SettlingSprite);
     case 1:
@@ -910,9 +910,9 @@ int FieldFx_SettlingEmitter(int mode, GteShortVector *state)
         if (g_FieldFxCurrentAge >= 86) return 1;
         break;
     case 2:
-        position.x = D_8009D254->renderObject.matrices[19].translation[0];
-        position.y = D_8009D254->renderObject.matrices[19].translation[1];
-        position.z = D_8009D254->renderObject.matrices[19].translation[2];
+        position.x = g_PlayerActor->renderObject.matrices[19].translation[0];
+        position.y = g_PlayerActor->renderObject.matrices[19].translation[1];
+        position.z = g_PlayerActor->renderObject.matrices[19].translation[2];
         g_SettlingSpriteAnchor.x = position.x;
         g_SettlingSpriteAnchor.y = position.y;
         g_SettlingSpriteAnchor.z = position.z;
@@ -1398,7 +1398,7 @@ int FieldFx_RotatingEffect(int mode) {
         break;
     case 2:
         g_FieldFxSpriteParams.depth = 0;
-        FieldFx_GetActorPosition((char *)D_8009D254, 1, &position.x);
+        FieldFx_GetActorPosition((char *)g_PlayerActor, 1, &position.x);
         position.y -= 300;
         FieldFx_SampleColorTrack(g_RotatingEffectColorTrack, &color, g_FieldFxCurrentAge);
         rotation.x = 1024;
@@ -1438,7 +1438,7 @@ int FieldFx_PointEmitter(int mode, FieldFxEmitter *state) {
             return 1;
         break;
     case 2:
-        FieldFx_GetActorPosition((char *)D_8009D254, 1, g_SpinningModelAnchorA);
+        FieldFx_GetActorPosition((char *)g_PlayerActor, 1, g_SpinningModelAnchorA);
         break;
     }
     return 0;

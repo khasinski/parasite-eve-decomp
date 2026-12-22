@@ -17,12 +17,12 @@ class ScaledLayerPair(unittest.TestCase):
     def test_target_layout(self):
         unit = find_definition(FUNCTION, ROOM)
         source = unit.read_text() + r'''
-typedef char layout[sizeof(Vector)==8 && sizeof(Effect)==12 && sizeof(int)==4 &&
+typedef char layout[sizeof(Vector)==8 && sizeof(RoomM273ScaledLayerEffect)==12 && sizeof(int)==4 &&
     (unsigned long)&((Vector *)0)->x==0 &&
     (unsigned long)&((Vector *)0)->y==2 &&
     (unsigned long)&((Vector *)0)->z==4 &&
     (unsigned long)&((Vector *)0)->pad==6 &&
-    (unsigned long)&((Effect *)0)->parameter==8 ? 1:-1];
+    (unsigned long)&((RoomM273ScaledLayerEffect *)0)->parameter==8 ? 1:-1];
 '''
         with tempfile.TemporaryDirectory() as directory:
             result = psx_compile(source, pathlib.Path(directory) / 'layout.o', unit)
@@ -35,7 +35,7 @@ int g_FieldFxCurrentAge;
 GteSineWord rcossin_tbl[4096];
 RoomFloorY g_RoomFloorY[1];
 unsigned char g_RoomM273BlackColor[4];
-static Effect input,original;
+static RoomM273ScaledLayerEffect input,original;
 static Vector *savedPosition,*savedRotation;
 static int calls,frame,wantedSize,wantedShade;
 void FieldFx_DrawStarFan(struct GteShortVector *p,int w,int h,int count,struct GteRotation *rotation,int sx,int sy,

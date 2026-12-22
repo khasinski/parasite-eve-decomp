@@ -22,7 +22,9 @@
 #include "pe1/menu_state.h"
 #include "pe1/menu_widget.h"
 #include "pe1/text.h"
+#ifndef VERSION_JP
 #include "m2c_macros.h"
+#endif
 
 /* COMMON supplies small-data metadata to MASPSX: these words are reached
  * through $gp, every other extern stays absolute. */
@@ -33,6 +35,27 @@ int g_InvSwapTargetIndex;
 ItemDataRecord *g_MenuActionItemData;
 int g_MenuEquipSwapSkipRestore;
 int g_MenuItemContextFlag;
+#ifdef VERSION_JP
+int g_MenuEquipSwapSource;
+ItemDataRecord *g_MenuSelectedItemData;
+int g_MenuItemDiscardMode;
+int g_MenuSelectionLocked;
+int g_MenuActionSubmenuOpen;
+int g_MenuEquipMode;
+int g_MenuLayoutLocked;
+int g_MenuItemUseMode;
+int g_MenuItemRenameMode;
+int g_MenuItemSelectFlag;
+int g_MenuInputPausePending;
+int g_MenuMemCardConfirmPending;
+MenuWidgetNode *g_MenuActiveWidget;
+int g_MenuBattleStatusOverlayActive;
+int g_MenuActiveItemList;
+int g_InvItemUsableFlag;
+int g_McDialogMode;
+
+#define NULL ((void *)0)
+#endif
 
 /* Builders that open the equip screen (weapon and armor lists) and the
  * inventory swap screen, the equip-mode getter and the equip list container
@@ -372,7 +395,9 @@ int Menu_InventoryPageNavHandler(MenuWidgetNode *root, unsigned int flags) {
     return 1;
 }
 
+#ifndef VERSION_JP
 #define NULL ((void *)0)
+#endif
 void Menu_DrawSkillSelectionList(int arg0);
 
 void Menu_OpenSkillSelectionView(void) {
@@ -394,6 +419,7 @@ void Menu_DrawSkillItem(int arg0);
 void Menu_DrawSkillSelectionList(int arg0) {
     MenuWidget_DrawList((MenuWidgetNode *)arg0, Menu_DrawSkillItem);
 }
+#ifndef VERSION_JP
 #undef NULL
 
 #define NULL ((void *)0)
@@ -403,6 +429,7 @@ void Menu_DrawSkillSelectionList(int arg0) {
 
 int g_MenuEquipSwapSource;
 int g_MenuEquipSwapSkipRestore;
+#endif
 
 s32 Menu_HandleAyaInventorySelectionInput(s32 arg0, s32 arg1)
 {
@@ -445,20 +472,29 @@ void Menu_ProcessSwapReturnIfPending(void) {
         g_MenuEquipSwapSkipRestore = 0;
     }
 }
+#ifndef VERSION_JP
 #undef NULL
+#endif
 
 /* Item use/discard panel: creation, its input handler and the item name
  * header. Defines the selected item record and the discard flag. */
 
+#ifndef VERSION_JP
 #define NULL ((void *)0)
 ItemDataRecord *g_MenuSelectedItemData;
+#endif
 void Menu_DrawEquipStatsPanel(void);
 int Menu_HandleItemInput(int arg0, int arg1);
 void Menu_DrawEquipItemName(void);
 void Menu_DrawEquipItemIcon(void);
+#ifdef VERSION_JP
+void Menu_DrawSoundEffectList(MenuWidgetNode *node);
+void Menu_DrawEquipItemDetailPanel(MenuWidgetNode *node);
+#else
 M2C_UNK Menu_DrawSoundEffectList();
 M2C_UNK Menu_DrawEquipItemDetailPanel();
 int g_MenuItemDiscardMode;
+#endif
 void Draw_PrintRawText(u8 *arg0);
 
 void Menu_CreateItemUsePanel(int itemId) {
@@ -550,6 +586,7 @@ void Menu_DrawEquipItemName(void) {
     Draw_PrintRawText(Text_LookupTableC(g_MenuSelectedItemData->itemId - 1));
 }
 
+#ifndef VERSION_JP
 int g_MenuSelectionLocked;
 int g_MenuActionSubmenuOpen;
 int g_MenuEquipMode;
@@ -561,6 +598,7 @@ int g_MenuItemSelectFlag;
 int g_MenuInputPausePending;
 int g_MenuMemCardConfirmPending;
 
+#endif
 void Menu_DrawEquipItemIcon(void) {
     Draw_OffsetCursor(6, 6);
     Menu_CursorRenderData(g_MenuSelectedItemData);
@@ -582,11 +620,13 @@ void Menu_ResetStateFlags(void) {
 /* List renderers for the item, selectable equip-slot and context-action
  * lists, the action-option and equip-slot adapters, and the usable-item and
  * skill action-code lists. */
+#ifndef VERSION_JP
 
 MenuWidgetNode *g_MenuActiveWidget;
 int g_MenuBattleStatusOverlayActive;
 int g_MenuActiveItemList;
 int g_InvItemUsableFlag;
+#endif
 
 void Menu_DrawItemSlot(int index);
 void Menu_DrawSelectableEquipSlotRow(int index);
@@ -726,9 +766,11 @@ void Menu_DrawEquipSelectionList(MenuWidgetNode *node) {
 /* Item-slot availability, modifier, armor and memory-card port list draw
  * callbacks, and the port and save-slot selectability filters. */
 
+#ifndef VERSION_JP
 MenuWidgetNode *g_MenuActiveWidget;
 int g_McDialogMode;
 
+#endif
 void Draw_AllocColorQuad(int arg0, int arg1);
 void Menu_DrawModNameItem(int index);
 void Menu_DrawArmorListItem(int arg0);
@@ -809,6 +851,15 @@ int Menu_IsMemCardSlotCompatible(int arg0) {
     MemCardSaveSlot *ptr;
     int result;
 
+#ifdef VERSION_JP
+    if (g_McDialogMode == 0) {
+        ptr = MemCard_GetSlot(g_MenuActiveWidget->selected_base - 0x25, arg0);
+        result = ptr->state == MEMCARD_SLOT_OCCUPIED && ptr->titleStyleFlag == Save_GetTitleStyleFlag();
+    } else {
+        result = 1;
+    }
+
+#else
     if (g_McDialogMode != 0) {
         ptr = MemCard_GetSlot(g_MenuActiveWidget->selected_base - 0x25, arg0);
         result = ptr->state != MEMCARD_SLOT_UNAVAILABLE;
@@ -824,5 +875,6 @@ int Menu_IsMemCardSlotCompatible(int arg0) {
     }
 
 done:
+#endif
     return result;
 }

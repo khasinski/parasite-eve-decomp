@@ -11,6 +11,15 @@
  * addressed with trapping addi.
  */
 
+/* The two saved kernel hook addresses; macros do not reach into asm text. */
+#ifdef VERSION_JP
+#define PATCH_PAD_HOOK_0 "jtbl_800A2F88"
+#define PATCH_PAD_HOOK_1 "jtbl_800A2F8C"
+#else
+#define PATCH_PAD_HOOK_0 "jtbl_800A34C8"
+#define PATCH_PAD_HOOK_1 "jtbl_800A34CC"
+#endif
+
 PSYQ_ASM_OBJECT(LIBAPI, PATCH)
 
 PSYQ_ASM_FUNCTION(_patch_pad,
@@ -25,11 +34,11 @@ PSYQ_ASM_FUNCTION(_patch_pad,
     "    lw      $v0, 0x16C($v0)\n"
     "    addiu   $t1, $zero, 0xB\n"
     "    addi    $v1, $v0, 0x884\n"
-    "    lui     $at, %hi(jtbl_800A34C8)\n"
-    "    sw      $v1, %lo(jtbl_800A34C8)($at)\n"
+    "    lui     $at, %hi(" PATCH_PAD_HOOK_0 ")\n"
+    "    sw      $v1, %lo(" PATCH_PAD_HOOK_0 ")($at)\n"
     "    addi    $v1, $v0, 0x894\n"
-    "    lui     $at, %hi(jtbl_800A34CC)\n"
-    "    sw      $v1, %lo(jtbl_800A34CC)($at)\n"
+    "    lui     $at, %hi(" PATCH_PAD_HOOK_1 ")\n"
+    "    sw      $v1, %lo(" PATCH_PAD_HOOK_1 ")($at)\n"
     ".Lclear:\n"
     "    sw      $zero, 0x594($v0)\n"
     "    addiu   $v0, $v0, 0x4\n"

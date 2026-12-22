@@ -135,7 +135,7 @@ void Inv_SetActiveList(int mode, int *slot) {
     int value;
     int present;
     selection = slot;
-    entity = D_8009D254;
+    entity = g_PlayerActor;
     active = 0;
     if (entity) {
         value = (int)entity->core;
@@ -339,9 +339,9 @@ void BattleCmd_ChangeWeaponAndSync(int arg0) {
     ItemDataRecord *entry;
     int saved;
 
-    Battle_ApplySpellEffect(arg0, D_8009D254);
-    if (D_8009D254 != 0) {
-        current = D_8009D254->core;
+    Battle_ApplySpellEffect(arg0, g_PlayerActor);
+    if (g_PlayerActor != 0) {
+        current = g_PlayerActor->core;
         if (current != 0) {
             g_AyaHpCurrent[0] = current->curHP;
             if (current->action != 0) {
@@ -391,8 +391,8 @@ int BattleCmd_CommitAmmoAndUpdate(void *out) {
     int saved;
     int result;
 
-    if (D_8009D254 != 0) {
-        current = D_8009D254->core;
+    if (g_PlayerActor != 0) {
+        current = g_PlayerActor->core;
         if (current != 0) {
             g_AyaSaveState.current_hp = current->curHP;
             if (current->action != 0) {

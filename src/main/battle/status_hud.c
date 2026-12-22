@@ -370,7 +370,7 @@ void Battle_DrawStatusOverlay(RenderObjectEntity *object, int mode, int outOfRan
             packet->x = g_BattleStatusBarTiles[slot * 3].x0 + 0x1C;
             packet->y = g_BattleStatusBarTiles[slot * 3].y0 + 8;
             /* Keep this assignment at the call to preserve the original schedule. */
-            AddPrim((unsigned int *)D_800B0E38.ordering[slot] + 4,
+            AddPrim((unsigned int *)g_OtBufferPrefix.ordering[slot] + 4,
                     (unsigned int *)((packetTagBase = packetBase - 8) + packetOffset));
             Battle_DrawStatusValue((s16)entityId, 0x12);
             break;
@@ -451,7 +451,7 @@ void Battle_BuildStatusPrimHeader(RenderObjectEntity *object, s8 outOfRange)
     STATUS_POINTER_TRI->y1 = projected[1].y;
     STATUS_POINTER_TRI->x2 = projected[2].x;
     STATUS_POINTER_TRI->y2 = projected[2].y;
-    AddPrim((unsigned int *)D_800B0E38.ordering[g_ActiveDrawSlot] + 5,
+    AddPrim((unsigned int *)g_OtBufferPrefix.ordering[g_ActiveDrawSlot] + 5,
             (unsigned int *)STATUS_POINTER_TRI);
 
     /* Connector lines run to the panel on whichever side has room. */
@@ -496,11 +496,11 @@ void Battle_BuildStatusPrimHeader(RenderObjectEntity *object, s8 outOfRange)
             object->projected_target_y - 35;
         g_BattleStatusPointerLines[g_ActiveDrawSlot][1].y1 = object->projected_target_y - 34;
     }
-    AddPrim((unsigned int *)D_800B0E38.ordering[g_ActiveDrawSlot] + 7,
+    AddPrim((unsigned int *)g_OtBufferPrefix.ordering[g_ActiveDrawSlot] + 7,
             (unsigned int *)&g_BattleStatusPointerLines[g_ActiveDrawSlot][1]);
-    AddPrim((unsigned int *)D_800B0E38.ordering[g_ActiveDrawSlot] + 6,
+    AddPrim((unsigned int *)g_OtBufferPrefix.ordering[g_ActiveDrawSlot] + 6,
             (unsigned int *)&g_BattleStatusPointerLines[g_ActiveDrawSlot][0]);
-    AddPrim((unsigned int *)D_800B0E38.ordering[g_ActiveDrawSlot] + 5,
+    AddPrim((unsigned int *)g_OtBufferPrefix.ordering[g_ActiveDrawSlot] + 5,
             (unsigned int *)&g_BattleStatusPointerSprites[g_ActiveDrawSlot]);
 }
 
@@ -516,7 +516,7 @@ void Battle_LayoutStatusPrimRow(int bottomY)
     savedBottomY = bottomY;
     row = 0;
     bufferBase.line = g_BattleStatusBarTiles;
-    orderingBase = D_800B0E38.ordering;
+    orderingBase = g_OtBufferPrefix.ordering;
     do {
         slot = g_ActiveDrawSlot;
         line = (BattleStatusLinePrim *)
@@ -586,7 +586,7 @@ void Battle_DrawTargetHighlight(void)
 
             at.gauge = packets;
             at.address = slot_offset + (index_offset + at.address);
-            AddPrim((unsigned *)D_800B0E38.ordering[slot] + 7, at.words);
+            AddPrim((unsigned *)g_OtBufferPrefix.ordering[slot] + 7, at.words);
         }
         ++index;
     } while (index < (int)((g_ActiveActor->action->turnWord >> 4) & 3));
@@ -827,7 +827,7 @@ void Battle_DrawStatusSymbol(s8 which) {
     ((RenderSpritePacket *)packet)->x = *(u16 *)(g_BattleStatusRowPosX + slot * 48) + c[0];
     ((RenderSpritePacket *)packet)->y = ((u16 *)(g_BattleStatusRowPosX + slot * 48))[1] + c[1];
     packetBase -= 8;
-    AddPrim(D_800B0E38.ordering[slot] + 4, (unsigned int *)(packetBase + packetOffset));
+    AddPrim(g_OtBufferPrefix.ordering[slot] + 4, (unsigned int *)(packetBase + packetOffset));
 }
 
 void Battle_DrawATBGauge(void)
@@ -852,7 +852,7 @@ void Battle_DrawATBGauge(void)
     ammo += *(unsigned short *)&g_ActiveActor->action->attackWord & 0x3ff;
     sprite->x = g_BattleStatusBarTiles[g_ActiveDrawSlot * 3].x0 + 8;
     sprite->y = y;
-    AddPrim((unsigned *)D_800B0E38.ordering[g_ActiveDrawSlot] + 4, (unsigned *)packet);
+    AddPrim((unsigned *)g_OtBufferPrefix.ordering[g_ActiveDrawSlot] + 4, (unsigned *)packet);
     while (i < Pad_GetMenuPressedBitOrDisabled()) {
         int kind = g_BattleActionQueue[i].command;
         if (kind == 1) {
@@ -916,7 +916,7 @@ void Battle_DrawStatusValue(int value, int yOffset)
     {
         BattleStatusPrimAddress entry;
 
-        entry.ordering = D_800B0E38.ordering;
+        entry.ordering = g_OtBufferPrefix.ordering;
         entry.address = drawSlotOffset + entry.address;
         AddPrim(*entry.ordering + 4, (unsigned int *)(markerBase + markerOffset));
     }
@@ -969,7 +969,7 @@ int Battle_DrawDecimalNumber(void *buffer, short x, short y, short value, short 
             packet->sprite.color.bytes.b = g_BattleStatusPointerSprites[g_ActiveDrawSlot].sprite.color.bytes.b;
         }
         x += 6;
-        AddPrim((unsigned *)D_800B0E38.ordering[g_ActiveDrawSlot] + 4, (unsigned *)packet);
+        AddPrim((unsigned *)g_OtBufferPrefix.ordering[g_ActiveDrawSlot] + 4, (unsigned *)packet);
     }
     return last;
 }
@@ -1030,7 +1030,7 @@ void Battle_DrawStatusPanel(s32 mode, BattleStatusPanel *input) {
             missSprite->x = screenX;
             missSprite->y = screenY;
             missSprite->height = 8;
-            AddPrim(((u32 *)D_800B0E38.ordering[y]) + 7, (void *)((((int)g_BattleMissSprite - 8) + missFrameOffset) + panelOffset));
+            AddPrim(((u32 *)g_OtBufferPrefix.ordering[y]) + 7, (void *)((((int)g_BattleMissSprite - 8) + missFrameOffset) + panelOffset));
         }
     } else {
         value = number;
@@ -1076,7 +1076,7 @@ void Battle_DrawStatusPanel(s32 mode, BattleStatusPanel *input) {
             PANEL_DIGIT(n)->y = screenY;
             PANEL_DIGIT(n)->width = 8;
             PANEL_DIGIT(n)->height = 8;
-            AddPrim(D_800B0E38.ordering[g_ActiveDrawSlot] + 7, (u32 *)&g_BattlePanelDigits[g_ActiveDrawSlot][g_BattleStatusPanelSlot][n]);
+            AddPrim(g_OtBufferPrefix.ordering[g_ActiveDrawSlot] + 7, (u32 *)&g_BattlePanelDigits[g_ActiveDrawSlot][g_BattleStatusPanelSlot][n]);
         }
     }
     g_BattleStatusPanelSlot += 1;
@@ -1321,7 +1321,7 @@ void Battle_DrawActiveStatus(void)
     BattleTileSlot *tiles;
 
     if (!(g_GameStateFlags & 2)) {
-        g_ActiveActor = D_8009D254->core;
+        g_ActiveActor = g_PlayerActor->core;
     }
     if (g_ActiveActor->hpAlive >= 9001) {
         g_ActiveActor->hpAlive = 9000;
@@ -1359,10 +1359,10 @@ void Battle_DrawActiveStatus(void)
         atbLabel = &g_BattleAtbLabels[g_ActiveDrawSlot].sprite;
         atbLabel->x = g_HudOrigin.x + 0x44;
         atbLabel->y = g_HudOrigin.y + 3;
-        AddPrim(D_800B0E38.ordering[g_ActiveDrawSlot] + 6, (u32 *)atbTrack);
-        AddPrim(D_800B0E38.ordering[g_ActiveDrawSlot] + 5, (u32 *)&g_BattleAtbGauges[g_ActiveDrawSlot]);
-        AddPrim(D_800B0E38.ordering[g_ActiveDrawSlot] + 4, (u32 *)&g_BattleAtbMarkers[g_ActiveDrawSlot]);
-        AddPrim(D_800B0E38.ordering[g_ActiveDrawSlot] + 4, (u32 *)&g_BattleAtbLabels[g_ActiveDrawSlot]);
+        AddPrim(g_OtBufferPrefix.ordering[g_ActiveDrawSlot] + 6, (u32 *)atbTrack);
+        AddPrim(g_OtBufferPrefix.ordering[g_ActiveDrawSlot] + 5, (u32 *)&g_BattleAtbGauges[g_ActiveDrawSlot]);
+        AddPrim(g_OtBufferPrefix.ordering[g_ActiveDrawSlot] + 4, (u32 *)&g_BattleAtbMarkers[g_ActiveDrawSlot]);
+        AddPrim(g_OtBufferPrefix.ordering[g_ActiveDrawSlot] + 4, (u32 *)&g_BattleAtbLabels[g_ActiveDrawSlot]);
     }
     if (Menu_GetItemContextFlag() & 2) {
         peFill = &g_BattlePeGauges[g_ActiveDrawSlot][0];
@@ -1386,9 +1386,9 @@ void Battle_DrawActiveStatus(void)
         peRemainder->y3 = g_HudOrigin.y + 0x1C;
         peLabel->x = g_HudOrigin.x + 0x44;
         peLabel->y = g_HudOrigin.y + 0x18;
-        AddPrim(D_800B0E38.ordering[g_ActiveDrawSlot] + 5, (u32 *)peFill);
-        AddPrim(D_800B0E38.ordering[g_ActiveDrawSlot] + 5, (u32 *)&g_BattlePeGauges[g_ActiveDrawSlot][1]);
-        AddPrim(D_800B0E38.ordering[g_ActiveDrawSlot] + 4, (u32 *)&g_BattlePeLabels[g_ActiveDrawSlot]);
+        AddPrim(g_OtBufferPrefix.ordering[g_ActiveDrawSlot] + 5, (u32 *)peFill);
+        AddPrim(g_OtBufferPrefix.ordering[g_ActiveDrawSlot] + 5, (u32 *)&g_BattlePeGauges[g_ActiveDrawSlot][1]);
+        AddPrim(g_OtBufferPrefix.ordering[g_ActiveDrawSlot] + 4, (u32 *)&g_BattlePeLabels[g_ActiveDrawSlot]);
         if (g_GameStateFlags & 2) {
             tiles = g_BattleStatusBackgroundTiles;
             tiles[g_ActiveDrawSlot].tile.x0 = g_HudOrigin.x;
@@ -1415,7 +1415,7 @@ void Battle_DrawActiveStatus(void)
         tiles[g_ActiveDrawSlot].tile.w = 0x54;
         tiles[g_ActiveDrawSlot].tile.h = 0x12;
     }
-    AddPrim(D_800B0E38.ordering[g_ActiveDrawSlot] + 7, (u32 *)&g_BattleStatusBackgrounds[g_ActiveDrawSlot]);
+    AddPrim(g_OtBufferPrefix.ordering[g_ActiveDrawSlot] + 7, (u32 *)&g_BattleStatusBackgrounds[g_ActiveDrawSlot]);
     Battle_DrawEnemyHP(g_ActiveActor->maxHP, g_ActiveActor->curHP);
     Draw_StatusIcons();
 }
@@ -1459,7 +1459,7 @@ void Battle_DrawEnemyHP(s16 maximum, s16 current)
         MAX_HP_DIGIT(n)->v = 0xE8;
         MAX_HP_DIGIT(n)->x = x;
         MAX_HP_DIGIT(n)->y = y;
-        if (!(((Combatant *)D_8009D254->core)->stateFlags & 0x800) || n == last) {
+        if (!(((Combatant *)g_PlayerActor->core)->stateFlags & 0x800) || n == last) {
             MAX_HP_DIGIT(n)->color.bytes.r = 128;
             MAX_HP_DIGIT(n)->color.bytes.g = 128;
             MAX_HP_DIGIT(n)->color.bytes.b = 128;
@@ -1472,7 +1472,7 @@ void Battle_DrawEnemyHP(s16 maximum, s16 current)
             MAX_HP_DIGIT(n)->color.bytes.b = 128;
         }
         x += 6;
-        AddPrim(D_800B0E38.ordering[g_ActiveDrawSlot] + 5, (u32 *)&g_BattleMaxHpDigits[g_ActiveDrawSlot][n]);
+        AddPrim(g_OtBufferPrefix.ordering[g_ActiveDrawSlot] + 5, (u32 *)&g_BattleMaxHpDigits[g_ActiveDrawSlot][n]);
     }
 
     x = g_HudOrigin.x - (last * 2 + 1) * 6 + 62;
@@ -1493,7 +1493,7 @@ void Battle_DrawEnemyHP(s16 maximum, s16 current)
         CURRENT_HP_DIGIT(n)->v = 0xE8;
         CURRENT_HP_DIGIT(n)->x = x;
         CURRENT_HP_DIGIT(n)->y = y;
-        if (((Combatant *)D_8009D254->core)->stateFlags & 0x400) {
+        if (((Combatant *)g_PlayerActor->core)->stateFlags & 0x400) {
             pulse = g_BattleFrameCounter & 31;
             if (pulse >= 17)
                 pulse = 32 - pulse;
@@ -1506,7 +1506,7 @@ void Battle_DrawEnemyHP(s16 maximum, s16 current)
             CURRENT_HP_DIGIT(n)->color.bytes.b = 128;
         }
         x += 6;
-        AddPrim(D_800B0E38.ordering[g_ActiveDrawSlot] + 5, (u32 *)&g_BattleHpDigits[g_ActiveDrawSlot][n]);
+        AddPrim(g_OtBufferPrefix.ordering[g_ActiveDrawSlot] + 5, (u32 *)&g_BattleHpDigits[g_ActiveDrawSlot][n]);
     }
 
     /* Place the HP label after the number pair. */
@@ -1518,7 +1518,7 @@ void Battle_DrawEnemyHP(s16 maximum, s16 current)
         label = (RenderSpritePacket *)((RenderPagedSpritePacket *)sprites + frame);
         label->x = g_HudOrigin.x + 0x44;
         label->y = g_HudOrigin.y + 0xE;
-        AddPrim(D_800B0E38.ordering[frame] + 4, (u32 *)&g_BattleHpLabels[frame]);
+        AddPrim(g_OtBufferPrefix.ordering[frame] + 4, (u32 *)&g_BattleHpLabels[frame]);
     }
 }
 

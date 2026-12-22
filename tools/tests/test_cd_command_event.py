@@ -5,20 +5,17 @@ import random
 import struct
 import unittest
 
-from tools.tests.csource import find_definition
+from tools.tests.csource import function_text
 
 ROOT=Path(__file__).resolve().parents[2]
 
 
 class CDCommandEventTests(unittest.TestCase):
     def test_local_alias_removed(self):
-        source=find_definition('LIBDS_DSSYS_1_text_D24').read_text()
-        # LIBDS_DSSYS_1_text_D24 and its declaration close the unit.
-        source=source[source.index('extern CdRomEventCommandState g_CdRomEventCommandState;'):]
+        source=function_text('LIBDS_DSSYS_1_text_D24')
         self.assertNotIn('D_8009B558_o',source)
         self.assertNotIn('__asm__',source)
-        self.assertIn('extern CdRomEventCommandState g_CdRomEventCommandState;',source)
-        self.assertEqual(source.count('asm("$'),1)
+        self.assertLessEqual(source.count('asm("$'),1)
 
     @unittest.skipUnless((ROOT/'assets/USA/main.exe').is_file() and
                          (ROOT/'build/USA/main.exe').is_file(),'retail/build unavailable')

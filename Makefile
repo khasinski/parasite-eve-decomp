@@ -15,9 +15,6 @@ SPLAT_CFG  := configs/$(VERSION)/$(BASENAME).yaml
 BUILD      := build/$(VERSION)
 ASM_DIR    := asm/$(VERSION)/$(BASENAME)
 SRC_DIR    := src/$(BASENAME)
-ifeq ($(VERSION),JP)
-SRC_DIR    := src-jp/$(BASENAME)
-endif
 LD_SCRIPT  := linkers/$(VERSION)/$(BASENAME).ld
 TARGET_BIN := assets/$(VERSION)/$(BASENAME).exe
 PE_IMG     := disc/extracted/PE.IMG
@@ -80,7 +77,7 @@ OBJS := $(ASM_OBJS) $(C_OBJS)
 C_DEPS := $(C_OBJS:.o=.o.d)
 -include $(C_DEPS)
 
-.PHONY: overlay-collision-check overlay-collision-baseline overlay-collisions expected objdiff-config progress-audit report report-audit all build check check-sources source-policy-check ci verify verify-clean clean diff distclean overlay-build overlay-build-all overlay-check overlay-check-all overlay-clean overlay-extract overlay-split pe-img-repack pe-img-check permute progress debt debt-check debt-baseline organization-check organization-baseline test drop-pins drop-barriers drop-aliases shift-audit shift-test shift-full-test shift-check shift-baseline split split-if-needed tools
+.PHONY: jp-object-check overlay-collision-check overlay-collision-baseline overlay-collisions expected objdiff-config progress-audit report report-audit all build check check-sources source-policy-check ci verify verify-clean clean diff distclean overlay-build overlay-build-all overlay-check overlay-check-all overlay-clean overlay-extract overlay-split pe-img-repack pe-img-check permute progress debt debt-check debt-baseline organization-check organization-baseline test drop-pins drop-barriers drop-aliases shift-audit shift-test shift-full-test shift-check shift-baseline split split-if-needed tools
 
 all: verify
 
@@ -106,13 +103,9 @@ $(BUILD)/asm/%.s.o: asm/%.s
 	@mkdir -p $(dir $@)
 	$(AS) -EL -G0 -mips4 -32 -no-pad-sections -Iinclude -I$(ASM_DIR) -o $@ $<
 
-# Compile C with PSYQ GCC 2.7.2 → maspsx → GNU as.
+# Compile C with PSYQ GCC 2.7.2 → maspsx → GNU as. JP compiles the same
+# sources; cc.sh defines VERSION_JP when PE_VERSION is JP.
 $(BUILD)/src/%.c.o: src/%.c | $(BUILD)
-	@mkdir -p $(dir $@)
-	$(CC_WRAPPER) $< $@
-
-# The JP target keeps its own sources in src-jp/.
-$(BUILD)/src-jp/%.c.o: src-jp/%.c | $(BUILD)
 	@mkdir -p $(dir $@)
 	$(CC_WRAPPER) $< $@
 
@@ -153,9 +146,8 @@ source-policy-check:
 	@$(PY) tools/scripts/check_includes.py
 
 # Structural checks suitable for a fresh public clone without retail assets.
-# Byte matching is verified by the full build workflow; the legacy unit-test
-# suite remains available through `make test` but is not a CI gate because its
-# source-path fixtures do not track translation-unit merges.
+# Byte matching is verified by the full build workflow, which also runs
+# `make test`: many tests link against the built executable.
 ci: check-sources source-policy-check debt-check organization-check
 
 # Canonical acceptance target when the local retail image/toolchain is present.
@@ -170,7 +162,12 @@ verify-clean:
 	@$(MAKE) --no-print-directory verify
 
 test:
-	@$(PY) -m unittest discover -s tools/tests -p 'test_*.py'
+	@$(PY) tools/scripts/run_tests.py
+
+# JP needs no retail files here: its objects are compared with the record of
+# the matching build (configs/JP/object_fingerprints.txt).
+jp-object-check:
+	@$(PY) tools/scripts/jp_object_check.py
 
 diff:
 	@./tools/asm-differ/diff.py --help >/dev/null 2>&1 || (echo "asm-differ deps missing; run: .venv/bin/pip install -r tools/asm-differ/requirements.txt" && exit 1)
@@ -317,7 +314,7 @@ overlay-build: overlay-split
 	    $(AS) -EL -G0 -mips4 -32 -no-pad-sections -Iinclude -I$(OVERLAY_ASM_DIR) \
 	        -o "$$obj" "$$asm" || exit $$?; \
 	done
-	@grep -o '$(OVERLAY_BUILD)/src[-a-z]*/[^ ()]*\.c\.o' $(OVERLAY_LD) | sort -u | while read obj; do \
+	@grep -o '$(OVERLAY_BUILD)/src/[^ ()]*\.c\.o' $(OVERLAY_LD) | sort -u | while read obj; do \
 	    src="$${obj#$(OVERLAY_BUILD)/}"; src="$${src%.o}"; \
 	    mkdir -p "$$(dirname "$$obj")"; \
 	    $(CC_WRAPPER) "$$src" "$$obj" -DPE_OVERLAY=$(OVERLAY) || exit $$?; \

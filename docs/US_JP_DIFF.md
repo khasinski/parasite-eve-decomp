@@ -23,11 +23,19 @@ than a different program. Two single functions sit 17.7 KB away
 
 ## JP target (`make VERSION=JP`)
 
-JP is a separate target with its own tree, like USA: `configs/JP/`, `linkers/JP/`,
-`assets/JP/`, `build/JP/` and `src-jp/` (hand-maintained, `src-jp/main`, `src-jp/overlays`).
-Nothing is generated at build time and the C is not shared with `src/`; a fix in one tree
-does not automatically apply to the other, because the same C has to produce different
-bytes in each.
+JP has its own configuration and outputs (`configs/JP/`, `linkers/JP/`, `assets/JP/`,
+`build/JP/`) and compiles the same `src/` and `include/` as USA. `tools/scripts/cc.sh` defines
+`VERSION_JP` when `PE_VERSION=JP`; code that differs is in `#ifdef VERSION_JP` blocks.
+`include/pe1/version_symbols.h` maps the names that still contain a USA address to the JP label
+of the same object. This matters: an undefined `D_XXXXXXXX` is placed at the address in its
+name, so a USA spelling that is not mapped would link to the wrong JP word without an error.
+
+`make jp-object-check` compiles every JP unit and compares it with
+`configs/JP/object_fingerprints.txt`, the record of the matching objects. It needs no retail
+file and runs in CI, so a change meant for USA cannot change JP unnoticed. It does not replace
+`make VERSION=JP check`, which needs the JP executable. After a change that is meant to alter
+JP objects (also a renamed symbol), run that check and `jp_overlay_check.py --all`, then
+`tools/scripts/jp_object_check.py --write`.
 
 `make VERSION=JP split build check` reassembles `SLPS_012.30` byte for byte (sha1
 411bd943...). `configs/JP/main.yaml` lists all 369 code units of `main` (335 `c` translation
@@ -46,9 +54,8 @@ inside data to `.word`, because GAS expands them and shifts every later address,
 `tools/scripts/ld_postpass.py` post-processes `linkers/JP/main.ld` and `asm/JP/main/header.s`
 for shiftable `.sdata`/`.sbss`/COMMON layout and `linkers/JP/overlay_windows.txt` inclusion.
 
-Every translation unit in `src-jp/main/` is now unified into a single `.c` file matching its
-USA counterpart in `src/main/`, with JP-specific function changes, debug helpers, and Shift-JIS
-text handling integrated directly in place.
+JP-specific function changes, debug helpers, and Shift-JIS text handling are integrated
+directly in the shared `src/main/` units.
 
 ## JP overlays
 
@@ -64,8 +71,7 @@ overlay windows: mdec_diag and menu_memcard by -0x540, boot_display by -0x400, t
 
 ## JP match report
 
-The USA report pipeline runs for JP with `PE_VERSION=JP` (`gen_expected.py`, `objdiff_config.py`;
-`SRC` is `src-jp` there). Once all overlays are built (`tools/scripts/jp_overlay_check.py --all`),
+The USA report pipeline runs for JP with `PE_VERSION=JP` (`gen_expected.py`, `objdiff_config.py`). Once all overlays are built (`tools/scripts/jp_overlay_check.py --all`),
 the full report can be generated across the entire executable and all 190 overlays:
 
     PE_VERSION=JP make VERSION=JP report
@@ -87,7 +93,7 @@ consistency.
 ## JP-specific functions
 
 All translation units whose JP build differs from USA are now fully decompiled and unified into
-their canonical `src-jp/main/<subsystem>/<unit>.c` files (such as `field/actor_collision.c`,
+their canonical `src/main/<subsystem>/<unit>.c` files (such as `field/actor_collision.c`,
 `draw/textbox.c`, `menu/item_actions.c`, `save/game_data.c`, `menu/save_screens.c`,
 `menu/status_panels.c`, `menu/equip_select.c`, `menu/skills.c`, `menu/main_menu.c`,
 `menu/inventory.c`, `menu/lists.c`, `battle/setup.c`, `battle/turn.c`, `script/flow_opcodes.c`,

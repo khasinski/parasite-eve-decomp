@@ -294,7 +294,7 @@ int LIBPAD_PADCMD_text_3A0(CardObj *inPort) {
             }
             port->combinationBytesRemaining = 0;
         }
-        goto zero;
+        return 0;
     }
     default:
         return 1;

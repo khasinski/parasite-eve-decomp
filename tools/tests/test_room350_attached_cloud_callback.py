@@ -36,7 +36,7 @@ typedef char i[sizeof(GteSineWord)==4 ? 1:-1];
     def test_update_and_draw_boundaries(self):
         source = host_unit(FUNCTION, under=ROOM)
         harness = '#include <assert.h>\n#include <stdint.h>\n#include <string.h>\n#include <limits.h>\n' + source + r'''
-typedef RoomM350CloudParticle Particle;
+typedef RoomM350CloudParticle RoomM350CloudParticle;
 int g_FieldFxCurrentAge,g_FieldFxAltPaletteFlag;
 /* Sine words read as halfwords: sin at even, cos at odd indices. */
 GteSineWord rcossin_tbl[4096];
@@ -46,7 +46,7 @@ RenderEffectParameters g_FieldFxSpriteParams;
 #define D_800F336C g_FieldFxSpriteParams.palette
 unsigned short g_FieldFxPaletteTable[65536];
 RenderColor g_RoomM350GlowSpriteColor;
-static Particle particle;
+static RoomM350CloudParticle particle;
 static int anchor[3],draws,cluts,first,mutate;
 static short expectedPosition[3];
 static int word(uint32_t x) { int result; memcpy(&result,&x,4); return result; }
@@ -79,7 +79,7 @@ void FieldFx_DrawShapeQuads(struct GteShortVector *v,struct GteRotation *r,int w
     }
 }
 static void update(int timer,int size) {
-    Particle before;
+    RoomM350CloudParticle before;
     int shade,product;
     memset(&particle,0x5A,sizeof(particle)); particle.size=size;
     memcpy(&before,&particle,sizeof(particle));

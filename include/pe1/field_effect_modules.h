@@ -4,6 +4,7 @@
 #include "common.h"
 #include "pe1/fieldfx_state.h"
 #include "pe1/gte_types.h"
+#include "pe1/player_actor.h"
 
 /* The eight field effect modules the descriptor table at 0x80094188 lists
  * (fieldfx/glow.c .. fieldfx/burst.c). Each module is a class
@@ -18,8 +19,6 @@ struct BattleEntity;
 
 /* Player battle entity; the glow modules index their tables by its current
  * action id. */
-extern struct BattleEntity *D_8009D254;
-extern struct BattleEntity *D_8009CD10;
 
 /* Effect resources the scene loaders install: the AKAO sound header the
  * burst modules start, the two texture pages the effect engine loads into

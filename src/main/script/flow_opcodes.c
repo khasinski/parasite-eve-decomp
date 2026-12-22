@@ -225,6 +225,27 @@ void Menu_OpenSaveLoadEntryPoint(int arg0);
 
 int Script_OpenSaveLoadMenu(int **arg0) {
     Pe1GameState *state = &g_GameState;
+#ifdef VERSION_JP
+    ScriptNode *node;
+    int flags;
+
+    if (!(state->flags & 0x1000)) {
+        node = g_ScriptNodePool;
+        flags = node->flags;
+        if (!(flags & 0x20)) {
+            node->flags = flags | 0x20;
+            node->active = 1;
+            g_ScriptCursorAddress -= 0xC;
+            return 0;
+        }
+        Render_BeginSceneLoad();
+        Menu_OpenSaveLoadEntryPoint(**arg0);
+        state->flags |= 0x9000;
+        g_GameStateFlags |= 4;
+        g_ScriptNodePool->flags &= 0xFFDF;
+    }
+    return 1;
+#else
     int **saved = arg0;
     ScriptNode *node;
     int flags;
@@ -264,10 +285,11 @@ int Script_OpenSaveLoadMenu(int **arg0) {
     }
 ret_zero:
     return 0;
+#endif
 }
 
 int Script_GetPlayerInputFlag(int **args) {
-    if (D_8009D2E8 & 1) {
+    if (g_FieldMoveLockFlags & 1) {
         *args[0] = 0;
     } else {
         *args[0] = 1;
@@ -304,7 +326,7 @@ void Script_RunQueue(void)
         if (*(u32 *)&node->flags & 0x50) continue;
         entity = (u8 *)g_CurrentEntity;
         if ((((FieldActor *)entity)->flags & 0x1000) && !(node->flags & 0x80)) continue;
-        if ((g_GameStateFlags & 0x100) && entity != (u8 *)D_8009D254 && !(node->flags & 0x80)) continue;
+        if ((g_GameStateFlags & 0x100) && entity != (u8 *)g_PlayerActor && !(node->flags & 0x80)) continue;
         node = g_ScriptNodePool;
         if (node->active == 0) continue;
         node->active--;
@@ -326,7 +348,7 @@ void Script_RunQueue(void)
                 case 3: args[i] = &g_ScriptOperandTable[values[i]]; break;
                 case 1:
                     /* Reload after every handler: it may switch actors. */
-                    args[i] = (u32 *)((argument_entity = D_8009D2F0[0]) + 0xAC + values[i] * 4);
+                    args[i] = (u32 *)((argument_entity = g_CurrentEntityBytes[0]) + 0xAC + values[i] * 4);
                     break;
                 case 2: args[i] = &g_ScriptVariableBank[values[i]]; break;
                 case 4: args[i] = &g_ScriptNodeActiveFlags[values[i]]; break;

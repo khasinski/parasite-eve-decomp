@@ -47,7 +47,7 @@
 #define AYA_STIFFNESS_LOCK    0x80
 #define AYA_STIFFNESS_IMMUNE  0xC0
 
-/* Set on D_8009D2E8 while Confusion is afflicted. Reverses facing and motion. */
+/* Set on g_FieldMoveLockFlags while Confusion is afflicted. Reverses facing and motion. */
 #define FIELD_MOVE_CONFUSED 0x10
 
 /* Random facing nudge stored in stateFlags bits 17-18 by the confusion attack. */

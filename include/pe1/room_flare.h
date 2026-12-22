@@ -13,6 +13,7 @@
 #include "pe1/floor_polygon.h"
 #include "pe1/gte_short_vector.h"
 #include "pe1/gte_types.h"
+#include "pe1/player_actor.h"
 #include "pe1/psyq_gpu.h"
 #include "pe1/render_matrix_slot.h"
 #include "pe1/room_floor.h"
@@ -113,8 +114,6 @@ PE1_STATIC_ASSERT(sizeof(RoomOrbitFlareState) == 0x14, room_orbit_flare_state_si
 PE1_STATIC_ASSERT(sizeof(RoomDroppedFlare) == 0x14, room_dropped_flare_size);
 PE1_STATIC_ASSERT(PE1_OFFSETOF(RoomFlareAnchor, x) == 0x268, room_flare_anchor_x);
 
-extern struct BattleEntity *D_8009D254;
-extern struct BattleEntity *D_8009CD10;
 extern u16 g_FieldFxPaletteEntry2;
 
 extern int rand(void);

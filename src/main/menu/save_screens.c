@@ -24,8 +24,10 @@
 #include "pe1/menu_widget.h"
 #include "pe1/save.h"
 #include "pe1/text.h"
+#ifndef VERSION_JP
 #include "include_asm.h"
 #include "m2c_macros.h"
+#endif
 
 /* COMMON supplies small-data metadata to MASPSX: these words are reached
  * through $gp, every other extern stays absolute. */
@@ -46,6 +48,12 @@ int g_MenuLayoutLocked;
 ItemDataRecord *g_MenuRenameTargetRecord;
 int g_SaveSelectedSlot;
 int g_SaveSlotCellIndex;
+#ifdef VERSION_JP
+int g_McDialogMode;
+int g_MenuMemCardConfirmPending;
+int g_MenuSpellInfoId;
+int g_MemCardProgressPrimList;
+#endif
 
 /* Parasite-spell info and context help panels, notification and two-line
  * dialogs, the deferred confirm callback they run, and the memory-card port
@@ -55,6 +63,11 @@ int g_SaveSlotCellIndex;
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 
 s32 Menu_MemCardPortSelectHandler(void *node, s32 flags);
+#ifdef VERSION_JP
+void Menu_DrawParasiteSpellInfoPanel(void);
+
+/* JP-only panel polygon for the spell info window (D_80091E14). */
+#else
 
 int g_McDialogMode;
 int g_MenuMemCardConfirmPending;
@@ -62,6 +75,7 @@ int g_MenuMemCardConfirmPending;
 int g_MenuSpellInfoId;
 
 void Menu_DrawParasiteSpellInfoPanel(void);
+#endif
 
 void Menu_CreateParasiteSpellInfoPanel(int arg0) {
     MenuWidgetNode *widget;
@@ -69,7 +83,11 @@ void Menu_CreateParasiteSpellInfoPanel(int arg0) {
     if (MenuWidget_FindByModeAndSelectedBase(1, 0x1E) == 0) {
         widget = MenuWidget_CreateSimpleNode(0x1E, 0, 0, 0);
         widget->draw = Menu_DrawParasiteSpellInfoPanel;
+#ifdef VERSION_JP
+        widget->appearance.gradientPoints = g_MenuSpellInfoPanelPoints;
+#else
         MenuWidget_CreateSimpleNode(0x1C, 0, 0, 0);
+#endif
     }
 
     g_MenuSpellInfoId = arg0;
@@ -81,7 +99,11 @@ void Menu_DrawParasiteSpellInfoPanel(void) {
     Draw_OffsetCursor(0, 0x10);
     Draw_PrintCenteredText(Text_LookupTable8(g_MenuSpellInfoId + 0xEB));
     Draw_OffsetCursor(2, 0x14);
+#ifdef VERSION_JP
+    Draw_PrintTextWrapped(Text_LookupTableC(g_MenuSpellInfoId + 0xEB), 0xAA);
+#else
     Draw_PrintRawText(Text_LookupTableC(g_MenuSpellInfoId + 0xEB));
+#endif
 }
 
 void Menu_CreateContextHelpPanel(void) {
@@ -260,7 +282,11 @@ void Menu_DrawContextHelpText(MenuWidgetNode *panel)
             break;
         case 36:
             if (MemCard_PollTransferDelay()) {
+#ifdef VERSION_JP
+                Draw_OffsetCursor(4, 5);
+#else
                 Draw_OffsetCursor(6, 5);
+#endif
                 Draw_PrintTextById(0x4C);
                 Draw_OffsetCursor(0, 0x10);
                 Draw_PrintTextById(0x4D);
@@ -276,7 +302,11 @@ void Menu_DrawContextHelpText(MenuWidgetNode *panel)
             if (g_McDialogMode) {
                 if (g_MenuMemCardConfirmPending) {
                     Draw_SetTextDimmed(0);
+#ifdef VERSION_JP
+                    Draw_OffsetCursor(4, 5);
+#else
                     Draw_OffsetCursor(6, 5);
+#endif
                     Draw_PrintTextById(0x58);
                     Draw_OffsetCursor(0, 0x10);
                     Draw_PrintTextById(0x59);
@@ -289,7 +319,11 @@ void Menu_DrawContextHelpText(MenuWidgetNode *panel)
             break;
         case 39:
             Draw_SetTextDimmed(0);
+#ifdef VERSION_JP
+            Draw_OffsetCursor(4, 5);
+#else
             Draw_OffsetCursor(6, 5);
+#endif
             Draw_PrintTextById(0x50);
             Draw_OffsetCursor(0, 0x10);
             Draw_PrintTextById(0x51);
@@ -344,7 +378,11 @@ void Menu_DrawContextHelpText(MenuWidgetNode *panel)
         }
     }
     if (text != 0) {
+#ifdef VERSION_JP
+        Draw_OffsetCursor(4, 5);
+#else
         Draw_OffsetCursor(6, 5);
+#endif
         Draw_PrintRawText(text);
         Draw_SetColor(0x808080);
     }
@@ -570,9 +608,11 @@ s32 Menu_MemCardPortSelectHandler(void *node, s32 flags) {
 int Menu_IsMemCardDialogOpen(void) {
     return MenuWidget_FindByModeAndSelectedBase(1, 0x24) != 0;
 }
+#ifndef VERSION_JP
 #undef NULL
 
 #define NULL ((void *)0)
+#endif
 
 s32 Menu_CreateSaveSlotListView(s32 arg0, s32 arg1) {
     s32 temp_s0;
@@ -625,7 +665,9 @@ void Menu_CloseSaveSlotListView(s32 arg0) {
         }
     }
 }
+#ifndef VERSION_JP
 #undef NULL
+#endif
 
 /* The port label under a save slot list; the list's parent selects the
  * port (selected_base 0x25 or 0x26). */
@@ -633,8 +675,10 @@ void Menu_DrawSaveSlotPortLabel(MenuWidgetNode *node) {
     Draw_OffsetCursor(0, 2);
     Draw_FlushPrimList(node->parent->selected_base - 0x11);
 }
+#ifndef VERSION_JP
 
 #define NULL ((void *)0)
+#endif
 
 s32 Menu_StepSaveSelect(MenuWidgetNode *arg0, s32 arg1) {
     void (*var_a0)(void);
@@ -727,12 +771,14 @@ s32 Menu_StepSaveSelect(MenuWidgetNode *arg0, s32 arg1) {
     }
     return 1;
 }
+#ifndef VERSION_JP
 #undef NULL
 
 /* Memory-card progress widget: creation, teardown, block-meter draw and the
  * write-confirmation prompt it raises when the card operation finishes. */
 
 int g_MemCardProgressPrimList;
+#endif
 
 void MemCard_DrawProgress(void);
 int Menu_MemCardProgressInputHandler(void);
@@ -868,8 +914,10 @@ void Menu_NavToSaveConfirmDialog(void) {
     MenuWidget_NavScrollTo(0x2A);
 }
 
+#ifndef VERSION_JP
 #define NULL ((void *)0)
 
+#endif
 s32 Inv_GetPackedListCursor(void);
 void Menu_StepInventoryRoot(s32 arg0, s32 arg1, s32 arg2);
 void Menu_OpenRenameScreen(s32 arg0);
@@ -892,9 +940,11 @@ void Menu_OpenSaveLoadEntryPoint(s32 arg0) {
         }
     }
 }
+#ifndef VERSION_JP
 #undef NULL
 
 #define NULL ((void *)0)
+#endif
 
 void Menu_DrawSaveMetadataPreview(void);
 
@@ -973,8 +1023,13 @@ void Menu_DrawSaveMetadataPreview(void) {
     lastSlot = remaining - 1;
     if (remaining != 0) {
         do {
+#ifdef VERSION_JP
+            Draw_EmitWipeBarRect(12, 4, 0);
+            Draw_OffsetCursor(0xE, 0);
+#else
             Draw_EmitWipeBarRect(9, 4, 0);
             Draw_OffsetCursor(0xB, 0);
+#endif
             lastSlot -= 1;
         } while (lastSlot != -1);
     }

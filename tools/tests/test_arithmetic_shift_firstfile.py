@@ -6,6 +6,8 @@ import subprocess
 import tempfile
 import unittest
 
+from tools.tests.csource import provide_main_symbols
+
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 # Entire linked text ranges at their retail addresses.
@@ -29,7 +31,7 @@ class ArithmeticShiftFirstFileTests(unittest.TestCase):
                 subprocess.run(["tools/scripts/cc.sh", f"src/main/{name}.c", str(obj)],
                                cwd=ROOT, check=True, capture_output=True)
                 linker_script = work / "code.ld"
-                linker_script.write_text(script)
+                linker_script.write_text(provide_main_symbols() + script)
                 subprocess.run(["mipsel-none-elf-ld", "-T", str(linker_script),
                                 str(obj), "-o", str(elf)], check=True)
                 subprocess.run(["mipsel-none-elf-objcopy", "-O", "binary",

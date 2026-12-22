@@ -1,6 +1,8 @@
 #ifndef PE1_COMMON_H
 #define PE1_COMMON_H
 
+#include "pe1/version_symbols.h"
+
 typedef signed char s8;
 typedef unsigned char u8;
 typedef signed short s16;

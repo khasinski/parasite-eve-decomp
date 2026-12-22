@@ -242,7 +242,7 @@ void FieldFx_DrawShapeQuads(GteShortVector *position, GteRotation *rotation,
         width = GetTPage(0, page, 0, 0);
         template.tpage = g_FieldFxSpriteParams.tpage | width;
     }
-    view = D_800BCFA4.value;
+    view = g_ViewMatrixSlot.value;
     template.clut = clut;
     if (color == 0) {
         g = intensity;
@@ -291,7 +291,7 @@ void FieldFx_DrawShapeQuads(GteShortVector *position, GteRotation *rotation,
     gte_cop2_hazard_slot();
     gte_cop2_hazard_slot();
     gte_mvmva_rotation_v0_translation_sf12();
-    packet = (FieldStripPacket *)(D_800B0E38.packets[g_ActiveDrawSlot] + g_DrawPacketOffset);
+    packet = (FieldStripPacket *)(g_OtBufferPrefix.packets[g_ActiveDrawSlot] + g_DrawPacketOffset);
     g_DrawPacketOffset += g_FieldFxStripPacketCounts[g_FieldFxSpriteParams.parameter0A] * sizeof(FieldStripPacket);
     bias = (u16)g_FieldFxSpriteParams.depth;
     RotMatrixYXZ(rotation, &matrix);
@@ -458,7 +458,7 @@ void FieldFx_TransformTranslation(const GteShortVector *input,
     /* The slot address stays in $v0 and the loaded matrix in $v1, with the
      * load-delay nop between them. Folding the load deletes that addiu. */
     register GteMatrixWords *matrix asm("$3");
-    GteMatrix **slot = &D_800BCFA4.value;
+    GteMatrix **slot = &g_ViewMatrixSlot.value;
 
     asm volatile("" : "=r"(slot) : "0"(slot));
     matrix = (GteMatrixWords *)*slot;
@@ -511,7 +511,7 @@ void FieldFx_LinkBlendedPacket(void *ordering, void *packet, int mode)
 {
     void *drawMode;
     if (mode != 255) {
-        drawMode = D_800B0E38.packets[g_ActiveDrawSlot] + g_DrawPacketOffset;
+        drawMode = g_OtBufferPrefix.packets[g_ActiveDrawSlot] + g_DrawPacketOffset;
         g_DrawPacketOffset += 8;
         SetDrawTPage(drawMode, 0, 1, GetTPage(0, mode, 0, 0));
         if (packet) {
@@ -578,7 +578,7 @@ void FieldFx_OffsetPointByAngles(GteShortVector *origin, GteShortVector *out, in
     gte_swc2_25_0(&point);
     gte_swc2_26_4(&point);
     gte_swc2_27_8(&point);
-    slot = &D_800BCFA4.value;
+    slot = &g_ViewMatrixSlot.value;
     asm volatile("" : "=r"(slot) : "0"(slot));
     camera = (GteMatrixWords *)*slot;
     gte_ldrotmatrix(camera);
@@ -619,7 +619,7 @@ void FieldFx_AnglesToVector(GteShortVector *input, s16 distance, GteShortVector 
     GteVector result;
     GteMatrixWords local;
     GteMatrixWords *matrix;
-    const GteMatrixWords *saved = (const GteMatrixWords *)D_800BCFA4.value;
+    const GteMatrixWords *saved = (const GteMatrixWords *)g_ViewMatrixSlot.value;
 
         matrix = &local;
     input->z = 0;
@@ -837,7 +837,7 @@ void FieldFx_DrawStarFan(GteShortVector *position, int width, int height, int se
     if (segments < 4)
         return;
     bias = (u16)D_800F3374;
-    view = D_800BCFA4.value;
+    view = g_ViewMatrixSlot.value;
     /* Preserve position/color allocation without pinning the arguments. */
         if (color0 == 0) {
         centre.r = centre.g = centre.b = 0;
@@ -886,7 +886,7 @@ void FieldFx_DrawStarFan(GteShortVector *position, int width, int height, int se
     template.r2 = template.r1 = rim.r;
     template.g2 = template.g1 = rim.g;
     template.b2 = template.b1 = rim.b;
-    packet = (FieldG3Packet *)(D_800B0E38.packets[g_ActiveDrawSlot] + g_DrawPacketOffset);
+    packet = (FieldG3Packet *)(g_OtBufferPrefix.packets[g_ActiveDrawSlot] + g_DrawPacketOffset);
     g_DrawPacketOffset += segments * sizeof(FieldG3Packet);
     vertices[0].x = vertices[0].y = vertices[0].z = vertices[1].z = vertices[2].z = 0;
     radii[0] = width;
@@ -940,9 +940,9 @@ void FieldFx_DrawStarFan(GteShortVector *position, int width, int height, int se
         depth -= bias;
         if (depth >= 0x1000)
             return;
-        TILE_OT_ENTRY(ot, table, D_800B0E38.ordering[g_ActiveDrawSlot], depth);
+        TILE_OT_ENTRY(ot, table, g_OtBufferPrefix.ordering[g_ActiveDrawSlot], depth);
         if (mode != 0xFF) {
-            drawMode = (RenderTintMode *)(D_800B0E38.packets[g_ActiveDrawSlot] + g_DrawPacketOffset);
+            drawMode = (RenderTintMode *)(g_OtBufferPrefix.packets[g_ActiveDrawSlot] + g_DrawPacketOffset);
             g_DrawPacketOffset += sizeof(RenderTintMode);
             SetDrawTPage((char *)drawMode, 0, 1, GetTPage(0, mode, 0, 0));
             if (packet) {
@@ -991,7 +991,7 @@ void FieldFx_DrawRingBand(GteShortVector *position, int inner, int outer, int se
     if (segments < 4)
         return;
     bias = (u16)D_800F3374;
-    view = D_800BCFA4.value;
+    view = g_ViewMatrixSlot.value;
     /* Preserve the position/color register allocation without argument pins. */
         if (color0 == 0) {
         innerColor.r = innerColor.g = innerColor.b = 0;
@@ -1043,7 +1043,7 @@ void FieldFx_DrawRingBand(GteShortVector *position, int inner, int outer, int se
     template.r3 = innerColor.r;
     template.g3 = innerColor.g;
     template.b3 = innerColor.b;
-    packet = (FieldG4Packet *)(D_800B0E38.packets[g_ActiveDrawSlot] + g_DrawPacketOffset);
+    packet = (FieldG4Packet *)(g_OtBufferPrefix.packets[g_ActiveDrawSlot] + g_DrawPacketOffset);
     g_DrawPacketOffset += segments * sizeof(FieldG4Packet);
     vertices[0].z = vertices[1].z = vertices[2].z = vertices[3].z = 0;
     for (i = 0; i < segments; i++, packet++) {
@@ -1101,10 +1101,10 @@ void FieldFx_DrawRingBand(GteShortVector *position, int inner, int outer, int se
         if (depth >= 0x1000)
             return;
         gte_stsxy2(&packet->x3);
-        TILE_OT_ENTRY(ot, table, D_800B0E38.ordering[g_ActiveDrawSlot], depth);
+        TILE_OT_ENTRY(ot, table, g_OtBufferPrefix.ordering[g_ActiveDrawSlot], depth);
         entry = ot.tag;
         if (mode != 0xFF) {
-            drawMode = (RenderTintMode *)(D_800B0E38.packets[g_ActiveDrawSlot] + g_DrawPacketOffset);
+            drawMode = (RenderTintMode *)(g_OtBufferPrefix.packets[g_ActiveDrawSlot] + g_DrawPacketOffset);
             g_DrawPacketOffset += sizeof(RenderTintMode);
             SetDrawTPage((char *)drawMode, 0, 1, GetTPage(0, mode, 0, 0));
             if (packet) {
@@ -1144,9 +1144,9 @@ void FieldFx_DrawRotatedTriangle(GteShortVector *position, GteRotation *rotation
     bias = (u16)g_FieldFxSpriteParams.depth;
     /* Keep intensity in s6 without pinning the later draw-mode lifetime. */
     
-    packet = (FieldG3Packet *)(D_800B0E38.packets[g_ActiveDrawSlot] + g_DrawPacketOffset);
+    packet = (FieldG3Packet *)(g_OtBufferPrefix.packets[g_ActiveDrawSlot] + g_DrawPacketOffset);
     g_DrawPacketOffset += sizeof(FieldG3Packet);
-    view = D_800BCFA4.value;
+    view = g_ViewMatrixSlot.value;
     {
         const GteMatrixWords *words = (const GteMatrixWords *)(view);
         gte_ldrotmatrix(words);
@@ -1205,9 +1205,9 @@ void FieldFx_DrawRotatedTriangle(GteShortVector *position, GteRotation *rotation
         gte_stszotz(&depth);
         depth -= bias;
         if (depth < 0x1000) {
-            TILE_OT_ENTRY(ot, table, D_800B0E38.ordering[g_ActiveDrawSlot], depth);
+            TILE_OT_ENTRY(ot, table, g_OtBufferPrefix.ordering[g_ActiveDrawSlot], depth);
             if (mode != 0xFF) {
-                drawMode = (RenderTintMode *)(D_800B0E38.packets[g_ActiveDrawSlot] + g_DrawPacketOffset);
+                drawMode = (RenderTintMode *)(g_OtBufferPrefix.packets[g_ActiveDrawSlot] + g_DrawPacketOffset);
                 g_DrawPacketOffset += sizeof(RenderTintMode);
                 SetDrawTPage(drawMode, 0, 1, GetTPage(0, mode, 0, 0));
                 if (packet) {
@@ -1249,7 +1249,7 @@ void FieldFx_DrawHistoryTrail(GteShortVector *head, GteShortVector *tail, u32 co
     s16 fade0;
     s16 fade1;
 
-    view = D_800BCFA4.value;
+    view = g_ViewMatrixSlot.value;
     bias = (u16)g_FieldFxSpriteParams.depth;
     if (count >= 1000) {
         count -= 999;
@@ -1285,7 +1285,7 @@ void FieldFx_DrawHistoryTrail(GteShortVector *head, GteShortVector *tail, u32 co
         history[0].tail.vector.y = history[1].tail.vector.y;
         history[0].tail.vector.z = history[1].tail.vector.z;
     }
-    packet = (FieldG4Packet *)(D_800B0E38.packets[g_ActiveDrawSlot] + g_DrawPacketOffset);
+    packet = (FieldG4Packet *)(g_OtBufferPrefix.packets[g_ActiveDrawSlot] + g_DrawPacketOffset);
     g_DrawPacketOffset += count * sizeof(FieldG4Packet);
     if (color0 == 0) {
         headColor[0] = headColor[1] = headColor[2] = 0;
@@ -1341,9 +1341,9 @@ void FieldFx_DrawHistoryTrail(GteShortVector *head, GteShortVector *tail, u32 co
             packet->r3 = tailColor[0] * fade1 / 128;
             packet->g3 = tailColor[1] * fade1 / 128;
             packet->b3 = tailColor[2] * fade1 / 128;
-            TILE_OT_ENTRY(ot, table, D_800B0E38.ordering[g_ActiveDrawSlot], depth);
+            TILE_OT_ENTRY(ot, table, g_OtBufferPrefix.ordering[g_ActiveDrawSlot], depth);
             if (mode != 0xFF) {
-                drawMode = (RenderTintMode *)(D_800B0E38.packets[g_ActiveDrawSlot] + g_DrawPacketOffset);
+                drawMode = (RenderTintMode *)(g_OtBufferPrefix.packets[g_ActiveDrawSlot] + g_DrawPacketOffset);
                 g_DrawPacketOffset += sizeof(RenderTintMode);
                 SetDrawTPage(drawMode, 0, 1, GetTPage(0, mode, 0, 0));
                 if (packet) {
@@ -1368,7 +1368,7 @@ void FieldFx_DrawScreenTint(u8 *color, int scale, int abr, u32 depth)
     FieldTileAddress ot;
     FieldTileAddress link;
 
-    tile = (RenderTintTile *)(D_800B0E38.packets[g_ActiveDrawSlot] + g_DrawPacketOffset);
+    tile = (RenderTintTile *)(g_OtBufferPrefix.packets[g_ActiveDrawSlot] + g_DrawPacketOffset);
     g_DrawPacketOffset += sizeof(RenderTintTile);
     SetTile(tile);
     tile->r = color[0] * scale / 128;
@@ -1379,9 +1379,9 @@ void FieldFx_DrawScreenTint(u8 *color, int scale, int abr, u32 depth)
         tile->y = 0;
         tile->width = 320;
         tile->height = 240;
-        TILE_OT_ENTRY(ot, table, D_800B0E38.ordering[g_ActiveDrawSlot], depth);
+        TILE_OT_ENTRY(ot, table, g_OtBufferPrefix.ordering[g_ActiveDrawSlot], depth);
         if (abr != 0xFF) {
-            mode = (RenderTintMode *)(D_800B0E38.packets[g_ActiveDrawSlot] + g_DrawPacketOffset);
+            mode = (RenderTintMode *)(g_OtBufferPrefix.packets[g_ActiveDrawSlot] + g_DrawPacketOffset);
             g_DrawPacketOffset += sizeof(RenderTintMode);
             SetDrawTPage(mode, 0, 1, GetTPage(0, abr, 0, 0));
             if (tile) {
@@ -1428,9 +1428,9 @@ void FieldFx_DrawHaloedPoint(void *position, void *colorArg, int scale, int abr)
     FieldTileAddress link;
     u32 depth;
 
-    point = (FieldTilePoint *)(D_800B0E38.packets[g_ActiveDrawSlot] + g_DrawPacketOffset);
+    point = (FieldTilePoint *)(g_OtBufferPrefix.packets[g_ActiveDrawSlot] + g_DrawPacketOffset);
     g_DrawPacketOffset += sizeof(FieldTilePoint);
-    glow = (RenderTintTile *)(D_800B0E38.packets[g_ActiveDrawSlot] + g_DrawPacketOffset);
+    glow = (RenderTintTile *)(g_OtBufferPrefix.packets[g_ActiveDrawSlot] + g_DrawPacketOffset);
     g_DrawPacketOffset += sizeof(RenderTintTile);
     gte_lwc2_0_0(position);
     gte_lwc2_1_4(position);
@@ -1454,10 +1454,10 @@ void FieldFx_DrawHaloedPoint(void *position, void *colorArg, int scale, int abr)
         glow->y = point->y - 1;
         glow->height = 3;
         glow->width = 3;
-        AddPrim((u32 *)D_800B0E38.ordering[g_ActiveDrawSlot] + depth, (u32 *)point);
-        TILE_OT_ENTRY(ot, table, D_800B0E38.ordering[g_ActiveDrawSlot], depth);
+        AddPrim((u32 *)g_OtBufferPrefix.ordering[g_ActiveDrawSlot] + depth, (u32 *)point);
+        TILE_OT_ENTRY(ot, table, g_OtBufferPrefix.ordering[g_ActiveDrawSlot], depth);
         if (abr != 0xFF) {
-            mode = (RenderTintMode *)(D_800B0E38.packets[g_ActiveDrawSlot] + g_DrawPacketOffset);
+            mode = (RenderTintMode *)(g_OtBufferPrefix.packets[g_ActiveDrawSlot] + g_DrawPacketOffset);
             g_DrawPacketOffset += sizeof(RenderTintMode);
             SetDrawTPage(mode, 0, 1, GetTPage(0, abr, 0, 0));
             if (glow) {
@@ -1483,7 +1483,7 @@ void FieldFx_DrawPointTile(GteShortVector *position, u8 *color, int scale, int a
     FieldTileAddress link;
     u32 depth;
 
-    tile = (FieldTilePoint *)(D_800B0E38.packets[g_ActiveDrawSlot] + g_DrawPacketOffset);
+    tile = (FieldTilePoint *)(g_OtBufferPrefix.packets[g_ActiveDrawSlot] + g_DrawPacketOffset);
     g_DrawPacketOffset += sizeof(FieldTilePoint);
     gte_lwc2_0_0(position);
     gte_lwc2_1_4(position);
@@ -1501,9 +1501,9 @@ void FieldFx_DrawPointTile(GteShortVector *position, u8 *color, int scale, int a
     }
     depth -= (u16)g_FieldFxSpriteParams.depth;
     if (depth < 0x1000) {
-        TILE_OT_ENTRY(ot, table, D_800B0E38.ordering[g_ActiveDrawSlot], depth);
+        TILE_OT_ENTRY(ot, table, g_OtBufferPrefix.ordering[g_ActiveDrawSlot], depth);
         if (abr != 0xFF) {
-            mode = (RenderTintMode *)(D_800B0E38.packets[g_ActiveDrawSlot] + g_DrawPacketOffset);
+            mode = (RenderTintMode *)(g_OtBufferPrefix.packets[g_ActiveDrawSlot] + g_DrawPacketOffset);
             g_DrawPacketOffset += sizeof(RenderTintMode);
             SetDrawTPage(mode, 0, 1, GetTPage(0, abr, 0, 0));
             if (tile) {
@@ -1538,11 +1538,11 @@ void FieldFx_DrawRotatedQuad(GteShortVector *position, GteRotation *rotation,
     int bias;
     GteMatrix *view;
 
-    view = D_800BCFA4.value;
+    view = g_ViewMatrixSlot.value;
     scale = intensity;
     bias = (u16)g_FieldFxSpriteParams.depth;
     black = g_FieldFxBlackColor;
-    packet = (FieldGt4Packet *)(D_800B0E38.packets[g_ActiveDrawSlot] + g_DrawPacketOffset);
+    packet = (FieldGt4Packet *)(g_OtBufferPrefix.packets[g_ActiveDrawSlot] + g_DrawPacketOffset);
     g_DrawPacketOffset += sizeof(FieldGt4Packet);
     SetPolyGT4(packet);
     if (mode == 0xFF) {
@@ -1625,7 +1625,7 @@ void FieldFx_DrawRotatedQuad(GteShortVector *position, GteRotation *rotation,
             packet->v0 = packet->v2 = v;
             packet->v1 = packet->v3 = v + texture_height - 1;
             gte_stsxy2(&packet->x3);
-            AddPrim((unsigned int *)D_800B0E38.ordering[g_ActiveDrawSlot] + depth,
+            AddPrim((unsigned int *)g_OtBufferPrefix.ordering[g_ActiveDrawSlot] + depth,
                     (unsigned int *)packet);
         }
     }
@@ -1651,9 +1651,9 @@ void FieldFx_DrawOrbitPoint(int x, int y, void *color, int scale, int mode)
     offset.x = x;
     offset.y = 0;
     offset.z = 0;
-    point = (FieldTilePoint *)(D_800B0E38.packets[g_ActiveDrawSlot] + g_DrawPacketOffset);
+    point = (FieldTilePoint *)(g_OtBufferPrefix.packets[g_ActiveDrawSlot] + g_DrawPacketOffset);
     g_DrawPacketOffset += sizeof(FieldTilePoint);
-    glow = (RenderTintTile *)(D_800B0E38.packets[g_ActiveDrawSlot] + g_DrawPacketOffset);
+    glow = (RenderTintTile *)(g_OtBufferPrefix.packets[g_ActiveDrawSlot] + g_DrawPacketOffset);
     g_DrawPacketOffset += sizeof(RenderTintTile);
     matrix.m[0][0] = matrix.m[1][1] = matrix.m[2][2] = 0x1000;
     matrix.m[0][1] = matrix.m[0][2] = matrix.m[1][0] = matrix.m[1][2] =
@@ -1681,9 +1681,9 @@ void FieldFx_DrawOrbitPoint(int x, int y, void *color, int scale, int mode)
         glow->y = point->y - 1;
         glow->height = 3;
         glow->width = 3;
-        AddPrim((u32 *)D_800B0E38.ordering[g_ActiveDrawSlot] + depth, (u32 *)point);
-        TILE_OT_ENTRY(ot, table, D_800B0E38.ordering[g_ActiveDrawSlot], depth);
-        blend = (RenderTintMode *)(D_800B0E38.packets[g_ActiveDrawSlot] + g_DrawPacketOffset);
+        AddPrim((u32 *)g_OtBufferPrefix.ordering[g_ActiveDrawSlot] + depth, (u32 *)point);
+        TILE_OT_ENTRY(ot, table, g_OtBufferPrefix.ordering[g_ActiveDrawSlot], depth);
+        blend = (RenderTintMode *)(g_OtBufferPrefix.packets[g_ActiveDrawSlot] + g_DrawPacketOffset);
         g_DrawPacketOffset += sizeof(RenderTintMode);
         SetDrawTPage(blend, 0, 1, GetTPage(0, 1, 0, 0));
         if (glow) {
@@ -1713,9 +1713,9 @@ void FieldFx_DrawGlowLine(GteShortVector *from, GteShortVector *to, u8 *color0,
     int along;
     int alongY;
 
-    line = (FieldLineG2Packet *)(D_800B0E38.packets[g_ActiveDrawSlot] + g_DrawPacketOffset);
+    line = (FieldLineG2Packet *)(g_OtBufferPrefix.packets[g_ActiveDrawSlot] + g_DrawPacketOffset);
     g_DrawPacketOffset += sizeof(FieldLineG2Packet);
-    glow = (FieldGlowQuadPacket *)(D_800B0E38.packets[g_ActiveDrawSlot] + g_DrawPacketOffset);
+    glow = (FieldGlowQuadPacket *)(g_OtBufferPrefix.packets[g_ActiveDrawSlot] + g_DrawPacketOffset);
     g_DrawPacketOffset += sizeof(FieldGlowQuadPacket);
     gte_ldv0(from);
     gte_cop2_hazard_slot();
@@ -1747,9 +1747,9 @@ void FieldFx_DrawGlowLine(GteShortVector *from, GteShortVector *to, u8 *color0,
     gte_stsxy2(&line->x1);
     depth[0] = (int)(depth[0] + depth[1]) / 2 - (u16)g_FieldFxSpriteParams.depth;
     if (depth[0] < 0x1000) {
-        TILE_OT_ENTRY(ot, table, D_800B0E38.ordering[g_ActiveDrawSlot], depth[0]);
+        TILE_OT_ENTRY(ot, table, g_OtBufferPrefix.ordering[g_ActiveDrawSlot], depth[0]);
         if (mode != 0xFF) {
-            drawMode = (RenderTintMode *)(D_800B0E38.packets[g_ActiveDrawSlot] + g_DrawPacketOffset);
+            drawMode = (RenderTintMode *)(g_OtBufferPrefix.packets[g_ActiveDrawSlot] + g_DrawPacketOffset);
             g_DrawPacketOffset += sizeof(RenderTintMode);
             SetDrawTPage(drawMode, 0, 1, GetTPage(0, mode, 0, 0));
             if (line) {
@@ -1803,7 +1803,7 @@ void FieldFx_DrawGlowLine(GteShortVector *from, GteShortVector *to, u8 *color0,
         glow->r3 = line->r1;
         glow->g3 = line->g1;
         glow->b3 = line->b1;
-        AddPrim((unsigned int *)D_800B0E38.ordering[g_ActiveDrawSlot] + depth[0],
+        AddPrim((unsigned int *)g_OtBufferPrefix.ordering[g_ActiveDrawSlot] + depth[0],
                 (unsigned int *)glow);
     }
 }
@@ -1840,7 +1840,7 @@ void FieldFx_DrawTexturedRibbon(GteShortVector *points, s16 count, int width, in
     int angle;
     int joint;
 
-    packet = (FieldRibbonPacket *)(D_800B0E38.packets[g_ActiveDrawSlot] + g_DrawPacketOffset);
+    packet = (FieldRibbonPacket *)(g_OtBufferPrefix.packets[g_ActiveDrawSlot] + g_DrawPacketOffset);
     g_DrawPacketOffset += count * sizeof(FieldRibbonPacket);
     bias = (u16)g_FieldFxSpriteParams.depth;
     color0Scaled.bytes.rgb[0] = color0->r * scale / 128;
@@ -1857,8 +1857,8 @@ void FieldFx_DrawTexturedRibbon(GteShortVector *points, s16 count, int width, in
     angles.x = angles.y = 0;
     point = points;
     for (i = 0; i < count; i++) {
-        gte_ldrotmatrix(D_800BCFA4.value);
-        gte_ldtransmatrix(D_800BCFA4.value);
+        gte_ldrotmatrix(g_ViewMatrixSlot.value);
+        gte_ldtransmatrix(g_ViewMatrixSlot.value);
         gte_ldv3(&point[0], &point[1], &point[0]);
         gte_rtpt_padded();
         packet->tag.length = 12;
@@ -1921,7 +1921,7 @@ void FieldFx_DrawTexturedRibbon(GteShortVector *points, s16 count, int width, in
             packet[-1].v3 = v + height;
             packet[-1].u2 = packet[-1].u3 = u + du * i / count;
             gte_stsxy3(&packet[-1].p2, &packet[-1].p3, &unused);
-            AddPrim((unsigned int *)D_800B0E38.ordering[g_ActiveDrawSlot] + previousDepth,
+            AddPrim((unsigned int *)g_OtBufferPrefix.ordering[g_ActiveDrawSlot] + previousDepth,
                     (unsigned int *)&packet[-1]);
             packet->p0.word = packet[-1].p2.word;
             packet->p1.word = packet[-1].p3.word;
@@ -1951,7 +1951,7 @@ void FieldFx_DrawTexturedRibbon(GteShortVector *points, s16 count, int width, in
             packet[-1].v3 = v + height;
             packet[-1].u2 = packet[-1].u3 = u + du * i / count;
             gte_stsxy3(&packet[-1].p2, &packet[-1].p3, &unused);
-            AddPrim((unsigned int *)D_800B0E38.ordering[g_ActiveDrawSlot] + previousDepth,
+            AddPrim((unsigned int *)g_OtBufferPrefix.ordering[g_ActiveDrawSlot] + previousDepth,
                     (unsigned int *)&packet[-1]);
             packet->p0.word = packet[-1].p2.word;
             packet->p1.word = packet[-1].p3.word;
@@ -1963,8 +1963,8 @@ void FieldFx_DrawTexturedRibbon(GteShortVector *points, s16 count, int width, in
             packet->v1 = v + height;
             angles.z = joint;
             RotMatrix(&angles, &matrix);
-            gte_ldrotmatrix(D_800BCFA4.value);
-            gte_ldtransmatrix(D_800BCFA4.value);
+            gte_ldrotmatrix(g_ViewMatrixSlot.value);
+            gte_ldtransmatrix(g_ViewMatrixSlot.value);
             gte_ldv0(&point[1]);
             gte_rt();
             packet->c2.word = packet->c3.word = color1Scaled.word;
@@ -1977,7 +1977,7 @@ void FieldFx_DrawTexturedRibbon(GteShortVector *points, s16 count, int width, in
             packet->u2 = packet->u3 = u + du;
             packet->v3 = v + height;
             gte_stsxy3(&packet->p2, &packet->p3, &unused);
-            AddPrim((unsigned int *)D_800B0E38.ordering[g_ActiveDrawSlot] + depth,
+            AddPrim((unsigned int *)g_OtBufferPrefix.ordering[g_ActiveDrawSlot] + depth,
                     (unsigned int *)packet);
         }
         point++;
@@ -2040,7 +2040,7 @@ void FieldFx_DrawPulledSprite(GteShortVector *position, int scale_x, int scale_y
     asm volatile("" : : : "$6");
     center.x = 0xA0;
     center.y = 0x78;
-    packet = (FieldStripPacket *)(D_800B0E38.packets[g_ActiveDrawSlot] + g_DrawPacketOffset);
+    packet = (FieldStripPacket *)(g_OtBufferPrefix.packets[g_ActiveDrawSlot] + g_DrawPacketOffset);
     g_DrawPacketOffset += sizeof(FieldStripPacket);
     if (color == 0) {
         r = g = b = intensity;
@@ -2065,8 +2065,8 @@ void FieldFx_DrawPulledSprite(GteShortVector *position, int scale_x, int scale_y
         u = (texture & 0xF) << 4;
         v = texture / 16 * 16;
     }
-    gte_ldrotmatrix(D_800BCFA4.value);
-    gte_ldtransmatrix(D_800BCFA4.value);
+    gte_ldrotmatrix(g_ViewMatrixSlot.value);
+    gte_ldtransmatrix(g_ViewMatrixSlot.value);
     gte_ldv0(position);
     gte_cop2_hazard_slot();
     gte_cop2_hazard_slot();
@@ -2354,8 +2354,8 @@ int FieldFx_DrawTasks(FieldFxTaskOwner *owner)
         g_FieldFxAltPaletteFlag = Asset_SearchByKeyType(owner->prefix.asset_type);
     for (i = 0; i < 8; i++, slot++) {
         if (slot->id != 0xFFFF) {
-            gte_ldrotmatrix((const GteMatrixWords *)D_800BCFA4.value);
-            gte_ldtransmatrix((const GteMatrixWords *)D_800BCFA4.value);
+            gte_ldrotmatrix((const GteMatrixWords *)g_ViewMatrixSlot.value);
+            gte_ldtransmatrix((const GteMatrixWords *)g_ViewMatrixSlot.value);
             g_FieldFxActiveTaskSlot = slot;
             g_FieldFxCurrentAge = slot->age;
             context->table->callbacks[slot->id](2, slot->start, context->argument);

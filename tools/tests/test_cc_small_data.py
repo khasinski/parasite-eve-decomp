@@ -13,7 +13,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 class SmallDataCompileTests(unittest.TestCase):
     def test_small_data_threshold_relocations(self):
-        required = ("tools/old-gcc/cc1", "tools/psyq-gcc-2.7.2/cpp",
+        required = ("tools/old-gcc/cc1", "tools/old-gcc/cpp",
                     "tools/maspsx/maspsx.py", ".venv/bin/python")
         if (not all((ROOT / path).exists() for path in required)
                 or shutil.which("mipsel-none-elf-as") is None):

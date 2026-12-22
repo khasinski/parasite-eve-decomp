@@ -3,12 +3,11 @@
 
 #include "pe1/asset_find.h"
 #include "pe1/entity_animation.h"
+#include "pe1/player_actor.h"
 #include "pe1/pm.h"
 #include "pe1/scene_transition.h"
 
 extern Combatant *g_ActiveActor;
-extern BattleEntity *D_8009D254;
-extern struct BattleEntity *D_8009CD10;
 extern s16 g_MenuFrameCommand;
 extern int g_BattleAttackPmSlot;
 extern u8 g_BattleHitPending;
@@ -46,8 +45,7 @@ extern u16 g_ActorEffectFlag100Timer;
 extern u8 g_BattleSlotCancelPending;
 extern u8 g_BattleActionIndex;
 extern u8 g_BattleActionQueueCount;
-extern unsigned int D_8009D2E8;
-extern unsigned int D_8009CDA8;
+extern unsigned int g_FieldMoveLockFlags;
 extern int g_BattleModeState;
 /* Action record the battle menu fills in (Menu_RunFrameWithArg). Its packed
  * words are also declared on their own: retail reads each of them through

@@ -13,6 +13,7 @@
 #include "pe1/fieldfx_task_pool.h"
 #include "pe1/gte.h"
 #include "pe1/gte_types.h"
+#include "pe1/player_actor.h"
 #include "pe1/psyq_gpu.h"
 #include "pe1/render_matrix_slot.h"
 #include "pe1/render_prim.h"
@@ -86,8 +87,6 @@ typedef struct RoomM005BeaconColor {
     u8 r, g, b, code;
 } RoomM005BeaconColor;
 
-extern struct BattleEntity *D_8009D254;
-extern struct BattleEntity *D_8009CD10;
 extern RoomM005BeaconOffset g_RoomM005JointBeaconAnchor;
 extern u8 *g_RoomM005BeaconModel0;
 extern u8 *g_RoomM005BeaconModel1;

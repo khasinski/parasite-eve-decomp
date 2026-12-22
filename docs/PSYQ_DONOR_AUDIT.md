@@ -59,7 +59,7 @@ The old exported symbol is retained to avoid unrelated caller churn.
 - First straightforward adaptation: upstream asm-differ score 1135/10100.
 - Final relocated comparison: **0/10100**, not an empty 0/0 comparison.
 - Raw object score before refreshed target naming: 30, entirely the two old
-  global names `D_8009B46C` and `D_8009B424` versus their canonical aliases.
+  global names `g_SpuReverbWorkAreaWord` and `D_8009B424` versus their canonical aliases.
 - Full `make check`: retail main SHA matches. No target bytes were changed.
 - No register pins, no instruction ASM, one empty `$2` clobber barrier.
 

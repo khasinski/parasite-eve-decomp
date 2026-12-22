@@ -328,7 +328,11 @@ void Draw_FlushPrimList(int textId) {
     u8 *cursor;
     int width;
     int glyph;
+#ifdef VERSION_JP
+    u8 ch;
+#else
     int ch;
+#endif
     int first;
 
     text = Text_LookupTable4(textId);
@@ -341,18 +345,33 @@ void Draw_FlushPrimList(int textId) {
     if (first != 0xFF) {
         do {
             ch = *cursor++;
+#ifdef VERSION_JP
+            glyph = ch;
+#else
             glyph = ch & 0xFF;
+#endif
             if (g_TextRenderMode != 0) {
                 glyph += g_TextRenderMode << 8;
                 g_TextRenderMode = 0;
             }
 
+#ifdef VERSION_JP
+            if (ch >= 0xFA) {
+#else
             ch &= 0xFF;
             if ((unsigned int)ch >= 0xFA) {
+#endif
                 g_TextRenderMode = ch - 0xFA;
                 glyph = -1;
             }
 
+#ifdef VERSION_JP
+            if (glyph >= 0) {
+                if (glyph >= 0x100) {
+                    glyph -= 0x13;
+                }
+                width += ((Draw_LookupGlyphMetrics(glyph) >> 4) & 0xF) + g_DrawGlyphAdvance;
+#else
             ch = glyph;
             if (ch >= 0) {
                 g_DrawGlyphAdvance = ((ch < 10) || (ch == 15)) + 1;
@@ -360,6 +379,7 @@ void Draw_FlushPrimList(int textId) {
                     ch -= 0x13;
                 }
                 width += ((Draw_LookupGlyphMetrics(ch) >> 4) & 0xF) + g_DrawGlyphAdvance;
+#endif
             }
         } while (*cursor != 0xFF);
         cursor = text;
@@ -1153,12 +1173,18 @@ static inline int MenuWidget_RestoreLinked(MenuWidgetNode *node, MenuWidgetNode 
         other->appearance.cursorTargetX = -1;
         other->cursor_y = other->target_y;
         node->cursor_x = -1;
+#ifndef VERSION_JP
         MenuWidget_ScrollToCursor(other);
+#endif
         g_MenuWidgetCurrentNode = other;
         done = 1;
     }
     return done;
 }
+#ifdef VERSION_JP
+
+int Menu_StepListNavigate(MenuWidgetListNavigation *node, unsigned int flags);
+#endif
 
 /* Default update handler of the grid list widgets: moves the cursor with the
  * d-pad (crossing into the linked lists at the edges), scrolls, pages the

@@ -85,26 +85,26 @@ void Spu_StepReverbLoad(void)
         }
         g_AkaoGlobalPitchDepth = value;
     }
-    bank = (AkaoSequencerBank *)D_8009D2C8;
+    bank = (AkaoSequencerBank *)g_AkaoCurTickBank;
     if (bank->active_voice_mask && bank->pitch_slide_duration) {
         oldPrimaryPitch = bank->pitch_current;
         bank->pitch_slide_duration--;
         value = oldPrimaryPitch + bank->pitch_delta;
         if ((value & 0x7F0000) != (oldPrimaryPitch & 0x7F0000))
             Seq_MarkDirtyTracks((AkaoTrack *)g_AkaoSequencerTracks);
-        ((AkaoSequencerBank *)D_8009D2C8)->pitch_current = value;
-        bank = (AkaoSequencerBank *)((AkaoBankCursor *)&D_8009D2C8)->bank;
+        ((AkaoSequencerBank *)g_AkaoCurTickBank)->pitch_current = value;
+        bank = (AkaoSequencerBank *)((AkaoBankCursor *)&g_AkaoCurTickBank)->bank;
     }
-    D_8009D2C8 = (AkaoTickBank *)(bank + 1);
+    g_AkaoCurTickBank = (AkaoTickBank *)(bank + 1);
     if (bank[1].active_voice_mask && bank[1].pitch_slide_duration) {
         oldSecondaryPitch = bank[1].pitch_current;
         bank[1].pitch_slide_duration--;
         value = oldSecondaryPitch + bank[1].pitch_delta;
         if ((value & 0x7F0000) != (oldSecondaryPitch & 0x7F0000))
             Seq_MarkDirtyTracks(g_AkaoVoiceStateTable2);
-        ((AkaoSequencerBank *)D_8009D2C8)->pitch_current = value;
+        ((AkaoSequencerBank *)g_AkaoCurTickBank)->pitch_current = value;
     }
-    D_8009D2C8 = D_8009D2C8 - 1;
+    g_AkaoCurTickBank = g_AkaoCurTickBank - 1;
     pending = g_SpuActiveVoiceMask;
     if (pending) {
         count = 0x1000;
@@ -156,22 +156,22 @@ void Akao_Tick(void)
     u32 scale;
 
     Akao_ProcessVoiceQueue();
-    if (D_8009D2C8->timing.active_voice_mask) {
+    if (g_AkaoCurTickBank->timing.active_voice_mask) {
         scale = g_AkaoTempoScale;
-        tempo = D_8009D2C8->timing.tempo.half.integer;
+        tempo = g_AkaoCurTickBank->timing.tempo.half.integer;
         if (scale) {
             if (scale < 0x80)
                 tempo += (tempo * scale) >> 7;
             else
                 tempo = (tempo * scale) >> 8;
         }
-        D_8009D2C8->timing.tick_accumulator += tempo;
-        if ((D_8009D2C8->timing.tick_accumulator & 0xFFFF0000) || (g_AkaoSeqPendingFlags & 4)) {
-            D_8009D2C8->timing.tick_accumulator &= 0xFFFF;
+        g_AkaoCurTickBank->timing.tick_accumulator += tempo;
+        if ((g_AkaoCurTickBank->timing.tick_accumulator & 0xFFFF0000) || (g_AkaoSeqPendingFlags & 4)) {
+            g_AkaoCurTickBank->timing.tick_accumulator &= 0xFFFF;
             do {
                 bit = 1;
                 track = g_AkaoSequencerTracks;
-                mask = D_8009D2C8->timing.active_voice_mask;
+                mask = g_AkaoCurTickBank->timing.active_voice_mask;
                 do {
                     if (mask & bit) {
                         track->timing.note_length--;
@@ -179,8 +179,8 @@ void Akao_Tick(void)
                         if (track->timing.note_length == 0) {
                             Akao_StepSampleLoader(&track->track, bit);
                         } else if (track->timing.gate_length == 0) {
-                            D_8009D2C8->timing.key_off_request_mask |= bit;
-                            D_8009D2C8->timing.allocated_voice_mask &= ~bit;
+                            g_AkaoCurTickBank->timing.key_off_request_mask |= bit;
+                            g_AkaoCurTickBank->timing.allocated_voice_mask &= ~bit;
                         }
                         Spu_UpdateVoiceRegisters(&track->track, bit);
                         mask ^= bit;
@@ -188,26 +188,26 @@ void Akao_Tick(void)
                     track++;
                     bit <<= 1;
                 } while (mask);
-                if (D_8009D2C8->timing.tempo_slide_duration) {
-                    D_8009D2C8->timing.tempo_slide_duration--;
-                    D_8009D2C8->timing.tempo.value += D_8009D2C8->timing.tempo_delta;
+                if (g_AkaoCurTickBank->timing.tempo_slide_duration) {
+                    g_AkaoCurTickBank->timing.tempo_slide_duration--;
+                    g_AkaoCurTickBank->timing.tempo.value += g_AkaoCurTickBank->timing.tempo_delta;
                 }
-                if (D_8009D2C8->timing.volume_slide_duration) {
+                if (g_AkaoCurTickBank->timing.volume_slide_duration) {
                     /* Updated through scalar pointers: retail keeps the
                      * update-flag read below both stores. */
-                    AkaoU16 *duration = &D_8009D2C8->timing.volume_slide_duration;
-                    AkaoU32 *volume = &D_8009D2C8->timing.volume;
+                    AkaoU16 *duration = &g_AkaoCurTickBank->timing.volume_slide_duration;
+                    AkaoU32 *volume = &g_AkaoCurTickBank->timing.volume;
 
                     (*duration)--;
-                    *volume += D_8009D2C8->timing.volume_delta;
+                    *volume += g_AkaoCurTickBank->timing.volume_delta;
                     g_AkaoVoiceUpdateFlags |= 0x80;
                 }
-                if (D_8009D2C8->timing.ticks_per_beat) {
-                    if (++D_8009D2C8->timing.tick == D_8009D2C8->timing.ticks_per_beat) {
-                        D_8009D2C8->timing.tick = 0;
-                        if (++D_8009D2C8->timing.beat == D_8009D2C8->timing.beats_per_measure) {
-                            D_8009D2C8->timing.beat = 0;
-                            D_8009D2C8->timing.measure++;
+                if (g_AkaoCurTickBank->timing.ticks_per_beat) {
+                    if (++g_AkaoCurTickBank->timing.tick == g_AkaoCurTickBank->timing.ticks_per_beat) {
+                        g_AkaoCurTickBank->timing.tick = 0;
+                        if (++g_AkaoCurTickBank->timing.beat == g_AkaoCurTickBank->timing.beats_per_measure) {
+                            g_AkaoCurTickBank->timing.beat = 0;
+                            g_AkaoCurTickBank->timing.measure++;
                             if (g_AkaoSeqLoopCounter)
                                 g_AkaoSeqLoopCounter--;
                         }
@@ -217,9 +217,9 @@ void Akao_Tick(void)
         }
     }
 
-    if (D_8009D2C8[1].timing.active_voice_mask) {
-        D_8009D2C8 = D_8009D2C8 + 1;
-        tempo = D_8009D2C8->timing.tempo.half.integer;
+    if (g_AkaoCurTickBank[1].timing.active_voice_mask) {
+        g_AkaoCurTickBank = g_AkaoCurTickBank + 1;
+        tempo = g_AkaoCurTickBank->timing.tempo.half.integer;
         scale = g_AkaoTempoScale;
         if (scale) {
             if (scale < 0x80)
@@ -227,12 +227,12 @@ void Akao_Tick(void)
             else
                 tempo = (tempo * scale) >> 8;
         }
-        D_8009D2C8->timing.tick_accumulator += tempo;
-        if ((D_8009D2C8->timing.tick_accumulator & 0xFFFF0000) || (g_AkaoSeqPendingFlags & 4)) {
-            D_8009D2C8->timing.tick_accumulator &= 0xFFFF;
+        g_AkaoCurTickBank->timing.tick_accumulator += tempo;
+        if ((g_AkaoCurTickBank->timing.tick_accumulator & 0xFFFF0000) || (g_AkaoSeqPendingFlags & 4)) {
+            g_AkaoCurTickBank->timing.tick_accumulator &= 0xFFFF;
             bit = 1;
             track = &g_AkaoSequencerTracks[24];
-            mask = D_8009D2C8->timing.active_voice_mask;
+            mask = g_AkaoCurTickBank->timing.active_voice_mask;
             do {
                 if (mask & bit) {
                     track->timing.note_length--;
@@ -240,8 +240,8 @@ void Akao_Tick(void)
                     if (track->timing.note_length == 0) {
                         Akao_StepSampleLoader(&track->track, bit);
                     } else if (track->timing.gate_length == 0) {
-                        D_8009D2C8->timing.key_off_request_mask |= bit;
-                        D_8009D2C8->timing.allocated_voice_mask &= ~bit;
+                        g_AkaoCurTickBank->timing.key_off_request_mask |= bit;
+                        g_AkaoCurTickBank->timing.allocated_voice_mask &= ~bit;
                     }
                     Spu_UpdateVoiceRegisters(&track->track, bit);
                     mask ^= bit;
@@ -249,35 +249,35 @@ void Akao_Tick(void)
                 track++;
                 bit <<= 1;
             } while (mask);
-            if (D_8009D2C8->timing.tempo_slide_duration) {
-                D_8009D2C8->timing.tempo_slide_duration--;
-                D_8009D2C8->timing.tempo.value += D_8009D2C8->timing.tempo_delta;
+            if (g_AkaoCurTickBank->timing.tempo_slide_duration) {
+                g_AkaoCurTickBank->timing.tempo_slide_duration--;
+                g_AkaoCurTickBank->timing.tempo.value += g_AkaoCurTickBank->timing.tempo_delta;
             }
-            if (D_8009D2C8->timing.volume_slide_duration) {
-                D_8009D2C8->timing.volume_slide_duration--;
-                D_8009D2C8->timing.volume += D_8009D2C8->timing.volume_delta;
+            if (g_AkaoCurTickBank->timing.volume_slide_duration) {
+                g_AkaoCurTickBank->timing.volume_slide_duration--;
+                g_AkaoCurTickBank->timing.volume += g_AkaoCurTickBank->timing.volume_delta;
             }
-            if (D_8009D2C8->timing.ticks_per_beat) {
-                if (++D_8009D2C8->timing.tick == D_8009D2C8->timing.ticks_per_beat) {
-                    D_8009D2C8->timing.tick = 0;
-                    if (++D_8009D2C8->timing.beat == D_8009D2C8->timing.beats_per_measure) {
-                        D_8009D2C8->timing.beat = 0;
-                        D_8009D2C8->timing.measure++;
+            if (g_AkaoCurTickBank->timing.ticks_per_beat) {
+                if (++g_AkaoCurTickBank->timing.tick == g_AkaoCurTickBank->timing.ticks_per_beat) {
+                    g_AkaoCurTickBank->timing.tick = 0;
+                    if (++g_AkaoCurTickBank->timing.beat == g_AkaoCurTickBank->timing.beats_per_measure) {
+                        g_AkaoCurTickBank->timing.beat = 0;
+                        g_AkaoCurTickBank->timing.measure++;
                         if (g_AkaoSeqLoopCounter)
                             g_AkaoSeqLoopCounter--;
                     }
                 }
             }
         }
-        D_8009D2C8 = D_8009D2C8 - 1;
+        g_AkaoCurTickBank = g_AkaoCurTickBank - 1;
     }
 
-    if (!D_8009D2C8->timing.active_voice_mask && !D_8009D2C8->timing.pending_restore_mask
-        && D_8009D2C8[1].timing.active_voice_mask) {
-        Akao_CopyWords(D_8009D2C8[1].words, D_8009D2C8->words, sizeof(AkaoTickBank));
+    if (!g_AkaoCurTickBank->timing.active_voice_mask && !g_AkaoCurTickBank->timing.pending_restore_mask
+        && g_AkaoCurTickBank[1].timing.active_voice_mask) {
+        Akao_CopyWords(g_AkaoCurTickBank[1].words, g_AkaoCurTickBank->words, sizeof(AkaoTickBank));
         Akao_CopyWords(g_AkaoSequencerTracks[24].words, g_AkaoSequencerTracks[0].words, sizeof(AkaoTickTrack) * 24);
-        D_8009D2C8[1].timing.bank_id = 0;
-        D_8009D2C8[1].timing.active_voice_mask = 0;
+        g_AkaoCurTickBank[1].timing.bank_id = 0;
+        g_AkaoCurTickBank[1].timing.active_voice_mask = 0;
     }
 
     mask = g_SpuActiveVoiceMask;
@@ -423,7 +423,7 @@ int Akao_LookupSampleBankByte(AkaoTrack *track)
                 cursor++;
                 bank_byte = *cursor;
                 cursor++;
-                if (D_8009D2C8->bank.condition_value >= bank_byte) {
+                if (g_AkaoCurTickBank->bank.condition_value >= bank_byte) {
                     argument = *cursor++;
                     displacement = *cursor++;
                     argument += displacement << 8;
@@ -703,9 +703,9 @@ void Akao_StepSampleLoader(AkaoTrack *track, u32 voice_mask)
     } while (opcode >= 0xA0 && opcode != 0xA0);
 
     if (opcode == 0xA0) {
-        if (track->parent_track_id == 0 && (D_8009D2C8->words[5] & voice_mask)
+        if (track->parent_track_id == 0 && (g_AkaoCurTickBank->words[5] & voice_mask)
             && track->assigned_voice_index < 0x18U)
-            D_8009D2C8->words[6] |= voice_mask;
+            g_AkaoCurTickBank->words[6] |= voice_mask;
         return;
     }
 
@@ -734,9 +734,9 @@ void Akao_StepSampleLoader(AkaoTrack *track, u32 voice_mask)
         track->flags |= 0x40;
 
     if (opcode >= 0x8F) {
-        if (track->parent_track_id == 0 && (D_8009D2C8->words[5] & voice_mask)
+        if (track->parent_track_id == 0 && (g_AkaoCurTickBank->words[5] & voice_mask)
             && track->assigned_voice_index < 0x18U)
-            D_8009D2C8->words[6] |= voice_mask;
+            g_AkaoCurTickBank->words[6] |= voice_mask;
         track->tremolo_duration = 0;
         track->pitch_lfo_value = 0;
         track->volume_lfo_value = 0;
@@ -751,13 +751,13 @@ void Akao_StepSampleLoader(AkaoTrack *track, u32 voice_mask)
             u8 *sample;
             u32 offset;
 
-            D_8009D2C8->words[4] |= voice_mask;
-            if ((D_8009D2C8->words[5] & voice_mask)
+            g_AkaoCurTickBank->words[4] |= voice_mask;
+            if ((g_AkaoCurTickBank->words[5] & voice_mask)
                 && track->assigned_voice_index < 0x18U)
-                D_8009D2C8->words[6] |= voice_mask;
+                g_AkaoCurTickBank->words[6] |= voice_mask;
             sample = track->branch_target;
             sample += opcode % 12 * 6;
-            offset = (D_8009D2C8->words[0] & 0x100) ? 0x30 : 0;
+            offset = (g_AkaoCurTickBank->words[0] & 0x100) ? 0x30 : 0;
             Akao_SelectSampleInstrument(track, sample, offset);
             period = Akao_LookupPitchPeriod(track->note_pitch, sample[1], track->detune);
             value = (u16)track->volume;
@@ -765,9 +765,9 @@ void Akao_StepSampleLoader(AkaoTrack *track, u32 voice_mask)
             track->expression_value = value << 2;
             track->panpot = ((sample[4] + 0x40) & 0xFF) << 8;
             if (sample[5])
-                D_8009D2C8->words[14] |= voice_mask;
+                g_AkaoCurTickBank->words[14] |= voice_mask;
             else
-                D_8009D2C8->words[14] &= ~voice_mask;
+                g_AkaoCurTickBank->words[14] &= ~voice_mask;
             Seq_MarkTrack38MaskDirty();
         } else {
             opcode += track->panpot_step * 12;
@@ -775,10 +775,10 @@ void Akao_StepSampleLoader(AkaoTrack *track, u32 voice_mask)
                 if (track->parent_track_id == 0) {
                     if (flags & AKAO_TRACK_FLAG_PENDING_NOTE_PITCH)
                         Akao_SetNotePitchBounded(track, opcode);
-                    D_8009D2C8->words[4] |= voice_mask;
-                    if ((D_8009D2C8->words[5] & voice_mask)
+                    g_AkaoCurTickBank->words[4] |= voice_mask;
+                    if ((g_AkaoCurTickBank->words[5] & voice_mask)
                         && track->assigned_voice_index < 0x18U)
-                        D_8009D2C8->words[6] |= voice_mask;
+                        g_AkaoCurTickBank->words[6] |= voice_mask;
                 } else {
                     g_AkaoVoiceMaskScratch |= voice_mask;
                 }
@@ -800,7 +800,7 @@ void Akao_StepSampleLoader(AkaoTrack *track, u32 voice_mask)
 
         track->pitch_base = period;
         if (track->parent_track_id == 0)
-            D_8009D2C8->words[5] |= voice_mask;
+            g_AkaoCurTickBank->words[5] |= voice_mask;
         else
             g_AkaoSfxAllocatedVoiceMask |= voice_mask;
         track->update_flags |= 0x13;
@@ -2289,7 +2289,7 @@ void SeqOp_NoteOnWithPitchSlide(AkaoTrack *track, u32 voice_mask) {
         voice_index = 0;
         mask = 1;
         valid_mask = 0xFFFFFF;
-        used_mask = D_8009D2C8->bank.active_voice_mask | D_8009D2C8->bank.reserved_voice_mask;
+        used_mask = g_AkaoCurTickBank->bank.active_voice_mask | g_AkaoCurTickBank->bank.reserved_voice_mask;
         for (;;) {
             if (used_mask & mask) {
                 mask <<= 1;
@@ -2301,7 +2301,7 @@ void SeqOp_NoteOnWithPitchSlide(AkaoTrack *track, u32 voice_mask) {
             break;
         }
         if (mask & 0xFFFFFF) {
-            D_8009D2C8->bank.reserved_voice_mask |= mask;
+            g_AkaoCurTickBank->bank.reserved_voice_mask |= mask;
             track->voice_index = voice_index;
             track->flags |= AKAO_TRACK_FLAG_VOICE_ALLOCATED;
         }

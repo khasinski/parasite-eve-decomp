@@ -128,7 +128,7 @@ void Battle_ResetEnemyStats(int mode) {
 
     g_ActiveActor->panelB_timer = 0;
     g_ActiveActor->panelAux_timer = 0;
-    D_8009D2E8 &= ~0x10;
+    g_FieldMoveLockFlags &= ~0x10;
     Battle_FlushScriptSounds();
     Draw_ResetTextboxes();
     g_BattleHitActionPending = 0;
@@ -148,9 +148,9 @@ void Battle_SetupPlayerPalette(void) {
     Battle_FlushScriptSounds();
     g_EntityInstanceCounter = 0;
     g_BattleLiveEnemyCount = 0;
-    D_8009D254->actionCheckFn = (void *)g_FieldActorTypeCallbacks[0].contact;
+    g_PlayerActor->actionCheckFn = (void *)g_FieldActorTypeCallbacks[0].contact;
     g_GameStateFlags &= -3;
-    D_8009D2E8 &= -0x11;
+    g_FieldMoveLockFlags &= -0x11;
     flags = &g_GameState.story_day_flags;
     *flags |= 2;
     BattleCmd_SyncActiveAmmo();
@@ -164,7 +164,7 @@ void Battle_StartEncounter(int mode) {
     s32 value;
     int mode_reg;
     u32 initial_flags;
-    entity = D_8009D254;
+    entity = g_PlayerActor;
     g_ActiveActor = entity->core;
     g_BattleFrameCounter = 0;
     g_BattleAttackAnimFrame = 0;
@@ -220,7 +220,7 @@ void Battle_StartEncounter(int mode) {
         BattleEntity *post_entity;
         RenderMatrix *post_actor;
         void *callback;
-        post_entity = D_8009D254;
+        post_entity = g_PlayerActor;
         post_actor = post_entity->renderObject.matrices;
         callback = Entity_CheckActionIdMatch;
         post_entity->actionCheckFn = callback;
@@ -231,7 +231,7 @@ void Battle_StartEncounter(int mode) {
         Combatant *final_actor;
         void *final_entity;
         final_actor = g_ActiveActor;
-        final_entity = D_8009D254;
+        final_entity = g_PlayerActor;
         Entity_SetActionMode(final_entity, final_actor->actionMode12);
     }
 }
@@ -264,7 +264,7 @@ void Battle_Update(void) {
             g_BattleModeState = previousPhase;
         }
     }
-    active = D_8009D254->core;
+    active = g_PlayerActor->core;
     g_BattleStatusPanelSlot = 0;
     g_ActiveActor = active;
     g_MenuFrameCommand = Menu_RunFrameWithArg((int)&g_BattleMenuActionRecord);
@@ -411,7 +411,7 @@ void Battle_Update(void) {
         entity = (BattleEntity *)g_FieldActorListHead;
         if (entity != 0) {
             do {
-                if ((entity != D_8009D254) && (entity->core != 0)) {
+                if ((entity != g_PlayerActor) && (entity->core != 0)) {
                     Battle_UpdateEnemy(entity);
                 }
                 entity = entity->next;
@@ -425,7 +425,7 @@ void Battle_Update(void) {
         if (g_BattleSpritePrimCountdown != 0) {
             Draw_QueuePrimitive();
         }
-        player = D_8009D254;
+        player = g_PlayerActor;
         if ((player->animLastFrame == player->animPrev.parts.integer) && (player->actionMode < 4U)) {
             if (g_BattleHitActionPending == 0) {
                 Entity_SetActionMode(player, g_ActiveActor->actionMode12);
@@ -438,22 +438,22 @@ void Battle_Update(void) {
                     player->entityFlags |= 0x100;
                 }
                 g_BattleHitActionPending = 0;
-                Entity_SetActionMode(D_8009D254, g_BattleHitActionMode[0]);
-                player = D_8009D254;
+                Entity_SetActionMode(g_PlayerActor, g_BattleHitActionMode[0]);
+                player = g_PlayerActor;
                 player->animFrame = g_BattleHitActionParam[0];
                 player->animPrev.fixed = g_BattleHitActionParam[0] + 0xFFFF0000;
             }
         }
-        if ((D_8009D254->actionMode == 0xD) && !(g_DiscChangeFlags & 1)) {
+        if ((g_PlayerActor->actionMode == 0xD) && !(g_DiscChangeFlags & 1)) {
             g_ActiveActor->actionMode12 = 4U;
-            if (D_8009D254->entityFlags & 0x100) {
-                Asset_Find08Alt(0x453, 0, D_8009D254->posX.parts.integer, D_8009D254->posY.parts.integer, D_8009D254->posZ.parts.integer);
-                D_8009D254->entityFlags = (D_8009D254->entityFlags & ~0x100);
+            if (g_PlayerActor->entityFlags & 0x100) {
+                Asset_Find08Alt(0x453, 0, g_PlayerActor->posX.parts.integer, g_PlayerActor->posY.parts.integer, g_PlayerActor->posZ.parts.integer);
+                g_PlayerActor->entityFlags = (g_PlayerActor->entityFlags & ~0x100);
             }
-            player = D_8009D254;
+            player = g_PlayerActor;
             if (player->animLastFrame == player->animPrev.parts.integer) {
                 Entity_SetActionMode(player, g_ActiveActor->actionMode12);
-                D_8009D2E8 = D_8009D2E8 & ~1;
+                g_FieldMoveLockFlags = g_FieldMoveLockFlags & ~1;
             }
         }
         g_BattleFrameCounter += 1;
@@ -494,7 +494,7 @@ void Battle_Update(void) {
             victoryEntity = (BattleEntity *)g_FieldActorListHead;
             if (victoryEntity != 0) {
                 do {
-                    if ((victoryEntity != D_8009D254) && (victoryEntity->core != 0)) {
+                    if ((victoryEntity != g_PlayerActor) && (victoryEntity->core != 0)) {
                         Battle_UpdateEnemy(victoryEntity);
                     }
                     victoryEntity = victoryEntity->next;
@@ -547,10 +547,10 @@ int Battle_StepVictory(void)
     Combatant *restoredCore;
     switch (g_BattleStepIndex) {
     case 0:
-        player = D_8009D254;
+        player = g_PlayerActor;
         if (player->actionMode != 0x13) {
             Entity_SetActionMode(player, 0x13);
-            player = D_8009D254;
+            player = g_PlayerActor;
         }
         if (player->animLastFrame != (u16)(player->animFrame >> 16)) {
             player->entityFlags &= ~0x100;
@@ -564,28 +564,28 @@ int Battle_StepVictory(void)
         brightness = g_BattleEndTimer;
         if (brightness != 0) {
             brightness = ~(brightness << 3) & 0xFF;
-            Render_FadeEntityColor(&D_8009D254->renderObject, brightness, brightness, brightness);
+            Render_FadeEntityColor(&g_PlayerActor->renderObject, brightness, brightness, brightness);
             Render_FadeEntityColor(&g_PlayerBattleEntity, brightness, brightness, brightness);
             g_BattleEndTimer--;
             break;
         }
-        Render_FadeEntityColor(&D_8009D254->renderObject, 255, 255, 255);
+        Render_FadeEntityColor(&g_PlayerActor->renderObject, 255, 255, 255);
         {
             RenderObjectEntity *partner = &g_PlayerBattleEntity;
 
             Render_FadeEntityColor(partner, 255, 255, 255);
-            Anim_SetInterpRate(&D_8009D254->renderObject, 30);
-            D_8009D254->renderObject.flags_9C |= 2;
+            Anim_SetInterpRate(&g_PlayerActor->renderObject, 30);
+            g_PlayerActor->renderObject.flags_9C |= 2;
             Anim_SetInterpRate(partner, 30);
             g_PlayerBattleEntity.flags_9C |= 2;
         }
         g_BattleStepIndex++;
         break;
     case 2:
-        if (D_8009D254->renderObject.variant_visible != 0 || g_PlayerBattleEntity.variant_visible != 0)
+        if (g_PlayerActor->renderObject.variant_visible != 0 || g_PlayerBattleEntity.variant_visible != 0)
             break;
-        Scene_LoadRoomAssets(0x69, D_8009D254);
-        spawnPlayer = D_8009D254;
+        Scene_LoadRoomAssets(0x69, g_PlayerActor);
+        spawnPlayer = g_PlayerActor;
         Asset_Find08Alt(0x4AF, 0, spawnPlayer->posX.parts.integer, spawnPlayer->posY.parts.integer, spawnPlayer->posZ.parts.integer);
         g_BattleEndTimer = 0x34;
         g_BattleStepIndex++;
@@ -595,10 +595,10 @@ int Battle_StepVictory(void)
             g_BattleEndTimer--;
             break;
         }
-        D_8009D254->renderObject.variant_visible = 1;
-        Anim_SetInterpRate(&D_8009D254->renderObject, 30);
-        D_8009D254->renderObject.flags_9C |= 4;
-        Render_FadeEntityColor(&D_8009D254->renderObject, 255, 255, 255);
+        g_PlayerActor->renderObject.variant_visible = 1;
+        Anim_SetInterpRate(&g_PlayerActor->renderObject, 30);
+        g_PlayerActor->renderObject.flags_9C |= 4;
+        Render_FadeEntityColor(&g_PlayerActor->renderObject, 255, 255, 255);
         g_PlayerBattleEntity.variant_visible = 1;
         {
             RenderObjectEntity *partner = &g_PlayerBattleEntity;
@@ -607,17 +607,17 @@ int Battle_StepVictory(void)
             g_PlayerBattleEntity.flags_9C |= 4;
             Render_FadeEntityColor(partner, 255, 255, 255);
         }
-        Entity_SetActionMode(D_8009D254, 0xF);
+        Entity_SetActionMode(g_PlayerActor, 0xF);
         g_BattleEndTimer = 30;
-        D_8009D254->animFrame = 0x230000;
-        D_8009D254->animPrev.fixed = 0x220000;
+        g_PlayerActor->animFrame = 0x230000;
+        g_PlayerActor->animPrev.fixed = 0x220000;
         g_BattleStepIndex++;
         break;
     case 4:
         countdown = g_BattleEndTimer;
         if (countdown == 16) {
             g_BattleStepIndex++;
-            player = D_8009D254;
+            player = g_PlayerActor;
             player->entityFlags &= ~0x100;
         } else {
             g_BattleEndTimer = countdown - 1;
@@ -627,16 +627,16 @@ int Battle_StepVictory(void)
         brightness = g_BattleEndTimer;
         if (brightness != 0) {
             brightness = ((brightness << 3) + 127) & 0xFF;
-            Render_FadeEntityColor(&D_8009D254->renderObject, brightness, brightness, brightness);
+            Render_FadeEntityColor(&g_PlayerActor->renderObject, brightness, brightness, brightness);
             Render_FadeEntityColor(&g_PlayerBattleEntity, brightness, brightness, brightness);
             g_BattleEndTimer--;
         } else {
             g_BattleStepIndex++;
-            D_8009D254->renderObject.flags_9C |= 0x20;
+            g_PlayerActor->renderObject.flags_9C |= 0x20;
         }
         break;
     case 6:
-        player = D_8009D254;
+        player = g_PlayerActor;
         if (player->animLastFrame != player->animPrev.parts.integer)
             break;
         Entity_SetActionMode(player, g_ActiveActor->actionMode12);
@@ -648,7 +648,7 @@ int Battle_StepVictory(void)
         core->exp_or_acc >>= 2;
         Battle_ResetEnemyStats(1);
         restoredCore = g_ActiveActor;
-        player = D_8009D254;
+        player = g_PlayerActor;
         restoredCore->panelB_val = restoredCore->curHP;
         restoredCore->panelB_x = player->renderObject.projected_x;
         restoredCore->panelB_y = player->renderObject.projected_y;
@@ -679,7 +679,7 @@ void Battle_StepLevelUp(void) {
     step = g_BattleStepIndex;
     switch (step) {
     case 0:
-        entity = D_8009D254;
+        entity = g_PlayerActor;
         if ((u16)(entity->animFrame >> 16) != 0xA && (g_GameStateFlags & 0x800) == 0) {
             break;
         }
@@ -696,14 +696,14 @@ void Battle_StepLevelUp(void) {
 
     case 1:
         if (g_MenuFrameCommand == 0x3E8) {
-            entity = D_8009D254;
+            entity = g_PlayerActor;
             g_BattleStepIndex = step + 1;
             entity->entityFlags &= -0x101;
         }
         break;
 
     case 2:
-        entity = D_8009D254;
+        entity = g_PlayerActor;
         if (entity->animLastFrame == entity->animPrev.parts.integer) {
             flags = g_GameStateFlags;
             if ((flags & 0x1800) == 0) {
@@ -758,16 +758,16 @@ void Battle_StepPostBattle(void)
 
     switch (g_BattleStepIndex) {
     case 0:
-        player = D_8009D254;
+        player = g_PlayerActor;
         if (player->actionMode != 0x13) {
             Entity_SetActionMode(player, 0x13);
-            player = D_8009D254;
+            player = g_PlayerActor;
         }
         if (player->animLastFrame == (u16)(player->animFrame >> 16)) {
             entity = (BattleEntity *)g_FieldActorListHead;
             if (entity != 0) {
                 do {
-                        if (entity != D_8009D254) {
+                        if (entity != g_PlayerActor) {
                             core = entity->core;
                             if ((core->field04.bytes.kind != 1) && ((core != 0) || !(entity->entityFlags & 0x40))) {
                                 entity->renderObject.flags_9C |= 2;
@@ -792,7 +792,7 @@ void Battle_StepPostBattle(void)
                 Battle_ResetEnemyStats(0);
                 g_BattleEndTimer = 0x46;
                 g_BattleStepIndex += 1;
-                D_8009D254->entityFlags |= 0x100;
+                g_PlayerActor->entityFlags |= 0x100;
             }
             else {
                 player->entityFlags &= ~0x100;
@@ -807,7 +807,7 @@ void Battle_StepPostBattle(void)
                 entity = (BattleEntity *)g_FieldActorListHead;
                 if (entity != 0) {
                     do {
-                    if (entity != D_8009D254) {
+                    if (entity != g_PlayerActor) {
                         fadingCore = entity->core;
                         if ((fadingCore->field04.bytes.kind != exemptKind) && ((fadingCore != 0) || !(entity->entityFlags & 0x40))) {
                             Anim_SetInterpRate(&entity->renderObject, 0x3C);
@@ -821,7 +821,7 @@ void Battle_StepPostBattle(void)
             entity = (BattleEntity *)g_FieldActorListHead;
             if (entity != 0) {
                 do {
-                    if ((entity != D_8009D254) && ((entity->core != 0) || !(entity->entityFlags & 0x40)) && (entity->renderObject.variant_visible == 0)) {
+                    if ((entity != g_PlayerActor) && ((entity->core != 0) || !(entity->entityFlags & 0x40)) && (entity->renderObject.variant_visible == 0)) {
                         entity->entityFlags |= 0x10;
                     }
                     entity = entity->next;
@@ -897,8 +897,8 @@ void Battle_StepPostBattle(void)
         }
         countdown = g_BattleEndTimer;
         if (countdown == 0) {
-            Anim_SetInterpRate(&D_8009D254->renderObject, 0x3C);
-            D_8009D254->renderObject.flags_9C |= 2;
+            Anim_SetInterpRate(&g_PlayerActor->renderObject, 0x3C);
+            g_PlayerActor->renderObject.flags_9C |= 2;
             Anim_SetInterpRate(&g_PlayerBattleEntity, 0x3C);
             {
                 u8 state = g_BattleStepIndex;
@@ -916,7 +916,7 @@ void Battle_StepPostBattle(void)
     case 4: {
         register RenderTexturedQuad *base asm("$7");
         register u16 right asm("$6");
-        if ((D_8009D254->renderObject.variant_visible == 0) && (g_PlayerBattleEntity.variant_visible == 0)) {
+        if ((g_PlayerActor->renderObject.variant_visible == 0) && (g_PlayerBattleEntity.variant_visible == 0)) {
             g_BattleStepIndex++;
             break;
         }
@@ -944,7 +944,7 @@ void Battle_StepPostBattle(void)
         Boot_Shutdown();
         break;
     }
-    AddPrim((u32 *)(D_800B0E38.ordering[g_ActiveDrawSlot] + 4),
+    AddPrim((u32 *)(g_OtBufferPrefix.ordering[g_ActiveDrawSlot] + 4),
     (u32 *)&g_BattleEndPanels[g_ActiveDrawSlot]);
 }
 
@@ -959,10 +959,10 @@ void Battle_StepEscapeOrDeath(void)
         for (entity = (BattleEntity *)g_FieldActorListHead; entity != 0; entity = entity->next) {
             if (entity->core == 0) {
                 if (entity->parent == 0) continue;
-            } else if (entity == D_8009D254) {
+            } else if (entity == g_PlayerActor) {
                 Anim_SetInterpRate(&g_PlayerBattleEntity, 30);
                 D_800B0D88_write.value = D_800B0D88_read.value | 2;
-                D_8009D254->renderObject.flags_9C |= 2;
+                g_PlayerActor->renderObject.flags_9C |= 2;
             } else {
                 u32 flags;
                 Entity_SetActionMode(entity,
@@ -984,13 +984,13 @@ void Battle_StepEscapeOrDeath(void)
         g_BattleStepIndex++;
         break;
     case 1:
-        if (D_8009D254->renderObject.variant_visible != 0 ||
+        if (g_PlayerActor->renderObject.variant_visible != 0 ||
             g_PlayerBattleEntity.variant_visible != 0) break;
         Battle_ResetEnemyStats(0);
         g_BattleStepIndex++;
         entity = (BattleEntity *)g_FieldActorListHead;
         if (entity != 0) {
-            BattleEntity *player = D_8009D254;
+            BattleEntity *player = g_PlayerActor;
             do {
                 if (entity == player) continue;
                 if (entity->core != 0 || entity->parent != 0)
@@ -1002,7 +1002,7 @@ void Battle_StepEscapeOrDeath(void)
         int all_done = 1;
         entity = (BattleEntity *)g_FieldActorListHead;
         if (entity != 0) {
-            BattleEntity *player = D_8009D254;
+            BattleEntity *player = g_PlayerActor;
             do {
                 if (entity == player) continue;
                 if (entity->core == 0 && entity->parent == 0) continue;
@@ -1027,7 +1027,7 @@ void Battle_StepEscapeOrDeath(void)
     case 3:
         if (CdRom_StepReadState(0) != 1) {
             Battle_ClearMotionTable();
-            Entity_SetActionMode(D_8009D254, 0x15);
+            Entity_SetActionMode(g_PlayerActor, 0x15);
             Battle_SetupPlayerPalette();
             g_BattleModeState = 10;
         }
@@ -1056,9 +1056,9 @@ void Battle_PhaseInitEnemyTurn(void) {
     Battle_FlushScriptSounds();
     ready = 1;
     Draw_ResetTextboxes();
-    moveLock = D_8009D2E8 | 1;
-    D_8009D2E8 = moveLock;
-    initialPlayer = D_8009D254;
+    moveLock = g_FieldMoveLockFlags | 1;
+    g_FieldMoveLockFlags = moveLock;
+    initialPlayer = g_PlayerActor;
     active = g_ActiveActor;
     clearMask = ~4;
     initialPlayer->motionX = 0;
@@ -1114,9 +1114,9 @@ void Battle_PhaseInitEnemyTurn(void) {
             asm("" : : "i"(1));
             g_BattleAtbMarkers[g_ActiveDrawSlot].sprite.color.bytes.b = blue;
         } else if ((g_FrameRngCounter & 3) == 2) {
-            register int topRed asm("$7") = 0x9F;
+            register int topRed = 0x9F;
             register int topGreen asm("$8") = 0xFF;
-            register int topBlue asm("$6") = 0xF9;
+            register int topBlue = 0xF9;
             int bottomGreen = 0x46;
             int bottomBlue = 0x82;
             g_BattleAtbGauges[g_ActiveDrawSlot].r0 = topRed;
@@ -1260,7 +1260,7 @@ void Battle_PhaseInitEnemyTurn(void) {
     entity = (BattleEntity *)g_FieldActorListHead;
     if (entity != 0) {
         do {
-            if (entity == D_8009D254) {
+            if (entity == g_PlayerActor) {
                 if (entity->actionMode != g_ActiveActor->actionMode12) {
                     ready = 0;
                     entityFlags = entity->entityFlags & ~0x100;
@@ -1271,8 +1271,8 @@ void Battle_PhaseInitEnemyTurn(void) {
                                 entity->entityFlags = (entityFlags | 0x100);
                             }
                             g_BattleHitActionPending = 0;
-                            Entity_SetActionMode(D_8009D254, g_BattleHitActionMode[0]);
-                            player = D_8009D254;
+                            Entity_SetActionMode(g_PlayerActor, g_BattleHitActionMode[0]);
+                            player = g_PlayerActor;
                             player->animFrame = g_BattleHitActionParam[0];
                             player->animPrev.fixed = (g_BattleHitActionParam[0] + 0xFFFF0000);
                         } else {
@@ -1311,7 +1311,7 @@ void Battle_PhaseInitEnemyTurn(void) {
             finisher->knockbackFrames = 0;
         }
         g_BattleModeState = 7;
-        D_8009D2E8 &= ~1;
+        g_FieldMoveLockFlags &= ~1;
         BATTLE_SET_GAUGE_GRADIENT(g_BattleAtbGauges[0], 0, 0x46, 0x82, 0x9F, 0xFF, 0xF9);
         BATTLE_SET_SPRITE_COLOR(g_BattleAtbMarkers[0].sprite, 0x9F, 0xFF, 0xF9);
         BATTLE_SET_GAUGE_GRADIENT(g_BattleAtbGauges[1], 0, 0x46, 0x82, 0x9F, 0xFF, 0xF9);
@@ -1377,7 +1377,7 @@ void Battle_PhaseHitReaction(void) {
         } else if ((g_FrameRngCounter & 3) == 2) {
             register int topRed asm("$7") = 0x9F;
             register int topGreen asm("$8") = 0xFF;
-            register int topBlue asm("$6") = 0xF9;
+            register int topBlue = 0xF9;
             int bottomGreen = 0x46;
             int bottomBlue = 0x82;
             g_BattleAtbGauges[g_ActiveDrawSlot].r0 = topRed;
@@ -1422,7 +1422,7 @@ void Battle_PhaseHitReaction(void) {
     active = g_ActiveActor;
     if (active->panelA_timer) {
         if (active->panelA_timer == 30) {
-            BattleEntity *panelPlayer = D_8009D254;
+            BattleEntity *panelPlayer = g_PlayerActor;
             active->panelA_x = panelPlayer->renderObject.projected_x;
             active->panelA_y = panelPlayer->renderObject.projected_y;
         }
@@ -1432,7 +1432,7 @@ void Battle_PhaseHitReaction(void) {
     active = g_ActiveActor;
     if (active->panelB_timer) {
         if (active->panelB_timer == 30) {
-            player = D_8009D254;
+            player = g_PlayerActor;
             active->panelB_x = player->renderObject.projected_x;
             active->panelB_y = player->renderObject.projected_y;
             active->panelB_flag = 1;
@@ -1441,7 +1441,7 @@ void Battle_PhaseHitReaction(void) {
         g_ActiveActor->panelB_timer--;
     }
     for (entity = (BattleEntity *)g_FieldActorListHead; entity; entity = entity->next) {
-        if (entity != D_8009D254 && entity->core) {
+        if (entity != g_PlayerActor && entity->core) {
             enemy = entity->core;
             if (enemy->coreFlags & 0x6000) {
                 Battle_ProcessActionSlot(entity);
@@ -1474,7 +1474,7 @@ void Battle_PhaseEndTurn(void) {
     u8 nextMode;
     u32 hp;
 
-    initialPlayer = D_8009D254;
+    initialPlayer = g_PlayerActor;
     active = g_ActiveActor;
     initialPlayer->motionX = 0;
     initialPlayer->motionY = 0;
@@ -1528,9 +1528,9 @@ void Battle_PhaseEndTurn(void) {
             asm("" : : "i"(1));
             g_BattleAtbMarkers[g_ActiveDrawSlot].sprite.color.bytes.b = blue;
         } else if ((g_FrameRngCounter & 3) == 2) {
-            register int topRed asm("$7") = 0x9F;
+            register int topRed = 0x9F;
             register int topGreen asm("$8") = 0xFF;
-            register int topBlue asm("$6") = 0xF9;
+            register int topBlue = 0xF9;
             int bottomGreen = 0x46;
             int bottomBlue = 0x82;
             g_BattleAtbGauges[g_ActiveDrawSlot].r0 = topRed;
@@ -1652,7 +1652,7 @@ void Battle_PhaseEndTurn(void) {
             g_BattlePeGauges[g_ActiveDrawSlot][1].b3 = blue;
         }
     }
-    player = D_8009D254;
+    player = g_PlayerActor;
     mode = g_ActiveActor->actionMode12;
     if (player->actionMode != mode) {
         Entity_SetActionMode(player, mode);
@@ -1662,10 +1662,10 @@ void Battle_PhaseEndTurn(void) {
     case 0:
         /* Wait for enemy actions to finish before stopping effects. */
         entity = (BattleEntity *)g_FieldActorListHead;
-        D_8009D2E8 = D_8009D2E8 | 1;
+        g_FieldMoveLockFlags = g_FieldMoveLockFlags | 1;
         if (entity != 0) {
             do {
-                if (entity != D_8009D254) {
+                if (entity != g_PlayerActor) {
                     enemy = entity->core;
                     if ((enemy != 0) && (enemy->field04.bytes.kind != 1)) {
                         if ((entity->actionMode - 2) >= 2U) {
@@ -1696,10 +1696,10 @@ void Battle_PhaseEndTurn(void) {
             Battle_ClearMotionTable();
             nextMode = 0x18;
             if (!(g_GameStateFlags & 0x1800)) {
-                player = D_8009D254;
+                player = g_PlayerActor;
                 nextMode = 0x15;
             } else {
-                player = D_8009D254;
+                player = g_PlayerActor;
                 g_GameStateFlags = g_GameStateFlags & ~0x1800;
             }
             Entity_SetActionMode(player, nextMode);
@@ -1728,7 +1728,7 @@ void Battle_StepEntityDeath(void)
     case 0:
         g_BattleEnemyEscapeFlag = 0;
         for (entity = (BattleEntity *)g_FieldActorListHead; entity != 0; entity = entity->next) {
-            if (entity == D_8009D254) continue;
+            if (entity == g_PlayerActor) continue;
             if (entity->core == 0) {
                 if (entity->parent == 0) continue;
             } else {
@@ -1756,7 +1756,7 @@ void Battle_StepEntityDeath(void)
         int all_done = 1;
         entity = (BattleEntity *)g_FieldActorListHead;
         if (entity != 0) {
-            BattleEntity *player = D_8009D254;
+            BattleEntity *player = g_PlayerActor;
             do {
                 if (entity == player) continue;
                 if (entity->core == 0 && entity->parent == 0) continue;
@@ -1780,7 +1780,7 @@ void Battle_StepEntityDeath(void)
     case 2:
         if (CdRom_StepReadState(0) != 1) {
             Battle_ClearMotionTable();
-            Entity_SetActionMode(D_8009D254, 0x15);
+            Entity_SetActionMode(g_PlayerActor, 0x15);
             Battle_SetupPlayerPalette();
             g_BattleModeState = 11;
             Battle_ResetEnemyStats(0);
@@ -1806,8 +1806,8 @@ void Battle_StartDeathAnim(void) {
     BATTLE_SET_GAUGE_GRADIENT(g_BattlePeGauges[0][1], 0xFF, 0x3D, 0x81, 0x83, 0x13, 1);
     BATTLE_SET_GAUGE_GRADIENT(g_BattlePeGauges[1][1], 0xFF, 0x3D, 0x81, 0x83, 0x13, 1);
     g_BattleModeState = 2;
-    D_8009D2E8 |= 1;
-    player = D_8009D254;
+    g_FieldMoveLockFlags |= 1;
+    player = g_PlayerActor;
     player->motionX = 0;
     player->motionY = 0;
     player->motionZ = 0;
@@ -1815,8 +1815,8 @@ void Battle_StartDeathAnim(void) {
     g_GameState.flags |= 0x8000;
     if (!(g_GameStateFlags & 0x1800)) {
         Entity_SetActionMode(player, 0x14);
-        Asset_Find08Alt(0x45B, 0, D_8009D254->posX.parts.integer, D_8009D254->posY.parts.integer,
-                        D_8009D254->posZ.parts.integer);
+        Asset_Find08Alt(0x45B, 0, g_PlayerActor->posX.parts.integer, g_PlayerActor->posY.parts.integer,
+                        g_PlayerActor->posZ.parts.integer);
     }
 }
 

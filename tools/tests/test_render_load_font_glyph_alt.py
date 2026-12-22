@@ -6,6 +6,8 @@ import subprocess
 import tempfile
 import unittest
 
+from tools.tests.csource import provide_main_symbols
+
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 ENTRY, EXIT = 0x80038D74, 0x80010000
 UNIT = 0x80038BC0  # render/font.c starts with Render_DrawTextDigit
@@ -43,7 +45,8 @@ class RenderLoadFontGlyphAltTests(unittest.TestCase):
                 **{f"D_{FLAGS + i:08X}": FLAGS + i for i in range(4)},
             }
             (work / "glyph.ld").write_text(
-                "".join(f"{name} = 0x{address:X};\n" for name, address in symbols.items())
+                provide_main_symbols()
+                + "".join(f"{name} = 0x{address:X};\n" for name, address in symbols.items())
                 + "SECTIONS { .text 0x%X : SUBALIGN(4)" % UNIT + " { *(.text) } "
                 "/DISCARD/ : { *(.reginfo) *(.mdebug) *(.pdr) } }\n"
             )

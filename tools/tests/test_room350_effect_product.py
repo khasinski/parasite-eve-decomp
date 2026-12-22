@@ -25,7 +25,7 @@ int g_FieldFxCurrentAge, g_FieldFxAltPaletteFlag;
 unsigned short g_FieldFxPaletteTable[8];
 static int point, replacement, lookups, draws, nextCounter, expectedSize;
 static int expectedScale, expectedShade, handleValue;
-static Particle object;
+static RampedPalettePairParticle object;
 u_short GetClut(int x, int y) {
     unsigned int index = ((unsigned int)(nextCounter - 1) << 7) & 0xF80;
     assert(lookups++ == 0 && draws == 0 && x == 32);

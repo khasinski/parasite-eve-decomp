@@ -47,7 +47,7 @@ void Battle_FinalizeAttackResult(void)
         BattleEntity *player;
 
         g_BattleHitPending = 1;
-        player = D_8009D254;
+        player = g_PlayerActor;
         Asset_Find08Alt(0x46C, 0, player->posX.parts.integer,
                         player->posY.parts.integer, player->posZ.parts.integer);
         return;
@@ -60,7 +60,7 @@ void Battle_FinalizeAttackResult(void)
             BattleEntity *player;
 
             Pm_SendCmd(g_BattleAttackPmSlot, 0, 0, 1, 0, 0);
-            player = D_8009D254;
+            player = g_PlayerActor;
             Akao_SetPos3D(0, 0, player->posX.parts.integer,
                           player->posY.parts.integer, player->posZ.parts.integer);
         }
@@ -83,7 +83,7 @@ void Battle_FinalizeAttackResult(void)
         BattleEntity *player;
 
         g_BattleHitPending = 0;
-        player = D_8009D254;
+        player = g_PlayerActor;
         Asset_Find08Alt(0x46E, 0, player->posX.parts.integer,
                         player->posY.parts.integer, player->posZ.parts.integer);
     }
@@ -112,11 +112,11 @@ int Battle_StepCharacterAction(BattleInitSlot *slot)
     register int facingAngle asm("$4");
     register int height asm("$16");
 
-    switch (D_8009D254->actionMode) {
+    switch (g_PlayerActor->actionMode) {
     case 6:
     case 8:
     case 10: {
-        BattleEntity *current = D_8009D254;
+        BattleEntity *current = g_PlayerActor;
         if (current->animLastFrame != ((u16 *)&current->animFrame)[1])
             break;
         if (g_BattleActionAnimModes[0] != 0) {
@@ -134,10 +134,10 @@ int Battle_StepCharacterAction(BattleInitSlot *slot)
         actorField = &turnSlot->actor;
         { u8 animMode = g_ActiveActor->action->animMode[1]; g_BattleActionAnimModes[1] = animMode; }
         { height = (*actorField)->renderObject.target_y; angle = height - g_BattlePlayerAimHeight; }
-        { facingAngle = ratan2(angle, Battle_CalcDistToPlayer(turnSlot->actor, D_8009D254));
+        { facingAngle = ratan2(angle, Battle_CalcDistToPlayer(turnSlot->actor, g_PlayerActor));
         if (facingAngle < -0xAB) direction = 0; else { predicate = facingAngle < 0xE4; if (predicate) direction = 1; else direction = 2; } }
-        Entity_SetActionMode(D_8009D254, *(direction + g_ActiveActor->followUpAngleActionModes));
-        D_8009D254->entityFlags &= ~0x100;
+        Entity_SetActionMode(g_PlayerActor, *(direction + g_ActiveActor->followUpAngleActionModes));
+        g_PlayerActor->entityFlags &= ~0x100;
         g_BattleRemainingActions = ((BattleTurnBits *)&g_ActiveActor->action->turnWord)->actions;
         Battle_FinalizeAttackResult();
         break;
@@ -145,13 +145,13 @@ int Battle_StepCharacterAction(BattleInitSlot *slot)
     case 7:
     case 9:
     case 11:
-        caseEntity = D_8009D254;
+        caseEntity = g_PlayerActor;
         if (caseEntity->animLastFrame != caseEntity->animPrev.parts.integer)
             break;
         indexB = g_BattleActionIndex;
         if (g_BattleActionQueue[indexB].command == 0x189) {
             idleActor = g_ActiveActor;
-            idleEntity = D_8009D254;
+            idleEntity = g_PlayerActor;
         }
         else
         {
@@ -171,7 +171,7 @@ int Battle_StepCharacterAction(BattleInitSlot *slot)
         { int nextCode = g_BattleActionQueue[nextIndexB].command;
         g_BattleRemainingActions = 0;
         if (nextCode >= 3 || nextIndexB == g_BattleActionQueueCount) {
-            Entity_SetActionMode(D_8009D254, active->actionMode12);
+            Entity_SetActionMode(g_PlayerActor, active->actionMode12);
             g_ActiveActor->stateFlags |= 0x200000;
             { u8 animMode = g_ActiveActor->action->animMode[0]; g_BattleActionAnimModes[0] = animMode; }
             result = 1; break;
@@ -180,7 +180,7 @@ int Battle_StepCharacterAction(BattleInitSlot *slot)
         { EnemyCombatant *enemy;
         { BattleInitSlotAddress at; at.slot = g_BattleActionQueue; at.address = at.address + offset; enemy = at.slot->actor->core; }
         if (!(enemy->hpAlive > 0 && enemy)) {
-            Entity_SetActionMode(D_8009D254, active->actionMode12);
+            Entity_SetActionMode(g_PlayerActor, active->actionMode12);
             g_BattleActionIndex++;
             g_ActiveActor->stateFlags |= 0x200000;
             goto action_done;
@@ -191,14 +191,14 @@ int Battle_StepCharacterAction(BattleInitSlot *slot)
         { activeAction = active->action;
         if (activeAction->attackWord & 0x3FF) {
             { height = turnSlot->actor->renderObject.target_y; angle = height - g_BattlePlayerAimHeight; }
-            { facingAngle = ratan2(angle, Battle_CalcDistToPlayer(turnSlot->actor, D_8009D254));
+            { facingAngle = ratan2(angle, Battle_CalcDistToPlayer(turnSlot->actor, g_PlayerActor));
         if (facingAngle < -0xAB) direction = 0; else { predicate = facingAngle < 0xE4; if (predicate) direction = 1; else direction = 2; } }
-            Entity_SetActionMode(D_8009D254, *(direction + g_ActiveActor->targetAngleActionModes));
+            Entity_SetActionMode(g_PlayerActor, *(direction + g_ActiveActor->targetAngleActionModes));
             result = 1;
             { register Combatant *postActor = g_ActiveActor;
-              { register BattleEntity *postEntity = D_8009D254;
-                postEntity->animFrame = D_8009D254->animLastFrame << 16;
-                D_8009D254->entityFlags |= 0x100; }
+              { register BattleEntity *postEntity = g_PlayerActor;
+                postEntity->animFrame = g_PlayerActor->animLastFrame << 16;
+                g_PlayerActor->entityFlags |= 0x100; }
               { register BattleAction *postAction = postActor->action;
                 { u32 turnWord = postAction->turnWord;
                 g_BattleActionAnimModes[1] += g_BattleActionAnimModes[2];
@@ -207,9 +207,9 @@ int Battle_StepCharacterAction(BattleInitSlot *slot)
         }
         }
         if (BattleCmd_CommitAmmoAndUpdate()) {
-            Entity_SetActionMode(D_8009D254, 0xC);
-            Akao_SetPos3D(1, 0, D_8009D254->posX.parts.integer,
-                          D_8009D254->posY.parts.integer, D_8009D254->posZ.parts.integer);
+            Entity_SetActionMode(g_PlayerActor, 0xC);
+            Akao_SetPos3D(1, 0, g_PlayerActor->posX.parts.integer,
+                          g_PlayerActor->posY.parts.integer, g_PlayerActor->posZ.parts.integer);
         action_done:
             result = 1; asm volatile(""); break;
         }
@@ -238,13 +238,13 @@ asm volatile("" : : "r"(enemy));
             }
         }
         if (BattleCmd_CommitAmmoAndUpdate()) {
-            Entity_SetActionMode(D_8009D254, 0xC);
-            Akao_SetPos3D(1, 0, D_8009D254->posX.parts.integer,
-                          D_8009D254->posY.parts.integer, D_8009D254->posZ.parts.integer);
+            Entity_SetActionMode(g_PlayerActor, 0xC);
+            Akao_SetPos3D(1, 0, g_PlayerActor->posX.parts.integer,
+                          g_PlayerActor->posY.parts.integer, g_PlayerActor->posZ.parts.integer);
             break;
         }
         idleActor = g_ActiveActor;
-        idleEntity = D_8009D254;
+        idleEntity = g_PlayerActor;
         }
     set_idle:
         result = 1;
@@ -362,7 +362,7 @@ void Battle_ResolveHitOnTimer(void)
             {
                 EnemyCombatant *core;
                 u32 flags;
-                if (target == D_8009D254)
+                if (target == g_PlayerActor)
                     continue;
                 core = target->core;
                 if (core == 0)
@@ -378,7 +378,7 @@ void Battle_ResolveHitOnTimer(void)
     }
     else if (((action->turnWord & 0xC0) == 0x80) && !(g_ActiveActor->stateFlags & 0x100000))
     {
-        u16 playerAngle = D_8009D254->facingAngle;
+        u16 playerAngle = g_PlayerActor->facingAngle;
         s16 centered;
         s32 lowerBound;
         s32 upperBound;
@@ -408,7 +408,7 @@ void Battle_ResolveHitOnTimer(void)
             int upperRange = facing < 0x600;
             do
             {
-                BattleEntity *player = D_8009D254;
+                BattleEntity *player = g_PlayerActor;
                 EnemyCombatant *core;
                 u32 flags;
                 s32 angle;
@@ -455,7 +455,7 @@ void Battle_ApplyDamage(int damageKind) {
     int flags;
 
     if ((g_GameStateFlags & 2) == 0) {
-        BattleEntity *localActor = D_8009D254;
+        BattleEntity *localActor = g_PlayerActor;
         g_ActiveActor = localActor->core;
         effect = damageKind < ITEM_CURE_P ? 0x4B4 : 0x4B5;
         Asset_Find08Alt(effect, 1, localActor->posX.parts.integer,
@@ -464,7 +464,7 @@ void Battle_ApplyDamage(int damageKind) {
     } else {
         BattleEntity *localActor;
         effect = damageKind < ITEM_CURE_P ? 0x4B4 : 0x4B5;
-        localActor = D_8009D254;
+        localActor = g_PlayerActor;
         Asset_Find08Alt(effect, 0, localActor->posX.parts.integer,
                         localActor->posY.parts.integer,
                         localActor->posZ.parts.integer);
@@ -521,7 +521,7 @@ void Battle_ApplyDamage(int damageKind) {
             target->stateFlags = field | AYA_CONFUSION_IMMUNE;
         } else if ((field & AYA_CONFUSION_MASK) != AYA_CONFUSION_IMMUNE) {
             target->stateFlags = field & ~AYA_CONFUSION_MASK;
-            D_8009D2E8 &= ~FIELD_MOVE_CONFUSED;
+            g_FieldMoveLockFlags &= ~FIELD_MOVE_CONFUSED;
         }
         result = 4;
         break;
@@ -549,7 +549,7 @@ void Battle_ApplyDamage(int damageKind) {
         flags = actor->stateFlags;
         if ((flags & AYA_CONFUSION_MASK) != AYA_CONFUSION_IMMUNE) {
             actor->stateFlags = flags & ~AYA_CONFUSION_MASK;
-            D_8009D2E8 &= ~FIELD_MOVE_CONFUSED;
+            g_FieldMoveLockFlags &= ~FIELD_MOVE_CONFUSED;
         }
         actor = g_ActiveActor;
         flags = actor->stateFlags;
@@ -572,7 +572,7 @@ void Battle_ApplyDamage(int damageKind) {
         }
     }
     if (result != -1 && (g_GameStateFlags & 2)) {
-        Draw_SetupSprites(D_8009D254, 0, (u8)result);
+        Draw_SetupSprites(g_PlayerActor, 0, (u8)result);
     }
 }
 
@@ -781,7 +781,7 @@ s32 Battle_StepAyaAction(void)
     {
       BattleEntity *player;
       Scene_InitEntityPlayer(1);
-      player = D_8009D254;
+      player = g_PlayerActor;
       g_AyaSavedPos.x = player->posX.fixed;
       g_AyaSavedPos.y = player->posY.fixed;
       g_AyaSavedPos.z = player->posZ.fixed;
@@ -789,21 +789,21 @@ s32 Battle_StepAyaAction(void)
       g_AyaAttackStep = 0;
       g_AyaSavedRotation.facing = player->facingAngle;
       g_AyaSavedRotation.z = player->rotationZ;
-      D_8009D2E8 &= ~4;
+      g_FieldMoveLockFlags &= ~4;
       player->entityFlags |= 0x80;
       Anim_SetInterpRate(&player->renderObject, 30);
-      D_8009D254->renderObject.flags_9C |= 2;
+      g_PlayerActor->renderObject.flags_9C |= 2;
       Anim_SetInterpRate(&g_PlayerBattleEntity, 0x1E);
       g_PlayerBattleEntity.flags_9C |= 2;
       Pm_StopLowerHalf();
-      g_BattleEffectPmSlot = Scene_LoadRoomAssets(0x6BU, D_8009D254);
+      g_BattleEffectPmSlot = Scene_LoadRoomAssets(0x6BU, g_PlayerActor);
       g_AyaActionStep += 1;
       break;
     }
 
     case 1:
       Scene_InitEntityPlayer(1);
-      if (D_8009D254->renderObject.variant_visible == 0)
+      if (g_PlayerActor->renderObject.variant_visible == 0)
     {
       if (g_PlayerBattleEntity.variant_visible == 0)
       {
@@ -816,15 +816,15 @@ s32 Battle_StepAyaAction(void)
     case 2:
       if (Scene_InitEntityPlayer(1) == 0)
     {
-      Entity_SetActionMode(D_8009D254, 5);
+      Entity_SetActionMode(g_PlayerActor, 5);
       {
-        BattleEntity *player = D_8009D254;
+        BattleEntity *player = g_PlayerActor;
         player->renderObject.variant_visible = 1;
         player->entityFlags |= 0x100;
-        Anim_SetInterpRate(&D_8009D254->renderObject, 0x1E);
+        Anim_SetInterpRate(&g_PlayerActor->renderObject, 0x1E);
       }
-      D_8009D254->renderObject.flags_9C |= 4;
-      assetOwner = D_8009D254;
+      g_PlayerActor->renderObject.flags_9C |= 4;
+      assetOwner = g_PlayerActor;
       Scene_LoadRoomAssets(0x6CU, assetOwner);
       g_AyaActionTimer = 0x1E;
       g_AyaActionStep++;
@@ -836,7 +836,7 @@ s32 Battle_StepAyaAction(void)
       if (g_AyaActionTimer == 0)
     {
       g_AyaActionStep += 1;
-      D_8009D254->entityFlags &= ~0x100;
+      g_PlayerActor->entityFlags &= ~0x100;
     }
     else
     {
@@ -845,14 +845,14 @@ s32 Battle_StepAyaAction(void)
 
     /* State 3 also waits for the animation handled by state 4. */
     case 4:
-      if (D_8009D254->animLastFrame == (u16)(D_8009D254->animFrame >> 16))
+      if (g_PlayerActor->animLastFrame == (u16)(g_PlayerActor->animFrame >> 16))
     {
       entity = (BattleEntity *)g_FieldActorListHead;
       if (entity != 0)
       {
         do
         {
-          if ((entity != D_8009D254) && (entity->core != 0))
+          if ((entity != g_PlayerActor) && (entity->core != 0))
           {
             entity->motionX = 0;
             entity->motionY = 0;
@@ -862,9 +862,9 @@ s32 Battle_StepAyaAction(void)
         }
         while (entity != 0);
       }
-      Pm_Stop(g_BattleEffectPmSlot, D_8009D254, 0);
+      Pm_Stop(g_BattleEffectPmSlot, g_PlayerActor, 0);
       effectId = 0x6D;
-      Scene_LoadRoomAssets(effectId, D_8009D254);
+      Scene_LoadRoomAssets(effectId, g_PlayerActor);
       g_AyaActionStep += 1;
       break;
     }
@@ -873,33 +873,33 @@ s32 Battle_StepAyaAction(void)
       break;
 
     case 5:
-      Entity_SetActionMode(D_8009D254, 6);
-      Anim_SetInterpRate(&D_8009D254->renderObject, 0xF);
+      Entity_SetActionMode(g_PlayerActor, 6);
+      Anim_SetInterpRate(&g_PlayerActor->renderObject, 0xF);
       g_AyaActionStep += 1;
-      D_8009D254->renderObject.flags_9C |= 2;
+      g_PlayerActor->renderObject.flags_9C |= 2;
       break;
 
     case 6:
-      if (D_8009D254->renderObject.variant_visible == 0)
+      if (g_PlayerActor->renderObject.variant_visible == 0)
     {
       {
         s32 product;
         int reachScale;
         targetEntity = g_BattleActionQueue[g_BattleActionIndex].actor;
         reachScale = (((EnemyCombatant *) targetEntity->core)->statusFlags2 >> 0x13) & 0x1F;
-        targetDistance = ((targetEntity->renderObject.hit_cylinder.radius * reachScale) / 10) + D_8009D254->renderObject.hit_cylinder.radius;
+        targetDistance = ((targetEntity->renderObject.hit_cylinder.radius * reachScale) / 10) + g_PlayerActor->renderObject.hit_cylinder.radius;
         targetAngle = Battle_CalcAngleToTarget(&targetEntity->renderObject, &g_AyaSavedPos);
-        D_8009D254->facingAngle = targetAngle;
+        g_PlayerActor->facingAngle = targetAngle;
         product = targetDistance * rsin(targetAngle);
         asm("" : "=r"(product) : "0"(product));
-        D_8009D254->posX.fixed = (g_BattleActionQueue[g_BattleActionIndex].actor->renderObject.target_x << 16) + (product * 16);
-        product = targetDistance * rcos(D_8009D254->facingAngle);
-        D_8009D254->posZ.fixed = (g_BattleActionQueue[g_BattleActionIndex].actor->renderObject.target_z << 16) + (product * 16);
+        g_PlayerActor->posX.fixed = (g_BattleActionQueue[g_BattleActionIndex].actor->renderObject.target_x << 16) + (product * 16);
+        product = targetDistance * rcos(g_PlayerActor->facingAngle);
+        g_PlayerActor->posZ.fixed = (g_BattleActionQueue[g_BattleActionIndex].actor->renderObject.target_z << 16) + (product * 16);
       }
-      D_8009D254->baseX = D_8009D254->posX.fixed;
-      D_8009D254->baseY = D_8009D254->posY.fixed;
-      D_8009D254->baseZ = D_8009D254->posZ.fixed;
-      Asset_Find08Alt(0x4B6, 0, D_8009D254->posX.parts.integer, D_8009D254->posY.parts.integer, D_8009D254->posZ.parts.integer);
+      g_PlayerActor->baseX = g_PlayerActor->posX.fixed;
+      g_PlayerActor->baseY = g_PlayerActor->posY.fixed;
+      g_PlayerActor->baseZ = g_PlayerActor->posZ.fixed;
+      Asset_Find08Alt(0x4B6, 0, g_PlayerActor->posX.parts.integer, g_PlayerActor->posY.parts.integer, g_PlayerActor->posZ.parts.integer);
       g_AyaActionTimer = 0x1E;
       g_AyaActionStep++;
       break;
@@ -907,17 +907,17 @@ s32 Battle_StepAyaAction(void)
       break;
 
     case 7:
-      if (D_8009D254->animLastFrame == D_8009D254->animPrev.parts.integer)
+      if (g_PlayerActor->animLastFrame == g_PlayerActor->animPrev.parts.integer)
     {
-      Entity_SetActionMode(D_8009D254, 7);
-      D_8009D254->animFrame = D_8009D254->animLastFrame << 0xF;
+      Entity_SetActionMode(g_PlayerActor, 7);
+      g_PlayerActor->animFrame = g_PlayerActor->animLastFrame << 0xF;
     }
       if (g_AyaActionTimer == 0)
     {
-      D_8009D254->renderObject.variant_visible = 1;
-      Anim_SetInterpRate(&D_8009D254->renderObject, 0xF);
+      g_PlayerActor->renderObject.variant_visible = 1;
+      Anim_SetInterpRate(&g_PlayerActor->renderObject, 0xF);
       g_AyaActionStep += 1;
-      D_8009D254->renderObject.flags_9C |= 4;
+      g_PlayerActor->renderObject.flags_9C |= 4;
     }
     else
     {
@@ -926,23 +926,23 @@ s32 Battle_StepAyaAction(void)
       break;
 
     case 8:
-      if (D_8009D254->animLastFrame == D_8009D254->animPrev.parts.integer)
+      if (g_PlayerActor->animLastFrame == g_PlayerActor->animPrev.parts.integer)
     {
       {
-        u16 flags = D_8009D254->renderObject.flags_9C;
+        u16 flags = g_PlayerActor->renderObject.flags_9C;
         flags |= 0x20;
-        D_8009D254->renderObject.flags_9C = flags;
+        g_PlayerActor->renderObject.flags_9C = flags;
       }
-      Entity_SetActionMode(D_8009D254, ((g_AyaAttackStep * 2) + 8) & 0xFFFE);
+      Entity_SetActionMode(g_PlayerActor, ((g_AyaAttackStep * 2) + 8) & 0xFFFE);
       g_AyaActionStep += 1;
       break;
     }
       break;
 
     case 9:
-      if (D_8009D254->animLastFrame == D_8009D254->animPrev.parts.integer)
+      if (g_PlayerActor->animLastFrame == g_PlayerActor->animPrev.parts.integer)
     {
-      Entity_SetActionMode(D_8009D254, ((g_AyaAttackStep * 2) + 9) & 0xFFFF);
+      Entity_SetActionMode(g_PlayerActor, ((g_AyaAttackStep * 2) + 9) & 0xFFFF);
       {
         unsigned targetIndex;
         EnemyCoreFlagBits *bits;
@@ -1001,25 +1001,25 @@ s32 Battle_StepAyaAction(void)
       break;
 
     case 10:
-      if (D_8009D254->animLastFrame == D_8009D254->animPrev.parts.integer)
+      if (g_PlayerActor->animLastFrame == g_PlayerActor->animPrev.parts.integer)
     {
-      Entity_SetActionMode(D_8009D254, 7);
+      Entity_SetActionMode(g_PlayerActor, 7);
       if (g_AyaAttackStep < 7)
       {
         g_AyaActionStep = 5;
         g_BattleActionIndex += 1;
         break;
       }
-      Anim_SetInterpRate(&D_8009D254->renderObject, 15);
+      Anim_SetInterpRate(&g_PlayerActor->renderObject, 15);
       g_AyaActionStep += 1;
-      D_8009D254->renderObject.flags_9C |= 2;
+      g_PlayerActor->renderObject.flags_9C |= 2;
       break;
     }
       break;
 
     case 11:
     {
-      BattleEntity *player = D_8009D254;
+      BattleEntity *player = g_PlayerActor;
       s32 *saved;
       s32 x;
       s32 y;
@@ -1060,13 +1060,13 @@ s32 Battle_StepAyaAction(void)
     case 12:
       if (g_AyaActionTimer == 0)
     {
-      Entity_SetActionMode(D_8009D254, 7);
-      D_8009D254->renderObject.variant_visible = 1;
-      Anim_SetInterpRate(&D_8009D254->renderObject, 0x1E);
+      Entity_SetActionMode(g_PlayerActor, 7);
+      g_PlayerActor->renderObject.variant_visible = 1;
+      Anim_SetInterpRate(&g_PlayerActor->renderObject, 0x1E);
       g_BattleCrossFlashStop = 1;
       g_AyaActionTimer = 0xF;
       g_AyaActionStep += 1;
-      D_8009D254->renderObject.flags_9C |= 4;
+      g_PlayerActor->renderObject.flags_9C |= 4;
       break;
     }
       g_AyaActionTimer -= 1;
@@ -1076,9 +1076,9 @@ s32 Battle_StepAyaAction(void)
     case 13:
       if (g_AyaActionTimer == 0)
     {
-      if (D_8009D254->animLastFrame == D_8009D254->animPrev.parts.integer)
+      if (g_PlayerActor->animLastFrame == g_PlayerActor->animPrev.parts.integer)
       {
-        Entity_SetActionMode(D_8009D254, 4);
+        Entity_SetActionMode(g_PlayerActor, 4);
         g_AyaActionStep += 1;
         break;
       }
@@ -1088,24 +1088,24 @@ s32 Battle_StepAyaAction(void)
       break;
 
     case 14:
-      if (D_8009D254->animLastFrame == (u16)(D_8009D254->animFrame >> 16))
+      if (g_PlayerActor->animLastFrame == (u16)(g_PlayerActor->animFrame >> 16))
     {
-      D_8009D254->entityFlags |= 0x100;
-      Anim_SetInterpRate(&D_8009D254->renderObject, 0xF);
+      g_PlayerActor->entityFlags |= 0x100;
+      Anim_SetInterpRate(&g_PlayerActor->renderObject, 0xF);
       effectId = 0x72;
-      D_8009D254->renderObject.flags_9C |= 2;
-      Scene_LoadRoomAssets(effectId, D_8009D254);
+      g_PlayerActor->renderObject.flags_9C |= 2;
+      Scene_LoadRoomAssets(effectId, g_PlayerActor);
       g_AyaActionStep += 1;
       break;
     }
       break;
 
     case 15:
-      if (D_8009D254->renderObject.variant_visible == 0)
+      if (g_PlayerActor->renderObject.variant_visible == 0)
     {
       if (Scene_InitEntityPlayer(0) == 0)
       {
-        Entity_SetActionMode(D_8009D254, g_ActiveActor->actionMode12);
+        Entity_SetActionMode(g_PlayerActor, g_ActiveActor->actionMode12);
         {
           register int rate asm("$5") = 30;
           BattleEntity *player;
@@ -1113,10 +1113,10 @@ s32 Battle_StepAyaAction(void)
           unsigned flags;
           scratch = ~0x100;
           asm("" : "=r"(scratch) : "0"(scratch), "r"(rate));
-          player = D_8009D254;
-          D_8009D2E8 |= 4;
+          player = g_PlayerActor;
+          g_FieldMoveLockFlags |= 4;
           player->renderObject.variant_visible = 1;
-          render = &D_8009D254->renderObject;
+          render = &g_PlayerActor->renderObject;
           flags = player->entityFlags;
           flags &= scratch;
           scratch = ~0x80;
@@ -1124,7 +1124,7 @@ s32 Battle_StepAyaAction(void)
           player->entityFlags = flags;
           Anim_SetInterpRate(render, rate);
         }
-        D_8009D254->renderObject.flags_9C |= 4;
+        g_PlayerActor->renderObject.flags_9C |= 4;
         g_PlayerBattleEntity.variant_visible = 1;
         Anim_SetInterpRate(&g_PlayerBattleEntity, 0x1E);
         {

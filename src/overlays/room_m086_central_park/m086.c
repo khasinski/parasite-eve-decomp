@@ -44,7 +44,7 @@ int RoomM086_SeekerCallback(int mode, RoomM086Seeker *seeker, RoomM086SeekerPara
             if (FX_TASK_AS(RoomM086EventState)->active) {
                 channel = ANIM_OWNER_AS(RoomM086Channel);
                 if ((channel->pool->object->flags & 0x3F000000) == 0x01000000) {
-                    ((RoomM086BattleEntity *)D_8009D254)->actor->flags |= 0x4000;
+                    ((RoomM086BattleEntity *)g_PlayerActor)->actor->flags |= 0x4000;
                     channel->pool->object->flags =
                         (channel->pool->object->flags & 0xC0FFFFFF) | 0x11000000;
                     channel->pool->object->flags |= 0x80000000;

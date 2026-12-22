@@ -11,6 +11,7 @@
 #include "pe1/floor_polygon.h"
 #include "pe1/gte_sine_table.h"
 #include "pe1/gte_types.h"
+#include "pe1/player_actor.h"
 #include "pe1/pm.h"
 #include "pe1/psyq_gpu.h"
 #include "pe1/render_object.h"
@@ -108,8 +109,6 @@ typedef struct RoomHomingModelEntity {
     s32 position[3];              /* 0x28 */
 } RoomHomingModelEntity;
 
-extern struct BattleEntity *D_8009D254;
-extern struct BattleEntity *D_8009CD10;
 
 extern void Akao_Cmd_21(int handle, int arg);
 

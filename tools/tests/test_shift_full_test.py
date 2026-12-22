@@ -94,11 +94,9 @@ class BuiltShiftTests(unittest.TestCase):
         self.assertEqual(report["main"]["counts"]["header_text_size"], 1)
         self.assertEqual(report["main"]["counts"]["header_entry_point"], 1)
         self.assertGreater(report["overlays"]["counts"]["shifted_address_field"], 0)
-        # room_m022's actor class table is a databin blob: its handler
-        # addresses stay numbers (RoomLib_HandlerDNop0 at 0x8018F1CC first).
-        literal = report["overlays"]["literal_code_words"]
-        self.assertEqual(sorted(literal), ["room_m022_theater"])
-        self.assertEqual(literal["room_m022_theater"][0][:2], (0x801924E8, 0x8018F1CC))
+        # room_m022's actor class table is linked from C (room_lib), so no
+        # overlay here carries a handler address as a plain number.
+        self.assertEqual(report["overlays"]["literal_code_words"], {})
 
 
 if __name__ == "__main__":

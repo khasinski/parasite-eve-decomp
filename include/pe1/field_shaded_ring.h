@@ -38,7 +38,7 @@ typedef union FieldRingLink {
 } FieldRingLink;
 
 #define RING_OT(depth) \
-    ((RenderGpuTag *)(D_800B0E38.ordering[g_ActiveDrawSlot] + (depth)))
+    ((RenderGpuTag *)(g_OtBufferPrefix.ordering[g_ActiveDrawSlot] + (depth)))
 
 extern unsigned char *g_RenderAnimBufferBase[];
 

@@ -255,7 +255,11 @@ int Aya_StatOverflowQuery(int arg0, int value) {
 int g_SaveMetadataWindowIndex;
 
 void Save_ResetMetadataWindow(void) {
+#ifdef VERSION_JP
+    g_SaveMetadataWindowIndex = 0;
+#else
     g_SaveMetadataWindowIndex = 1;
+#endif
 }
 
 void Save_PostInitStub(void) {
@@ -282,7 +286,15 @@ void Save_SelectMetadataWindow(ItemDataRecord *record) {
     }
 
     g_SaveMetadataCursor = window->text;
+#ifdef VERSION_JP
+    if (record == 0) {
+        g_SaveMetadataWindowLength = g_SaveMetadataWindowIndex != 0 ? 8 : 6;
+    } else {
+        g_SaveMetadataWindowLength = 6;
+    }
+#else
     g_SaveMetadataWindowLength = 8;
+#endif
 }
 
 void Save_AppendMetadataChar(unsigned char ch) {
@@ -761,7 +773,11 @@ static inline int TakeTagged(int armor) {
     ItemDataRecord *p;
     int id = 0;
     for (p = g_InventoryRuntime.equipment; p < g_InventoryRuntime.equipment + 128; p++) {
+#ifdef VERSION_JP
+        if ((armor ? p->kind == 9 : p->kind != 9) && (p->flags & 16)) break;
+#else
         if (p->iconId && (armor ? p->kind == 9 : p->kind != 9) && (p->flags & 16)) break;
+#endif
     }
     if (p < g_InventoryRuntime.equipment + 128) {
         s16 *slot;
@@ -773,6 +789,76 @@ static inline int TakeTagged(int armor) {
     }
     return id;
 }
+#ifdef VERSION_JP
+
+/* Remove the selected record, preserving armor-capacity bookkeeping. JP
+ * releases the reserved armor slots before clearing the record. */
+static inline void RemoveItem(int index) {
+    int required, id;
+    if (g_InvItemPtr == g_AyaInventoryItems && g_InventoryRuntime.tracked[2] == index) {
+        Inv_GetActiveSlotCount(&required);
+        Inv_CheckFreeSlotCapacity(required);
+        g_InventoryRuntime.tracked[2] = -1;
+        Inv_SetActiveList(3, 0);
+    }
+    id = g_InvItemPtr[index];
+    g_InvItemPtr[index] = 0;
+    if (id >= 256) g_InventoryRuntime.equipment[id - 256].iconId = 0;
+}
+
+static inline int FindKind(int kind, int excluded) {
+    /* excluded is -1 when no slot is skipped; the address then lies before
+     * the list and never matches. */
+    s16 *skip = g_InvItemPtr + excluded;
+    s16 *p = g_InvItemPtr;
+    while (p < g_InvItemPtr + g_InvSlotLimit) {
+        if (p != skip && Inv_LookupItemRecordScaled(*p)->kind == kind) break;
+        p++;
+    }
+    if (p < g_InvItemPtr + g_InvSlotLimit) return p - g_InvItemPtr;
+    return -1;
+}
+
+/* The caller supplies a fourth script argument; these commands ignore it. */
+static inline int FindItem(int id) {
+    s16 *p = g_InvItemPtr;
+    while (p < g_InvItemPtr + g_InvSlotLimit) {
+        if (*p == id) break;
+        p++;
+    }
+    if (p < g_InvItemPtr + g_InvSlotLimit) return p - g_InvItemPtr;
+    return -1;
+}
+
+static inline void SetCapacity(int value) {
+    if (value > 50) value = 50;
+    g_AyaSaveState.inventory_slot_count = value;
+    if (g_InvItemPtr == g_AyaInventoryItems) g_InvSlotLimit = Inv_GetAyaSlotLimit();
+}
+
+static inline void CopyName(u8 *dest, u8 *source) {
+    while ((*dest++ = *source++) != 255) {}
+}
+
+static inline void InitName(u8 *buffer, int length, ItemDataRecord *item) {
+    u8 *p, *source, *dest;
+    g_SaveMetadataWindowIndex = 0;
+    g_SaveMetadataSourceRecord = item;
+    g_SaveMetadataCursor = buffer;
+    g_SaveMetadataWindowLength = length;
+    for (p = g_SaveMetadataCursor;
+         p < g_SaveMetadataCursor + g_SaveMetadataWindowLength; p++)
+        *p = 255;
+    dest = g_SaveMetadataCursor;
+    if (g_SaveMetadataSourceRecord)
+        source = Text_LookupTable8(g_SaveMetadataSourceRecord->itemId - 1);
+    else
+        source = Text_LookupTable4(30);
+    CopyName(dest, source);
+}
+
+void Battle_SyncEquipSlots(void);
+#endif
 
 void Inv_InitNewGameInventory(void) {
     int i, capacity;
@@ -810,6 +896,7 @@ void Inv_InitNewGameInventory(void) {
     Menu_SaveBgInitFade();
 }
 
+#ifndef VERSION_JP
 /* Remove the selected record, preserving armor-capacity bookkeeping. */
 static inline void RemoveItem(int index) {
     int required, id;
@@ -839,6 +926,7 @@ static inline int FindKind(int kind, int excluded) {
     return -1;
 }
 
+#endif
 void Inv_MergeStorageToSlot(void) {
     int i;
     g_InvItemPtr = g_AyaInventoryItems;
@@ -855,6 +943,7 @@ void Inv_MergeStorageToSlot(void) {
     g_InventoryRuntime.tracked[0] = FindKind(7, -1);
     g_MenuBattleEquipMode = 0;
     Inv_SetActiveList(2, 0);
+#ifndef VERSION_JP
 }
 
 /* The caller supplies a fourth script argument; these commands ignore it. */
@@ -872,6 +961,7 @@ static inline void SetCapacity(int value) {
     if (value > 50) value = 50;
     g_AyaSaveState.inventory_slot_count = value;
     if (g_InvItemPtr == g_AyaInventoryItems) g_InvSlotLimit = Inv_GetAyaSlotLimit();
+#endif
 }
 
 int Inv_DispatchCommand(int command, int value, int other, int *unused) {
@@ -956,8 +1046,10 @@ int Inv_DispatchCommand(int command, int value, int other, int *unused) {
         Menu_SaveBgStartFadeOut();
         return 0;
     case INV_CMD_START_NEW_GAME:
+#ifndef VERSION_JP
         Inv_RebuildSelectionBitset();
         g_GameState.pending_story_day = 1;
+#endif
         Menu_SetMemCardConfirmPending();
         if (g_AyaSaveState.new_game_count + 1 < 100) g_AyaSaveState.new_game_count++;
         else g_AyaSaveState.new_game_count = 99;
@@ -981,6 +1073,15 @@ int Inv_DispatchCommand(int command, int value, int other, int *unused) {
     }
     return 0;
 }
+#ifdef VERSION_JP
+
+void Save_InitMetadataState(void) {
+    bzero(&g_SaveRuntimeState, sizeof(g_SaveRuntimeState));
+    /* Retail initializes the same window twice, including both lookups. JP
+     * fills the six-character save name and leaves the prompt codes alone. */
+    InitName(g_SaveRuntimeState.windows.header.saveName, 6, 0);
+    InitName(g_SaveRuntimeState.windows.header.saveName, 6, 0);
+#else
 static inline void CopyName(u8 *dest, u8 *source) {
     while ((*dest++ = *source++) != 255) {}
 }
@@ -1008,6 +1109,7 @@ void Save_InitMetadataState(void) {
     InitName(g_SaveRuntimeState.windows.metadata[1].text, 8, 0);
     InitName(g_SaveRuntimeState.windows.metadata[1].text, 8, 0);
     Menu_CopyPromptCodes(Text_LookupTable4(30));
+#endif
     Inv_InitNewGameInventory();
     g_InventoryRuntime.specialStorage[0] = 515;
     g_AyaSaveState.blend_color = 0x404040;
@@ -1033,8 +1135,10 @@ int Save_GetCurrentMapNumber(void) {
 void Menu_InitScrollDirection(void) {
     g_MenuScrollStep = g_MenuScrollDirectionValueUnwritten < 0x12C ? 4 : -4;
 }
+#ifndef VERSION_JP
 
 void Battle_SyncEquipSlots(void);
+#endif
 
 void Inv_InitMaxLevelInventory(s32 arg0) {
     u16 *nextStat;

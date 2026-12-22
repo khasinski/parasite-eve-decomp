@@ -17,7 +17,6 @@ class DelayedRisingSprite(unittest.TestCase):
     def test_target_layout(self):
         unit = find_definition(FUNCTION, ROOM)
         source = unit.read_text() + r'''
-typedef RoomM273RisingParticle Particle;
 typedef char layout[sizeof(Particle)==8 &&
     (unsigned long)&((Particle *)0)->y==2 &&
     (unsigned long)&((Particle *)0)->z==4 &&
@@ -30,7 +29,6 @@ typedef char layout[sizeof(Particle)==8 &&
     @unittest.skipUnless(shutil.which('cc'), 'host compiler unavailable')
     def test_behavior(self):
         source = '#include <assert.h>\n#include <limits.h>\n' + host_unit(FUNCTION, path=find_definition(FUNCTION, ROOM)) + r'''
-typedef RoomM273RisingParticle Particle;
 int g_FieldFxCurrentAge, g_FieldFxAltPaletteFlag;
 GteSineWord rcossin_tbl[4096];
 unsigned short g_FieldFxPaletteTable[8];

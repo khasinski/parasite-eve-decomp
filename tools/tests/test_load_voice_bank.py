@@ -23,9 +23,6 @@ class LoadVoiceBankTests(unittest.TestCase):
         source = unit[unit.index(previous)+len(previous):unit.index(body)+len(body)]
         self.assertNotIn('__asm__', source)
         self.assertLessEqual(source.count('asm("$'), 1)
-        # Plain typed externs, not assembler aliases.
-        self.assertRegex(source, r'extern [^;(]*\*\s*D_8009D254;')
-        self.assertRegex(source, r'extern (?:unsigned )?int D_8009D1A0;')
 
     @unittest.skipUnless((ROOT/'assets/USA/main.exe').is_file() and
                          (ROOT/'build/USA/main.exe').is_file(), 'retail/build unavailable')

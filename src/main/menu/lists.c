@@ -31,8 +31,26 @@ int g_MemCardProgressPrimList;
 void (*g_MenuDeferredCallback)(void);
 ItemDataRecord *g_MenuSelectedItemData;
 int g_MenuSelectionLocked;
+#ifdef VERSION_JP
+MenuWidgetNode *g_MenuActiveWidget;
+ItemDataRecord *g_MenuActionItemData;
+int g_InvItemUsableFlag;
+int g_MenuInputPausePending;
+int g_MenuEquipMode;
+int g_MenuItemRenameMode;
+int g_SaveSelectedSlot;
+int g_SaveSlotCellIndex;
+int g_MenuItemContextFlag;
+int g_MenuItemActionContext;
+int g_MenuActiveItemSlot;
+int g_MenuItemActionDisabled;
+int g_MenuActionTextBase;
+int g_MenuLayoutLocked;
+unsigned char *g_MenuItemIconGlyphTable;
+#else
 
 MenuWidgetNode *g_MenuActiveWidget;
+#endif
 
 void Menu_DrawSaveSlotList(int arg0) {
     g_MenuActiveWidget = (MenuWidgetNode *)arg0;
@@ -44,10 +62,12 @@ void Menu_DrawSaveSlotList(int arg0) {
 /* Contiguous list-draw adapters: each binds a widget list to its row drawer,
  * plus the icon, save-slot, sound-effect and equip-detail lists and the
  * equip sort-toggle and info-option rows. */
+#ifndef VERSION_JP
 
 MenuWidgetNode *g_MenuActiveWidget;
 ItemDataRecord *g_MenuActionItemData;
 int g_InvItemUsableFlag;
+#endif
 
 void Menu_DrawItemIcon(int index);
 void Menu_DrawSaveSlot1Item(int index);
@@ -169,6 +189,40 @@ void Menu_RebuildSelectableMask(void) {
     Inv_RebuildSelectableMask();
 }
 
+#ifdef VERSION_JP
+void Menu_ActivateItemPickSlot(int unused, int doIt) {
+    MenuWidgetNode *node;
+    MenuWidgetNode *next;
+
+    if (doIt != 0) {
+        node = MenuWidget_FindByModeAndSelectedBase(2, 7);
+        if (g_InvItemUsableFlag != 0) {
+            Menu_OpenItemUsePanelAtIndex(MenuWidget_GridCellIndex(node));
+            node->cursor_x = -1;
+            next = MenuWidget_FindByModeAndSelectedBase(2, 5);
+            MenuWidget_SetCurrentNode(next->cursor_x >= 0 ? next : MenuWidget_FindByModeAndSelectedBase(2, 6));
+            MenuWidget_NavScrollTo(0x35);
+        } else if (Inv_GetSlotItemData(MenuWidget_GridCellIndex(node)) == 0) {
+            Menu_CreateNotificationDialog(0x1D, 0);
+        } else {
+            node->cursor_x = -1;
+            next = MenuWidget_FindByModeAndSelectedBase(2, 5);
+            MenuWidget_SetCurrentNode(next->cursor_x >= 0 ? next : MenuWidget_FindByModeAndSelectedBase(2, 6));
+            MenuWidget_NavScrollTo(0x35);
+        }
+        node = MenuWidget_FindByModeAndSelectedBase(2, 6);
+        if (node == MenuWidget_GetCurrentNode()) {
+            node->cursor_y = 0;
+            node->cursor_x = 0;
+        }
+        if (g_InvItemUsableFlag != 0) {
+            MenuInput_SetPollingPaused(1);
+            g_MenuInputPausePending = 1;
+        }
+    }
+}
+
+#endif
 void Menu_DrawEquipSortToggleRow(int arg0) {
     short *p;
 
@@ -193,6 +247,11 @@ void Menu_DrawEquipInfoOptionRow(int arg0) {
     }
 }
 
+#ifdef VERSION_JP
+int Inv_GetPackedListItem(int arg0);
+void Menu_CloseContextHelpPanel(void);
+int Inv_GetActiveListItem(int arg0);
+#else
 int g_MenuEquipMode;
 int g_MenuItemRenameMode;
 
@@ -200,6 +259,7 @@ int Inv_GetPackedListItem(int arg0);
 void Menu_CloseContextHelpPanel(void);
 int Inv_GetActiveListItem(int arg0);
 
+#endif
 void Draw_SetColor(int arg0);
 
 void Menu_ItemUseAction(struct MenuWidgetNode *arg0, int arg1) {
@@ -256,9 +316,11 @@ void Menu_DrawBlendColorOptionRow(int arg0) {
 /* Save-slot write and read starts and the two confirmation handlers that
  * launch the card write behind the progress widget or report the error. */
 
+#ifndef VERSION_JP
 int g_SaveSelectedSlot;
 int g_SaveSlotCellIndex;
 
+#endif
 void Save_StartWriteSlot(int arg0, int arg1);
 int Save_StartReadSlot(int port, int slot);
 void MemCard_SetDelayedCallback(void (*callback)(void));
@@ -303,9 +365,11 @@ void Menu_HandleMemCardWriteOrError(MenuWidgetNode *arg0, int arg1) {
 /* Row drawers for the equip-slot, inventory, armor, battle-command and
  * skill lists. */
 
+#ifndef VERSION_JP
 MenuWidgetNode *g_MenuActiveWidget;
 int g_MenuEquipMode;
 
+#endif
 void Menu_DrawEquipSlotListItem(int arg0) {
     if (arg0 != MenuWidget_GridCellIndex(g_MenuActiveWidget)) {
         Draw_SetTextDimmed(1);
@@ -339,9 +403,11 @@ void Menu_DrawBattleCommandItem(int arg0) {
 void Menu_DrawSkillItem(int arg0) {
     MenuWidget_DrawCenteredTableText(arg0 + 0x5D);
 }
+#ifndef VERSION_JP
 
 int g_MenuItemContextFlag;
 MenuWidgetNode *g_MenuActiveWidget;
+#endif
 
 void Draw_SetTextDimmed(int value);
 
@@ -395,11 +461,13 @@ void Menu_DrawSelectableEquipSlotRow(int slot) {
     }
 }
 
+#ifndef VERSION_JP
 int g_MenuItemActionContext;
 int g_MenuActiveItemSlot;
 int g_MenuItemActionDisabled;
 int g_MenuEquipMode;
 
+#endif
 void Menu_ContextPick(int arg0)
 {
     int state;
@@ -438,11 +506,13 @@ void Menu_ContextPick(int arg0)
  * cells, table text rows, stat and ability bars, item icons, save slots and
  * the selected item's sound-effect cursor. */
 
+#ifndef VERSION_JP
 int g_MenuActionTextBase;
 int g_InvItemUsableFlag;
 int g_MenuLayoutLocked;
 MenuWidgetNode *g_MenuActiveWidget;
 unsigned char *g_MenuItemIconGlyphTable;
+#endif
 void Draw_PrintNumberWidth2(int arg0);
 void Draw_PrintNumberWidth2Unk(int);
 void Menu_UpdateStatBarAnimation(int);
@@ -611,7 +681,9 @@ void Menu_DrawParasiteAbilityItem(int arg0) {
 
 void Menu_DrawItemIcon(int arg0) {
     Draw_StatePush();
+#ifndef VERSION_JP
     Draw_OffsetCursor(2, 0);
+#endif
     Draw_AllocTexturedQuad(g_MenuItemIconGlyphTable[arg0]);
     Draw_StatePop();
 }

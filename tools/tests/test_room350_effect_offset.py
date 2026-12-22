@@ -12,7 +12,7 @@ from csource import host_unit  # noqa: E402
 
 
 def callback_source():
-    return host_unit("RoomM350_OrbImpactCallback", under=ROOM) + 'typedef Vector Position; typedef Particle Effect;\n'
+    return host_unit("RoomM350_OrbImpactCallback", under=ROOM) + 'typedef Vector Position; typedef PointerQueueParticle Effect;\n'
 
 
 class Room350EffectOffsetTests(unittest.TestCase):

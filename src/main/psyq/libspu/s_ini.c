@@ -36,7 +36,7 @@ void _SpuInit(int mode) {
     reverb->depth.right = 0;
     reverb->delay = 0;
     reverb->feedback = 0;
-    _spu_rev_offsetaddr = D_8009B46C;
+    _spu_rev_offsetaddr = g_SpuReverbWorkAreaWord;
     _spu_FsetRXX(reverbRegister, _spu_rev_offsetaddr, 0);
     _spu_AllocBlockNum = 0;
     _spu_AllocLastNum = 0;

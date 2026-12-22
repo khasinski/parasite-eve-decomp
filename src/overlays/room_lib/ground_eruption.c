@@ -170,7 +170,7 @@ void RoomEffect_GroundEruptionTick(RoomEnt *ent, unsigned char *signal,
             if (FieldFx_GetStatus(ent) == 3) {
                 if (ent->link->target->state[0] == 2) {
                     reload = work->h28;
-                    flagsBase = (int **)D_8009D254;
+                    flagsBase = (int **)g_PlayerActor;
                     work->h2C = 0;
                     timer->h2A = reload;
 

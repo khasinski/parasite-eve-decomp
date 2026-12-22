@@ -6,6 +6,8 @@ import subprocess
 import tempfile
 import unittest
 
+from tools.tests.csource import provide_main_symbols
+
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 # Entire linked text ranges at their retail addresses.
@@ -16,7 +18,7 @@ CASES = [('libds/dssys_2_3',
  ('libcard/patch_4',
   52,
   '0bc985425d463a2e112f769b960b427690574663c0f7db56c71594c0467fb564',
-  'func_8007E344 = 0x8007E344;\nfunc_8007E3B4 = 0x8007E3B4;\nSECTIONS { .text 0x8007e4e0 : SUBALIGN(4) { *(.text .text.*) } /DISCARD/ : { *(.reginfo) *(.mdebug) } }')]
+  'LIBCARD_PATCH_1_text_0 = 0x8007E344;\nfunc_8007E3B4 = 0x8007E3B4;\nSECTIONS { .text 0x8007e4e0 : SUBALIGN(4) { *(.text .text.*) } /DISCARD/ : { *(.reginfo) *(.mdebug) } }')]
 
 
 class PsyqQueueFourTests(unittest.TestCase):
@@ -29,7 +31,7 @@ class PsyqQueueFourTests(unittest.TestCase):
                 subprocess.run(["tools/scripts/cc.sh", f"src/main/psyq/{name}.c", str(obj)],
                                cwd=ROOT, check=True, capture_output=True)
                 linker_script = work / "code.ld"
-                linker_script.write_text(script)
+                linker_script.write_text(provide_main_symbols() + script)
                 subprocess.run(["mipsel-none-elf-ld", "-T", str(linker_script),
                                 str(obj), "-o", str(elf)], check=True)
                 subprocess.run(["mipsel-none-elf-objcopy", "-O", "binary",

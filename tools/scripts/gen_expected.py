@@ -44,7 +44,7 @@ except ImportError:  # imported as tools.scripts.gen_expected by unit tests
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 VERSION = __import__("os").environ.get("PE_VERSION", "USA")
-SRC = "src-jp" if VERSION == "JP" else "src"       # the JP target keeps its own tree
+SRC = "src"                                       # JP builds the same tree with VERSION_JP
 # Where the executable is loaded. Anything the disassembler names below this
 # cannot be a pointer into the image, so it must have been a plain constant.
 VRAM_START = 0x80010000

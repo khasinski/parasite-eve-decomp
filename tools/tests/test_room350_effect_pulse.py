@@ -25,7 +25,7 @@ GteSineWord rcossin_tbl[4096];
 RenderEffectParameters g_FieldFxSpriteParams;
 #define D_800F336C g_FieldFxSpriteParams.palette
 unsigned short g_FieldFxPaletteTable[8];
-static Particle effect;
+static PulsingPalettePairParticle effect;
 static int position, nextPosition, lookups, draws, handleValue;
 static int nextCounter, expectedScale, expectedShade;
 u_short GetClut(int x, int y) {
@@ -50,7 +50,7 @@ void FieldFx_DrawShapeQuads(struct GteShortVector *point, struct GteRotation *co
 }
 int main(void) {
     const int values[] = {-32768, -33, -1, 0, 32, 32767};
-    Particle before;
+    PulsingPalettePairParticle before;
     int counter, event, kind, special, h, s, i;
     for (counter = -16; counter <= 32; ++counter)
     for (event = -1; event <= 3; ++event) {

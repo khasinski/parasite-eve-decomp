@@ -229,24 +229,34 @@ void Field_HandleStateTransition(void) {
     u32 flags;
     u32 pad_bits;
     u32 base_bits;
+#ifndef VERSION_JP
     u32 old_pad_bits;
     u32 pad_mask;
+#endif
     u32 active_pad;
     u32 save_pad;
     u32 final_pad;
     u32 final_old;
     u32 changed;
     u32 mask;
+#ifdef VERSION_JP
+    u32 sequence_mask;
+    u32 menu_open;
+#else
     u32 rawInverted;
     u32 sequence_mask;
     u32 menu_open;
     u32 pad;
     u32 inverted;
+#endif
     int mode;
     u16 i;
     u8 analog;
 
     if (PadGetState(0) == 0) {
+#ifdef VERSION_JP
+        g_GameStateFlags |= 0x4000;
+#else
         u32 initial_flags = g_GameStateFlags;
         if ((initial_flags & 0x4001) == 0) {
             g_FieldPadPressed = 4;
@@ -256,6 +266,7 @@ void Field_HandleStateTransition(void) {
             return;
         }
         g_GameStateFlags = initial_flags | 0x4000;
+#endif
     }
 
     mode = g_PadPackets[0].header & 0xF000;
@@ -278,6 +289,11 @@ void Field_HandleStateTransition(void) {
         }
     }
 
+#ifdef VERSION_JP
+    g_FieldPadLastFrame = g_FieldPadBits;
+    g_FieldPadBits = 0;
+    pad_bits = ~g_PadPackets[0].buttons;
+#else
     pad = g_PadPackets[0].buttons;
     rawInverted = ~pad;
     pad_mask = 0xFFFF9FFF;
@@ -294,6 +310,7 @@ void Field_HandleStateTransition(void) {
     }
 
     g_FieldPadBits = 0;
+#endif
     /* Decoded input is saved in pad_bits; reuse the scratch for key indices. */
     for (i = 0; i < 0x20; i++) {
         base_bits = i;

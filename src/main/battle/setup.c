@@ -25,7 +25,9 @@ s8 g_BattleHaltTimer;
 u16 g_BattleHitActionPending;
 u8 g_BattleActionAnimModes[4];
 s8 g_BattleTargetCycleMode;
+#ifndef VERSION_JP
 u8 g_BattleSlotCancelPending;
+#endif
 u8 g_BattleRemainingActions;
 int g_BattleAttackPmSlot;
 s32 g_BattleAilmentPmSlot;
@@ -43,8 +45,8 @@ void Battle_BeginPlayerAction(void) {
     s32 *stateFlags;
 
     mask = -0x101;
-    D_8009D2E8 |= 1;
-    player = D_8009D254;
+    g_FieldMoveLockFlags |= 1;
+    player = g_PlayerActor;
     entityFlags = &player->entityFlags;
     flags = *entityFlags;
     actor = g_ActiveActor;
@@ -65,7 +67,7 @@ void Battle_ReturnToIdle(void) {
     s32 *stateFlags;
 
     mask_state = 0xFFFEFFFF;
-    D_8009D2E8 &= -2;
+    g_FieldMoveLockFlags &= -2;
     state = g_ActiveActor;
     actor = (BattleEntity *)g_PlayerEntity;
     stateFlags = &state->stateFlags;
@@ -108,7 +110,7 @@ void Battle_InitEntityColors(void) {
     s32 flags;
     s32 *stateFlags;
 
-    Entity_SetActionMode(D_8009D254, g_ActiveActor->actionMode12);
+    Entity_SetActionMode(g_PlayerActor, g_ActiveActor->actionMode12);
     stateFlags = &g_ActiveActor->stateFlags;
     flags = *stateFlags;
     g_BattleHaltTimer = 0;
@@ -202,7 +204,9 @@ void Battle_Init(void)
     g_BattleSaveOverlayActive = 0;
     g_BattleResultFlags &= ~0x300;
     Battle_InitFadeVars();
+#ifndef VERSION_JP
     g_BattleSlotCancelPending = 0;
+#endif
 }
 
 unsigned char g_BattleActionQueueCount;
@@ -256,12 +260,12 @@ void Battle_DispatchEntityEffect(void) {
         if ((action->attackWord & 0x3FF) == 0) {
             BattleCmd_CommitAmmoAndUpdate(action);
         }
-        g_BattleAttackPmSlot = Scene_LoadRoomAssets(3, D_8009D254);
+        g_BattleAttackPmSlot = Scene_LoadRoomAssets(3, g_PlayerActor);
         return;
     }
 
     if (action_id == 8) {
-        g_BattleImpactPmSlot = Scene_LoadRoomAssets(6, D_8009D254);
+        g_BattleImpactPmSlot = Scene_LoadRoomAssets(6, g_PlayerActor);
         return;
     }
 
@@ -273,16 +277,16 @@ void Battle_DispatchEntityEffect(void) {
     action_id2 = action2->actionCode.actionId;
 
     if (action_id2 == 5 || ((word10 = action2->turnWord) & 0x1F00) != 0) {
-        result = Scene_LoadRoomAssets(0, D_8009D254);
-        next_entity = D_8009D254;
+        result = Scene_LoadRoomAssets(0, g_PlayerActor);
+        next_entity = g_PlayerActor;
         next_id = 5;
     } else {
         if ((action_id2 == 2) || ((word10 & 0xC0) == 0x80)) {
-            result = Scene_LoadRoomAssets(1, D_8009D254);
+            result = Scene_LoadRoomAssets(1, g_PlayerActor);
         } else {
-            result = Scene_LoadRoomAssets(2, D_8009D254);
+            result = Scene_LoadRoomAssets(2, g_PlayerActor);
         }
-        next_entity = D_8009D254;
+        next_entity = g_PlayerActor;
         next_id = 4;
     }
 
@@ -314,7 +318,7 @@ void Battle_CheckEvasion(BattleEntity *actor, BattleEvasionOutcome *outcome,
     if ((g_ActiveActor->stateFlags & AYA_DARKNESS_MASK) != AYA_DARKNESS) {
         range = g_ActiveActor->action->range;
     }
-    distance = Battle_CalcDistToPlayer(actor, D_8009D254) * 1000 / range;
+    distance = Battle_CalcDistToPlayer(actor, g_PlayerActor) * 1000 / range;
     {
         int random = rand();
         int quotient = random / 100;
@@ -408,7 +412,7 @@ void Battle_BuildTargetList(void) {
     g_BattleTargetIndex = 0;
     if (candidate != NULL) {
         do {
-            player = D_8009D254;
+            player = g_PlayerActor;
             if (candidate != player) {
                 candidateCore = candidate->core;
                 if (candidateCore != NULL) {
@@ -420,9 +424,9 @@ void Battle_BuildTargetList(void) {
                         g_BattleTargetList[g_BattleTargetIndex].dist = distance;
                         angle = ratan2(
                             candidate->renderObject.target_x -
-                                D_8009D254->posX.parts.integer,
+                                g_PlayerActor->posX.parts.integer,
                             candidate->renderObject.target_z -
-                                D_8009D254->posZ.parts.integer);
+                                g_PlayerActor->posZ.parts.integer);
                         nextIndex = g_BattleTargetIndex + 1;
                         g_BattleTargetList[g_BattleTargetIndex].angle = angle;
                         angle = nextIndex;
@@ -566,7 +570,7 @@ void Battle_StepScriptEntry(void)
 
     if (g_BattleActionIndex < g_BattleActionQueueCount) {
         entry = &g_BattleActionQueue[g_BattleActionIndex];
-        entity = D_8009D254;
+        entity = g_PlayerActor;
         entity->motionX = 0;
         entity->motionY = 0;
         entity->motionZ = 0;
@@ -580,12 +584,12 @@ void Battle_StepScriptEntry(void)
                 Battle_AdvancePhase();
             } else if (command < 0x199) {
                 Entity_SetActionMode(entity, 13);
-                D_8009D2E8 |= 1;
+                g_FieldMoveLockFlags |= 1;
                 g_BattleActionIndex++;
-                D_8009D254->entityFlags |= 0x100;
+                g_PlayerActor->entityFlags |= 0x100;
             } else {
                 if ((s8)Battle_RollEscapeChance() == 1) {
-                    Entity_SetActionMode(D_8009D254, g_ActiveActor->actionMode12);
+                    Entity_SetActionMode(g_PlayerActor, g_ActiveActor->actionMode12);
                     g_BattleModeState = 4;
                 }
                 g_BattleActionIndex++;

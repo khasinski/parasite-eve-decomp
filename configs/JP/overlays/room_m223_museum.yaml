@@ -7,7 +7,7 @@ options:
   platform: psx
   compiler: GCC
   asm_path: asm/JP/overlays/room_m223_museum
-  src_path: src-jp/overlays/room_m223_museum
+  src_path: src/overlays/room_m223_museum
   build_path: build/JP/overlays/room_m223_museum
   ld_script_path: linkers/JP/overlays/room_m223_museum.ld
   undefined_funcs_auto_path: linkers/JP/overlays/undefined_funcs_auto.room_m223_museum.txt

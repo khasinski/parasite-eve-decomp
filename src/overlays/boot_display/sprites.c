@@ -3,6 +3,10 @@
 #include "pe1/cdrom_buffers.h"
 
 #include "sprites_externs.h"
+#ifdef VERSION_JP
+
+void func_8012462C(void *primitive, u16 x, u16 y, s32 u, s32 v);
+#endif
 
 void BootDisplay_InitDisplayResources(void) {
     s16 rect[4];

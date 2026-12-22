@@ -196,5 +196,6 @@ tools/gas-2.8.1/
 tools/binutils-2.45/
 asm/JP/
 linkers/JP/main.ld
+linkers/JP/overlays/
 linkers/JP/undefined_addr_aliases.main.txt
 linkers/JP/undefined_*_auto.*.txt

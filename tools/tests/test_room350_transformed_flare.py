@@ -56,7 +56,7 @@ typedef char f[OFF(RoomM350EffectActor,instance)==8 ? 1:-1];
 '''
         harness = prefix + source + r'''
 typedef GteShortVector Vector;
-typedef RoomM350FlareParticle Particle;
+typedef RoomM350FlareParticle RoomM350EffectActo;
 FieldFxObjectPrefix *g_FieldFxOwner;
 GteMatrix g_RoomM350RushMatrix;
 short g_RoomM350RushCenter[3];
@@ -66,7 +66,7 @@ RenderEffectParameters g_FieldFxSpriteParams;
 u16 g_FieldFxPaletteTable[65536];
 static RoomM350EffectActor actor,otherActor;
 static FieldActor instance,other;
-static Particle particle,snapshot;
+static RoomM350EffectActo particle,snapshot;
 static Vector *vector;
 static int step,ir[3],timerBefore,nextTimer,nextScale,nextShade,wantPalette;
 static unsigned short clut;

@@ -71,7 +71,7 @@ typedef char SpuReverbStateFeedbackCheck[
     ((unsigned long)&((SpuReverbState *)0)->feedback == 12) ? 1 : -1];
 extern SpuReverbState g_SpuReverbState;
 extern u16 _spu_voice_centerNote[24];
-extern int _spu_rev_flag, _spu_rev_reserve_wa, D_8009B46C;
+extern int _spu_rev_flag, _spu_rev_reserve_wa, g_SpuReverbWorkAreaWord;
 extern u32 _spu_rev_offsetaddr;
 extern int _spu_trans_mode;
 extern int _spu_keystat, _spu_RQmask, _spu_RQvoice, _spu_env;

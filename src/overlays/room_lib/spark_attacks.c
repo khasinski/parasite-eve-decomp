@@ -37,7 +37,7 @@ static const RenderColor s_BurstOrbColor = { 0xC8, 0x46, 0x08, 0 };
         RoomSparkChannel *channel = ANIM_OWNER_AS(RoomSparkChannel);                                       \
         if ((((RoomBurstOrbPool *)channel->pool)->object->flags & 0x3F000000) ==      \
             0x01000000) {                                                             \
-            ((RoomSparkBattleEntity *)D_8009D254)->actor->flags |= 0x4000;                                       \
+            ((RoomSparkBattleEntity *)g_PlayerActor)->actor->flags |= 0x4000;                                       \
             ((RoomBurstOrbPool *)channel->pool)->object->flags =                      \
                 (((RoomBurstOrbPool *)channel->pool)->object->flags & 0xC0FFFFFF) |   \
                 0x19000000;                                                           \
@@ -785,7 +785,7 @@ int RoomEffect_BeamSparkController(int mode, RoomBeamSpark *fx,
                     channel = ANIM_OWNER_AS(RoomSparkChannel);
                     if ((((RoomBeamSparkPool *)channel->pool)->object->flags & 0x3F000000) ==
                         0x01000000) {
-                        ((RoomSparkBattleEntity *)D_8009D254)->actor->flags |= 0x4000;
+                        ((RoomSparkBattleEntity *)g_PlayerActor)->actor->flags |= 0x4000;
                         ((RoomBeamSparkPool *)channel->pool)->object->flags =
                             (((RoomBeamSparkPool *)channel->pool)->object->flags & 0xC0FFFFFF) |
                             0x19000000;
@@ -811,7 +811,7 @@ int RoomEffect_BeamSparkController(int mode, RoomBeamSpark *fx,
         gte_ldrotmatrix(matrixSlot->value);
         gte_ldtransmatrix(matrixSlot->value);
         if (fx->brightness != 0) {
-            line = (RoomBeamLinePacket *)(D_800B0E38.packets[g_ActiveDrawSlot] + g_DrawPacketOffset);
+            line = (RoomBeamLinePacket *)(g_OtBufferPrefix.packets[g_ActiveDrawSlot] + g_DrawPacketOffset);
             g_DrawPacketOffset += 0x10;
             gte_ldv3(fx, &fx->tipX, fx);
             gte_rtpt_padded();
@@ -823,7 +823,7 @@ int RoomEffect_BeamSparkController(int mode, RoomBeamSpark *fx,
             gte_stszotz(&depth);
             if ((unsigned)(depth - 1) < 0xFFF) {
                 gte_stsxy3(&line->x0, &line->x1, &scratch);
-                FieldFx_LinkBlendedPacket(D_800B0E38.ordering[g_ActiveDrawSlot] + depth, line, 1);
+                FieldFx_LinkBlendedPacket(g_OtBufferPrefix.ordering[g_ActiveDrawSlot] + depth, line, 1);
             }
         }
         g_FieldFxSpriteParams.parameter00 = 0x40;

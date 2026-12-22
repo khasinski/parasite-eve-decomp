@@ -6,9 +6,18 @@ import unittest
 import yaml
 
 from tools.scripts import source_quality
+from tools.tests.csource import find_definition
 
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
+
+
+def placed(scene):
+    """Full overlay name (scene_e02 -> scene_e02_chrysler)."""
+    names = {path.stem for path in (ROOT / "configs/USA/overlays").glob(scene + "*.yaml")}
+    if len(names) != 1:
+        raise LookupError(f"{scene}: {sorted(names)}")
+    return names.pop()
 
 
 def normalized_rows(segment):
@@ -18,7 +27,7 @@ def normalized_rows(segment):
 
 def function_entries(scene):
     """Sorted (vram, name) of every function symbol the scene config declares."""
-    text = (ROOT / "configs/USA/overlays" / ("sym." + scene + ".txt")).read_text()
+    text = (ROOT / "configs/USA/overlays" / ("sym." + placed(scene) + ".txt")).read_text()
     return sorted((int(address, 16), name) for name, address in re.findall(
         r"^(\w+)\s*=\s*0x([0-9A-Fa-f]+);.*type:func", text, re.M))
 
@@ -33,7 +42,7 @@ def owning_row(rows, offset):
 
 
 def unit_path(scene, name):
-    return (ROOT / "src/overlays" / scene / (name + ".c")).resolve()
+    return (ROOT / "src/overlays" / placed(scene) / (name + ".c")).resolve()
 
 
 class SceneFunctionRangeMixin:
@@ -218,7 +227,7 @@ class SceneE04E05MappingTests(SceneFunctionRangeMixin, unittest.TestCase):
     def test_complete_ranges_and_real_entry_names(self):
         for scene, digest in self.hashes.items():
             config = yaml.safe_load(
-                (ROOT / "configs/USA/overlays" / (scene + ".yaml")).read_text())
+                (ROOT / "configs/USA/overlays" / (placed(scene) + ".yaml")).read_text())
             segment = config["segments"][0]
             self.assertEqual(config["sha1"], digest)
             self.assertEqual(segment["vram"], 0x8018EFE8)
@@ -274,7 +283,7 @@ class SceneE09E10MappingTests(SceneFunctionRangeMixin, unittest.TestCase):
     def test_complete_c_ranges_and_real_entry_names(self):
         for scene, digest in self.hashes.items():
             config = yaml.safe_load(
-                (ROOT / "configs/USA/overlays" / (scene + ".yaml")).read_text())
+                (ROOT / "configs/USA/overlays" / (placed(scene) + ".yaml")).read_text())
             segment = config["segments"][0]
             self.assertEqual(segment["vram"], 0x8018EFE8)
             self.assertEqual(config["sha1"], digest)
@@ -330,7 +339,7 @@ class SceneArgumentParserTests(SceneFunctionRangeMixin, unittest.TestCase):
         for scene, (tables, starts) in self.layouts.items():
             with self.subTest(scene=scene):
                 config = yaml.safe_load(
-                    (ROOT / "configs/USA/overlays" / (scene + ".yaml")).read_text())
+                    (ROOT / "configs/USA/overlays" / (placed(scene) + ".yaml")).read_text())
                 rows = normalized_rows(config["segments"][0])
                 self.assertEqual(rows[0], [0, "rodatabin", scene + "_header"])
                 # The four argument parsers (handlers D, E, B, C) are whole C
@@ -360,7 +369,7 @@ class SceneArgumentParserTests(SceneFunctionRangeMixin, unittest.TestCase):
                 (0x164, 0x1CC, 0x3200), (0x1CC, 0x234, 0x3D18)):
             with self.subTest(ret=hex(ret)):
                 self.assertNotIn(ret, offsets)
-                self.assertFalse((ROOT / "src/overlays" / scene /
+                self.assertFalse((ROOT / "src/overlays" / placed(scene) /
                                   ("func_%08X.c" % (0x8018EFE8 + ret))).exists())
                 self.assertEqual(data[ret:ret + 8], bytes.fromhex("0800e00321100000"))
                 targets = [int.from_bytes(data[i:i + 4], "little")
@@ -427,7 +436,7 @@ class SceneE08MappingTests(SceneFunctionRangeMixin, unittest.TestCase):
 
     def test_header_and_compiler_jump_tables_are_data(self):
         for name in ("SceneE08_UpdateFadeSlots", "SceneE08_InitParticleSlots"):
-            source = ROOT / "src/overlays/scene_e08_chrysler" / (name + ".c")
+            source = find_definition(name, "src/overlays/scene_e08_chrysler")
             self.assertIn("void " + name + "(", source.read_text())
         self.assertEqual(self.rows[0], [0, "rodatabin", "scene_e08_header"])
         for table, size, parser in ((0x80, 0x80, 0x6418), (0x100, 0x84, 0x7164),

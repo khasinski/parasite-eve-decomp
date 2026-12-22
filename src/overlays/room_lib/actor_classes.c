@@ -90,7 +90,7 @@ int RoomLib_ConfigureHandlerD(RoomEnt *o, int query, unsigned int op, int arg0, 
         state->target[0] = arg0;
         state->target[2] = arg2;
         if (arg1 == -1) {
-            state->target[1] = ((RoomLink *)D_8009D254)->pos[1];
+            state->target[1] = ((RoomLink *)g_PlayerActor)->pos[1];
         } else {
             state->target[1] = arg1;
         }
@@ -573,7 +573,7 @@ int RoomLib_ConfigureHandlerE(RoomEnt *o, int query, unsigned int op, int arg0, 
         state->target[0] = arg0;
         state->target[2] = arg2;
         if (arg1 == -1) {
-            state->target[1] = ((RoomLink *)D_8009D254)->pos[1];
+            state->target[1] = ((RoomLink *)g_PlayerActor)->pos[1];
         } else {
             state->target[1] = arg1;
         }
@@ -969,7 +969,7 @@ int RoomLib_ConfigureHandlerB(RoomEnt *o, int query, unsigned int op, int arg0, 
         if (arg1 != -1) {
             state->target[1] = arg1;
         } else {
-            state->target[1] = ((RoomLink *)D_8009D254)->pos[1];
+            state->target[1] = ((RoomLink *)g_PlayerActor)->pos[1];
         }
         state->targetLink = 0;
         break;
@@ -1078,7 +1078,7 @@ void RoomLib_HandlerB(RoomEnt *obj) {
         *(volatile short *)&state->matrix[5] = 0;
         *(volatile short *)&state->matrix[7] = 0;
         state->matrix[8] = v1;
-        player = D_8009D254;
+        player = g_PlayerActor;
         matrixComponent = -matrixComponent;
         state->matrix[6] = matrixComponent;
         v0 = player->posY.parts.integer;
@@ -1392,7 +1392,7 @@ int RoomLib_ConfigureHandlerC(RoomEnt *o, int query, unsigned int op, int arg0, 
         state->target[0] = arg0;
         state->target[2] = arg2;
         if (arg1 == -1) {
-            state->target[1] = ((RoomLink *)D_8009D254)->pos[1];
+            state->target[1] = ((RoomLink *)g_PlayerActor)->pos[1];
         } else {
             state->target[1] = arg1;
         }
@@ -1508,7 +1508,7 @@ void RoomLib_HandlerC(RoomEnt *obj) {
             ((RoomLibArcWork *)scratch)->point[1] = state->target[1];
             ((RoomLibArcWork *)scratch)->point[2] = state->target[2];
             if (((RoomLibArcWork *)scratch)->point[1] == -1) {
-                ((RoomLibArcWork *)scratch)->point[1] = ((RoomLink *)D_8009D254)->pos[1];
+                ((RoomLibArcWork *)scratch)->point[1] = ((RoomLink *)g_PlayerActor)->pos[1];
             }
         } else {
             ((RoomLibArcWork *)scratch)->point[0] = state->targetLink->pos[0];
@@ -1826,7 +1826,7 @@ void RoomLib_RearmHandlerA(RoomEnt *o) {
     }
 }
 void RoomLib_HandlerA(RoomEnt *o) {
-    char *g = (char *)D_8009D254;
+    char *g = (char *)g_PlayerActor;
     if (((RoomLink *)g)->variant < 4) {
         int *sig;
         ((RoomLink *)g)->flags &= 0xFFF3FFFF;
@@ -1838,7 +1838,7 @@ void RoomLib_HandlerA(RoomEnt *o) {
         if (o->h44 == -1) {
             o->h44 = FieldFx_VecToAngle(
                 (Vec3Fixed *)o->link->pos,
-                (Vec3Fixed *)((RoomLink *)D_8009D254)->pos);
+                (Vec3Fixed *)((RoomLink *)g_PlayerActor)->pos);
         }
         if (o->h48 == -1) {
             o->h48 = (unsigned short)o->h44 + 0x800;
@@ -1864,10 +1864,10 @@ void RoomLib_HandlerA(RoomEnt *o) {
 }
 void RoomLib_HandlerF(RoomEnt *o) {
     int height;
-    if (RW8(D_8009D254, 0xE) >= 4) {
+    if (RW8(g_PlayerActor, 0xE) >= 4) {
         RoomLib_ReleaseHandlerA(o);
-    } else if (RW32(D_8009D254, 0x98) & 0xC0000) {
-        RW32(D_8009D254, 0x98) &= 0xFFF3FFFF;
+    } else if (RW32(g_PlayerActor, 0x98) & 0xC0000) {
+        RW32(g_PlayerActor, 0x98) &= 0xFFF3FFFF;
         RoomLib_ReleaseHandlerA(o);
     } else {
         volatile short *scratch = (volatile short *)0x1F800000;
@@ -1878,16 +1878,16 @@ void RoomLib_HandlerF(RoomEnt *o) {
         gte_ldv0((void *)scratch);
         gte_mvmva();
         gte_stmac((void *)&scratch[4]);
-        RW32(D_8009D254, 0x28) += *(int *)&scratch[4] << 12;
-        RW32(D_8009D254, 0x30) += *(int *)&scratch[8] << 12;
+        RW32(g_PlayerActor, 0x28) += *(int *)&scratch[4] << 12;
+        RW32(g_PlayerActor, 0x30) += *(int *)&scratch[8] << 12;
         height = o->pos[0] - o->pos[1];
         o->pos[0] = height;
         if (height < 0) {
             RoomLib_ReleaseHandlerA(o);
         }
         if (o->h46 != 0) {
-            RW16(D_8009D254, 0x3A) = FieldFx_TurnToward(
-                RW16(D_8009D254, 0x3A), o->h48, o->h46);
+            RW16(g_PlayerActor, 0x3A) = FieldFx_TurnToward(
+                RW16(g_PlayerActor, 0x3A), o->h48, o->h46);
         }
     }
 }

@@ -40,7 +40,7 @@ except ImportError:  # imported as tools.scripts.objdiff_config by unit tests
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 VERSION = __import__("os").environ.get("PE_VERSION", "USA")
-SRC = "src-jp" if VERSION == "JP" else "src"       # the JP target keeps its own tree
+SRC = "src"                                       # JP builds the same tree with VERSION_JP
 
 SCHEMA = "https://raw.githubusercontent.com/encounter/objdiff/main/config.schema.json"
 

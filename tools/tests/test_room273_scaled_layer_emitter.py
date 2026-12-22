@@ -17,12 +17,12 @@ class ScaledLayerEmitter(unittest.TestCase):
     def test_target_layout(self):
         unit = find_definition(FUNCTION, ROOM)
         source = unit.read_text() + r'''
-typedef char layout[sizeof(Effect)==12 &&
-    (unsigned long)&((Effect *)0)->position.x==0 &&
-    (unsigned long)&((Effect *)0)->position.y==2 &&
-    (unsigned long)&((Effect *)0)->position.z==4 &&
-    (unsigned long)&((Effect *)0)->position.pad==6 &&
-    (unsigned long)&((Effect *)0)->parameter==8 &&
+typedef char layout[sizeof(RoomM273ScaledLayerEffect)==12 &&
+    (unsigned long)&((RoomM273ScaledLayerEffect *)0)->position.x==0 &&
+    (unsigned long)&((RoomM273ScaledLayerEffect *)0)->position.y==2 &&
+    (unsigned long)&((RoomM273ScaledLayerEffect *)0)->position.z==4 &&
+    (unsigned long)&((RoomM273ScaledLayerEffect *)0)->position.pad==6 &&
+    (unsigned long)&((RoomM273ScaledLayerEffect *)0)->parameter==8 &&
     (unsigned long)&((RoomM273PoolContext *)0)->pool==8 &&
     (unsigned long)&((RoomM273EffectStateContext *)0)->state==8 &&
     (unsigned long)&((RoomM273ScaledLayerOwner *)0)->transform==0x238 &&
@@ -41,7 +41,7 @@ static RoomM273PoolContext context;
 static RoomM273EffectStateContext state,replacement;
 static RoomM273ScaledLayerOwner owner;
 static Transform transform;
-static Effect output;
+static RoomM273ScaledLayerEffect output;
 static unsigned char pool[128];
 FieldFxTaskSlot *g_FieldFxActiveTaskSlot=(FieldFxTaskSlot *)&context;
 FieldFxObjectPrefix *g_FieldFxOwner=(FieldFxObjectPrefix *)&state;
@@ -49,7 +49,7 @@ int g_FieldFxCurrentAge;
 short g_RcossinTblCos[8192];
 GteSineWord rcossin_tbl[4096];
 static int init,allocations,fail,newCounter;
-int RoomM273_GrabPlacementScaledFanCallback(int mode, Effect *input) { assert(0); return 0; }
+int RoomM273_GrabPlacementScaledFanCallback(int mode, RoomM273ScaledLayerEffect *input) { assert(0); return 0; }
 int FieldFx_InitCallbackList(char *p,int stride,int count,FieldFxCallbackListCallback callback) {
     assert(init++==0 && p==(char *)pool && stride==12 && count==9 &&
            callback==(FieldFxCallbackListCallback)RoomM273_GrabPlacementScaledFanCallback);
@@ -69,7 +69,7 @@ int main(void) {
     assert(RoomM273_GrabPlacementScaledFanEmitter(0)==140 && init==1);
     for(i=0;i<8;++i) for(j=0;j<11;++j) for(k=0;k<11;++k) for(f=0;f<2;++f) {
         int sampleIndex=(int)(((long long)counters[i]*1024/12)&0xFFF)*2;
-        Effect before;
+        RoomM273ScaledLayerEffect before;
         newCounter=counters[i]; g_FieldFxCurrentAge=0; g_FieldFxOwner=(FieldFxObjectPrefix *)&state; state.state.scaled_layer=0;
         memset(rcossin_tbl,0x55,sizeof(rcossin_tbl));
         memset(g_RcossinTblCos,0xAA,sizeof(g_RcossinTblCos));

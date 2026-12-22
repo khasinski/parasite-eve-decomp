@@ -3,12 +3,10 @@
 
 #include "common.h"
 #include "pe1/game_state.h"
+#include "pe1/player_actor.h"
 
-extern struct BattleEntity *D_8009D254;
-extern struct BattleEntity *D_8009CD10;
 extern unsigned int g_GameStateFlags;
-extern unsigned int D_8009D2E8;
-extern unsigned int D_8009CDA8;
+extern unsigned int g_FieldMoveLockFlags;
 extern u8 g_EntityInstanceCounter;
 extern s8 g_BattleLiveEnemyCount;
 

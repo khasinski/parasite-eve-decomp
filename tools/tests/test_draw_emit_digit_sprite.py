@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[2]
 class DrawEmitDigitSpriteTests(unittest.TestCase):
     def test_preprocessed_unit_has_no_assembly(self):
         result = subprocess.run(
-            [str(ROOT/'tools/psyq-gcc-2.7.2/cpp'), '-P', '-undef',
+            [str(ROOT/'tools/old-gcc/cpp'), '-P', '-undef',
              '-D__GNUC__=2', '-D__OPTIMIZE__', '-Dmips', '-D__mips__',
              '-D__LITTLE_ENDIAN__', '-I'+str(ROOT/'include'),
              '-I'+str(ROOT/'tools/m2c'),  # as tools/scripts/cc.sh
@@ -81,9 +81,9 @@ class DrawEmitDigitSpriteTests(unittest.TestCase):
                 put(ENTRY, body)
                 put(pointer, initial)
                 word(OT, ot_word)
-                values = dict(g_DrawPacketCursor=pointer, g_DrawPacketArenaBase=ARENA, D_8009D10C=select,
-                              D_8009D110=primary, D_8009D114=alternate, g_DrawOrderingTableEntry=OT,
-                              D_8009D124=x, D_8009D128=y, g_DrawDigitFontBaseTexU=base_u,
+                values = dict(g_DrawPacketCursor=pointer, g_DrawPacketArenaBase=ARENA, g_DrawTextDimmed=select,
+                              g_DrawPrimColor=primary, g_DrawColorShaded=alternate, g_DrawOrderingTableEntry=OT,
+                              g_TextCursorX=x, g_TextCursorY=y, g_DrawDigitFontBaseTexU=base_u,
                               g_DrawDigitFontBaseTexV=base_v, g_DrawDigitFontTpageClut=clut)
                 for name, value in values.items(): word(symbols[name], value)
                 machine.reg_write(R.UC_MIPS_REG_A0, digit & 0xFFFFFFFF)

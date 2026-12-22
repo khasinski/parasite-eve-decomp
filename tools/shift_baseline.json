@@ -19,13 +19,12 @@
   "src:include:alias_named_owned": 2,
   "src:include:pointer_integer_cast": 11,
   "src:main:alias_named_owned": 2,
-  "src:main:int_to_pointer_literal": 6,
-  "src:main:pointer_integer_cast": 8,
-  "src:overlays:pointer_integer_cast": 61,
+  "src:main:int_to_pointer_literal": 12,
+  "src:overlays:pointer_integer_cast": 4,
   "undefined_addr_aliases.main.txt:kernel": 1,
   "undefined_syms_manual.txt:hardware": 10,
   "undefined_syms_manual.txt:kernel": 2,
-  "undefined_syms_manual.txt:symbolic_alias": 40,
+  "undefined_syms_manual.txt:symbolic_alias": 39,
   "undefined_syms_manual.txt:unowned": 0
  }
 }

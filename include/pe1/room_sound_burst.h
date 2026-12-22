@@ -11,6 +11,7 @@
 #include "pe1/fieldfx_calls.h"
 #include "pe1/fieldfx_task_pool.h"
 #include "pe1/gte_types.h"
+#include "pe1/player_actor.h"
 #include "pe1/psyq_gpu.h"
 #include "pe1/render_matrix_slot.h"
 #include "pe1/room_floor.h"
@@ -77,8 +78,6 @@ PE1_STATIC_ASSERT(PE1_OFFSETOF(RoomSoundBurstState, soundHandle) == 0xC,
 
 extern void Akao_Cmd_21(int, int);
 extern int rand(void);
-extern struct BattleEntity *D_8009D254;
-extern struct BattleEntity *D_8009CD10;
 extern void FieldFx_OffsetPointByAngles(void *, void *, int, void *, int, int);
 extern void LoadAverageShort12(void *, void *, int, int, void *);
 extern void FieldFx_DrawGlowLine(void *, void *, void *, void *, int, int, int);

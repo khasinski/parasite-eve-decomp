@@ -160,12 +160,12 @@ copy_tail:
         }
 after_command:
         action = command_value - 0x183;
-        if (temp_s2->actor != D_8009D254) {
-            temp_v0 = Battle_CalcAngleToTarget(&temp_s2->actor->renderObject, &D_8009D254->posX);
+        if (temp_s2->actor != g_PlayerActor) {
+            temp_v0 = Battle_CalcAngleToTarget(&temp_s2->actor->renderObject, &g_PlayerActor->posX);
             var_a0_2 = g_BattleActionIndex;
             firstSlot = var_a0_2 & 0xFF;
 
-            D_8009D254->facingAngle = temp_v0;
+            g_PlayerActor->facingAngle = temp_v0;
             targetFound = 0;
             if (g_BattleActionQueue[firstSlot].command - 0x183 == 0x13) {
                 var_a2 = NULL;
@@ -197,10 +197,10 @@ block_search_done:
                 g_BattleActionIndex = var_v0_3;
                 temp_v1_3 -= 3;
                 temp_v1_3 = temp_v1_3 < 0x194U;
-                if (!temp_v1_3 || (D_8009D254->actionMode < 4U)) {
+                if (!temp_v1_3 || (g_PlayerActor->actionMode < 4U)) {
                     g_GameStateFlags = g_GameStateFlags & ~0x100;
                 }
-                Entity_SetActionMode(((void *)D_8009D254), g_ActiveActor->actionMode12);
+                Entity_SetActionMode(((void *)g_PlayerActor), g_ActiveActor->actionMode12);
                 g_ActiveActor->stateFlags |= 0x200000;
                 return;
                 }
@@ -239,10 +239,10 @@ block_35:
                 g_BattleActionIndex = var_v0_3;
                 temp_v1_3 -= 3;
                 temp_v1_3 = temp_v1_3 < 0x194U;
-                if (!temp_v1_3 || (D_8009D254->actionMode < 4U)) {
+                if (!temp_v1_3 || (g_PlayerActor->actionMode < 4U)) {
                     g_GameStateFlags = g_GameStateFlags & ~0x100;
                 }
-                Entity_SetActionMode(((void *)D_8009D254), g_ActiveActor->actionMode12);
+                Entity_SetActionMode(((void *)g_PlayerActor), g_ActiveActor->actionMode12);
                 g_ActiveActor->stateFlags |= 0x200000;
                 return;
             }
@@ -259,7 +259,7 @@ block_39:
             g_ActiveActor->stateFlags |= 0x100000;
             attackTarget = temp_s2->actor;
             temp_s0 = attackTarget->renderObject.target_y - g_BattlePlayerAimHeight;
-            temp_v0_2 = ratan2(temp_s0, Battle_CalcDistToPlayer(attackTarget, ((void *)D_8009D254)));
+            temp_v0_2 = ratan2(temp_s0, Battle_CalcDistToPlayer(attackTarget, ((void *)g_PlayerActor)));
             if (temp_v0_2 < -0xAB) {
                 var_v1 = 0;
             } else {
@@ -268,7 +268,7 @@ block_39:
                     var_v1 = 1;
                 }
             }
-            Entity_SetActionMode(((void *)D_8009D254), *(var_v1 + g_ActiveActor->targetAngleActionModes));
+            Entity_SetActionMode(((void *)g_PlayerActor), *(var_v1 + g_ActiveActor->targetAngleActionModes));
             {
                 s32 *stateFlags = &g_ActiveActor->stateFlags;
                 *stateFlags &= 0xFFDFFFFF;
@@ -278,7 +278,7 @@ block_39:
             g_BattleActionAnimModes[2] = 0x18;
             g_BattleActionAnimModes[3] = 0;
         } else {
-            Entity_SetActionMode(((void *)D_8009D254), 0xFU);
+            Entity_SetActionMode(((void *)g_PlayerActor), 0xFU);
         }
         if (action != 0x13) {
             g_BattleEffectPmSlot = Scene_LoadRoomAssets(sp18.bytes[action], temp_s2->actor);
@@ -291,9 +291,9 @@ block_39:
             soundZ = soundActor->renderObject.target_z;
         } else {
             var_a0_3 = sp30.soundId[action];
-            soundX = D_8009D254->posX.parts.integer;
-            soundY = D_8009D254->posY.parts.integer;
-            soundZ = D_8009D254->posZ.parts.integer;
+            soundX = g_PlayerActor->posX.parts.integer;
+            soundY = g_PlayerActor->posY.parts.integer;
+            soundZ = g_PlayerActor->posZ.parts.integer;
         }
         Akao_SendPositionalCmdStereo(var_a0_3, 0, soundX, soundY, soundZ);
         var_a1 = 0xFFDFFFFF;
@@ -310,7 +310,7 @@ block_55:
         if ((Battle_StepAyaAction() << 0x18) != 0) {
             end_slot = g_BattleActionIndex;
             aya_actor = g_ActiveActor;
-            aya_player = D_8009D254;
+            aya_player = g_PlayerActor;
             aya_actor->exp_or_acc = 0;
             aya_player->entityFlags &= ~0x100;
             var_s0_4 = end_slot - 7;
@@ -318,7 +318,7 @@ block_55:
             if (var_a2_2 < end_slot) {
                 do {
                     facingTarget = g_BattleActionQueue[var_a2_2].actor;
-                    if (facingTarget != ((void *)D_8009D254)) {
+                    if (facingTarget != ((void *)g_PlayerActor)) {
                         Battle_UpdateEntityFacing(facingTarget);
                     }
                     var_s0_4 += 1;
@@ -328,7 +328,7 @@ block_55:
             var_a0_4 = g_FieldActorListHead;
             if (var_a0_4 != NULL) {
                 do {
-                    if (var_a0_4 != D_8009D254) {
+                    if (var_a0_4 != g_PlayerActor) {
                         temp_v0_4 = ((BattleEntity *)var_a0_4)->core;
                         if (temp_v0_4 != NULL) {
                             effect = temp_v0_4->effect;
@@ -346,14 +346,14 @@ block_55:
             Battle_HaltOnPositiveX();
         }
     } else if (actor_flags & 0x100000) {
-        temp_v0 = Battle_CalcAngleToTarget(&temp_s2->actor->renderObject, ((void *)D_8009D254) + 0x28);
-        D_8009D254->facingAngle = temp_v0;
+        temp_v0 = Battle_CalcAngleToTarget(&temp_s2->actor->renderObject, ((void *)g_PlayerActor) + 0x28);
+        g_PlayerActor->facingAngle = temp_v0;
         Battle_StepCharacterAction(temp_s2);
         if (g_PmSlotTable[g_BattleEffectPmSlot].header.state - 1U >= 2U) {
             var_a2_2 = 0xFFEFFFFF;
             temp_a0_3 = -0x101;
             cleanupActor = g_ActiveActor;
-            character_state = D_8009D254;
+            character_state = g_PlayerActor;
             cleanupActor->exp_or_acc = 0;
             *(s32 *)&character_state->entityFlags &= temp_a0_3;
             system_flags = g_GameStateFlags;
@@ -366,13 +366,13 @@ block_55:
             Battle_HaltOnPositiveX();
         }
     } else {
-        if (D_8009D254->animLastFrame == D_8009D254->animPrev.parts.integer) {
-            Entity_SetActionMode(((void *)D_8009D254), actor->actionMode12);
+        if (g_PlayerActor->animLastFrame == g_PlayerActor->animPrev.parts.integer) {
+            Entity_SetActionMode(((void *)g_PlayerActor), actor->actionMode12);
         }
         if (((g_PmSlotTable[g_BattleEffectPmSlot].header.state - 1U >= 2U) || (temp_s2->command == 0x196)) && (g_ActiveActor->stateFlags |= 0x200000, Battle_ApplySpellEffect(temp_s2->command - 0x183, temp_s2->actor), (temp_s2->command != 0x196))) {
             temp_v0_6 = g_BattleActionIndex + 1;
             g_BattleActionIndex = temp_v0_6;
-            if (((u16)g_BattleActionQueue[temp_v0_6 & 0xFF].command - 3U >= 0x194U) || (D_8009D254->actionMode < 4U)) {
+            if (((u16)g_BattleActionQueue[temp_v0_6 & 0xFF].command - 3U >= 0x194U) || (g_PlayerActor->actionMode < 4U)) {
                 g_GameStateFlags = g_GameStateFlags & ~0x100;
             }
             temp_a0_4 = g_BattleActionQueueCount;

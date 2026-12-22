@@ -37,6 +37,9 @@ u16 *g_InvSortListBase;
 s32 g_InvSortListCount;
 ItemDataRecord *(*g_InvSortLookup)(int index);
 int g_InvSortStatIndex;
+#ifdef VERSION_JP
+int g_MenuBattleEquipMode;
+#endif
 
 static inline ItemDataRecord *LookupOldArmor(int index) {
     int value, saved;
@@ -145,7 +148,9 @@ int Inv_GetSlotItemData(int index) {
     armor = LookupArmorTrackedItem(previousSlot);
     g_InventoryRuntime.tracked[2] = FilteredSlot(index);
     status = Inv_CheckFreeSlotCapacity(previousReserve - nextReserve);
+#ifndef VERSION_JP
     Inv_CompactActiveListSlots();
+#endif
     if (status == 1) {
         command = BattleCmd_AllocSlot();
         command->header.word = 3;
@@ -422,6 +427,15 @@ void Inv_TransferItemBetweenLists(unsigned selection, int modifier, int flags, i
             for (slot = 0; slot < g_InvSlotLimit; ++slot)
                 if (ItemKind(slot) == cost) break;
             if (slot < g_InvSlotLimit) {
+#ifdef VERSION_JP
+                if (g_InvItemPtr == g_AyaInventoryItems && GetTracked(2) == slot) {
+                    Inv_GetActiveSlotCount(&reserve);
+                    Inv_CheckFreeSlotCapacity(reserve);
+                    SetTracked(2, -1);
+                    Inv_SetActiveList(3, 0);
+                }
+                DeleteSlot(slot);
+#else
                 if (g_InvItemPtr == g_AyaInventoryItems && GetTracked(2) == slot)
                     Inv_GetActiveSlotCount(&reserve);
                 DeleteSlot(slot);
@@ -431,6 +445,7 @@ void Inv_TransferItemBetweenLists(unsigned selection, int modifier, int flags, i
                     Inv_CompactActiveListSlots();
                     Inv_SetActiveList(3, 0);
                 }
+#endif
             }
         }
     }
@@ -446,6 +461,27 @@ void Inv_TransferItemBetweenLists(unsigned selection, int modifier, int flags, i
         }
         ammo->ammo += source->ammo;
         ClampAmmo(ammo);
+#ifdef VERSION_JP
+        if (g_InvItemPtr == g_AyaInventoryItems && GetTracked(2) == slot) {
+            Inv_GetActiveSlotCount(&reserve);
+            Inv_CheckFreeSlotCapacity(reserve);
+            SetTracked(2, -1);
+            Inv_SetActiveList(3, 0);
+        }
+        DeleteSlot(slot);
+        if (IsList(g_AyaInventoryItems)) {
+            if (g_InventoryRuntime.tracked[0] == slot) {
+                g_InventoryRuntime.tracked[0] = FindWeapon(8, -1);
+                Inv_SetActiveList(2, 0);
+            } else if (GetTracked(2) == slot) {
+                for (slot = 0; slot < g_InvSlotLimit; ++slot) {
+                    ItemDataRecord *item = LookupActiveItem(slot);
+                    if (item && item->kind == 9) break;
+                }
+                if (slot >= g_InvSlotLimit) slot = -1;
+                g_InventoryRuntime.tracked[2] = slot;
+                Inv_SetActiveList(3, 0);
+#else
         if (g_InvItemPtr == g_AyaInventoryItems && GetTracked(2) == slot)
             Inv_GetActiveSlotCount(&reserve);
         DeleteSlot(slot);
@@ -469,6 +505,7 @@ void Inv_TransferItemBetweenLists(unsigned selection, int modifier, int flags, i
                     g_InventoryRuntime.tracked[2] = slot;
                     Inv_SetActiveList(3, 0);
                 }
+#endif
             }
         }
     }
@@ -770,8 +807,10 @@ void Inv_SortInventoryItems(int arg0, int arg1) {
     Inv_TransferItemAlt2(0x3803FE);
 }
 
+#ifndef VERSION_JP
 int g_MenuBattleEquipMode;
 
+#endif
 void Menu_SetBattleEquipMode(int value) {
     g_MenuBattleEquipMode = value;
 }

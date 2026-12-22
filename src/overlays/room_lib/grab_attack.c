@@ -19,7 +19,7 @@
 #include "pe1/room_grab_attack.h"
 
 /* The player, as the class sees it. */
-#define GRAB_PLAYER ((FieldActor *)D_8009D254)
+#define GRAB_PLAYER ((FieldActor *)g_PlayerActor)
 
 /* Class slots 0 and 3. */
 int RoomEffect_GrabNop0(void) {
@@ -193,7 +193,7 @@ void RoomEffect_GrabHold(RoomMotionTrigger *arg0) {
 
     dc4 = rcos(0xC00);
     cf4 = rsin(0xC00);
-    g = RoomEffect_GrabPlayerView(((RoomSparkBattleEntity *)D_8009D254));
+    g = RoomEffect_GrabPlayerView(((RoomSparkBattleEntity *)g_PlayerActor));
     rotationMatrix = &g->render_object.model_matrix;
     neg = -cf4;
     rotationMatrix->rotation[0][1] = neg;
@@ -209,9 +209,9 @@ void RoomEffect_GrabHold(RoomMotionTrigger *arg0) {
     rotationMatrix->rotation[0][2] = 0;
     rotationMatrix->rotation[2][2] = 0x1000;
     scale = s_GrabHoldScale;
-    matrix_arg = RoomEffect_GrabPlayerView(((RoomSparkBattleEntity *)D_8009D254));
+    matrix_arg = RoomEffect_GrabPlayerView(((RoomSparkBattleEntity *)g_PlayerActor));
     ScaleMatrix(&matrix_arg->render_object.model_matrix, &scale);
-    g = RoomEffect_GrabPlayerView(((RoomSparkBattleEntity *)D_8009D254));
+    g = RoomEffect_GrabPlayerView(((RoomSparkBattleEntity *)g_PlayerActor));
     g->render_object.model_matrix.translation[0] = 0x100;
     g->render_object.model_matrix.translation[1] = -0x20;
     g->render_object.model_matrix.translation[2] = -0xC0;
@@ -221,7 +221,7 @@ void RoomEffect_GrabHold(RoomMotionTrigger *arg0) {
     s4 = s0;
 
     if (s1->state == 0 || Battle_GetEnemyContextField(s1, 0x2C) <= 0) {
-        if (RoomEffect_GrabPlayerView(((RoomSparkBattleEntity *)D_8009D254))->state->amount > 0) {
+        if (RoomEffect_GrabPlayerView(((RoomSparkBattleEntity *)g_PlayerActor))->state->amount > 0) {
             Battle_ReturnToIdle();
         }
         RoomEffect_GrabResetPlayer(s1, s3v);
@@ -229,7 +229,7 @@ void RoomEffect_GrabHold(RoomMotionTrigger *arg0) {
         return;
     }
 
-    if (RoomEffect_GrabPlayerView(((RoomSparkBattleEntity *)D_8009D254))->state->amount <= 0) {
+    if (RoomEffect_GrabPlayerView(((RoomSparkBattleEntity *)g_PlayerActor))->state->amount <= 0) {
         RoomEffect_GrabResetPlayer(s1, s3v);
         RoomEffect_GrabRelease(arg0);
         return;
@@ -279,7 +279,7 @@ void RoomEffect_GrabHold(RoomMotionTrigger *arg0) {
         }
         {
             /* One load of the player's state for the read and the write. */
-            FieldActorState *state = RoomEffect_GrabPlayerView(((RoomSparkBattleEntity *)D_8009D254))->state;
+            FieldActorState *state = RoomEffect_GrabPlayerView(((RoomSparkBattleEntity *)g_PlayerActor))->state;
 
             state->flags |= 0x4000;
         }
@@ -321,7 +321,7 @@ void RoomEffect_GrabResetPlayer(FieldActor *unused, RoomGrabStateTail *state) {
         int x = actor->pos_x;
         int y = actor->pos_y;
         int z = actor->pos_z;
-        int *flags = (int *)&D_800BCF88;
+        int *flags = (int *)&g_RenderStateFlagsVolatile;
 
         actor->motion_x = 0;
         actor->motion_y = 0;
@@ -393,7 +393,7 @@ int RoomEffect_GrabRelease(RoomMotionTrigger *entity) {
             actor->base_x = x;
             actor->base_y = y;
             actor->base_z = z;
-            D_800BCF88 |= 0x80;
+            g_RenderStateFlagsVolatile |= 0x80;
             entity->activated = 0;
         }
     }
@@ -512,7 +512,7 @@ int RoomEffect_GroundSweepController(int mode, RoomGroundSweep *sweep,
         return FieldFx_InitCallbackList(ANIM_POOL_AS(RoomSparkChannel)->pool, 0xC, 0x10,
                              (FieldFxCallbackListCallback)RoomEffect_GroundSweepMark);
     case 1:
-        FieldFx_GetActorPosition((char *)D_8009D254, 1, (s16 *)&hand);
+        FieldFx_GetActorPosition((char *)g_PlayerActor, 1, (s16 *)&hand);
         hand.y = g_RoomFloorY->y;
         switch (sweep->phase) {
         case 0:
@@ -552,7 +552,7 @@ int RoomEffect_GroundSweepController(int mode, RoomGroundSweep *sweep,
                     RoomSparkChannel *channel = ANIM_OWNER_AS(RoomSparkChannel);
                     if ((((RoomGroundSweepHitPool *)channel->pool)->object->flags & 0x3F000000) == 0x01000000) {
                         {
-                            RoomSparkActor *player = ((RoomSparkBattleEntity *)D_8009D254)->actor;
+                            RoomSparkActor *player = ((RoomSparkBattleEntity *)g_PlayerActor)->actor;
 
                             player->flags |= 0x4000;
                         }
@@ -592,7 +592,7 @@ int RoomEffect_GroundSweepController(int mode, RoomGroundSweep *sweep,
                     RoomSparkChannel *channel = ANIM_OWNER_AS(RoomSparkChannel);
                     if ((((RoomGroundSweepHitPool *)channel->pool)->object->flags & 0x3F000000) == 0x01000000) {
                         {
-                            RoomSparkActor *player = ((RoomSparkBattleEntity *)D_8009D254)->actor;
+                            RoomSparkActor *player = ((RoomSparkBattleEntity *)g_PlayerActor)->actor;
 
                             player->flags |= 0x4000;
                         }
@@ -851,7 +851,7 @@ int RoomEffect_OrbitTrailBurst(int mode, RoomOrbitTrailBurst *burst) {
     case 0:
         burst->counterB = 0;
         burst->counterA = 0;
-        FieldFx_GetActorPosition((char *)D_8009D254, 0, (s16 *)burst);
+        FieldFx_GetActorPosition((char *)g_PlayerActor, 0, (s16 *)burst);
         FieldFx_PlaySoundAtOwner(0x596, FieldFx_GetOwnerProgress());
         return FieldFx_InitCallbackList(ANIM_POOL_AS(RoomSparkChannel)->pool, 0x14, 0x28,
                              (FieldFxCallbackListCallback)RoomEffect_OrbitTrailParticle);
@@ -994,7 +994,7 @@ int RoomEffect_RisingSprayParticle(int mode, RoomSpraySpark *spark) {
                     RoomSparkChannel *channel = ANIM_OWNER_AS(RoomSparkChannel);
                     if ((((RoomSprayHitPool *)channel->pool)->object->flags & 0x3F000000) == 0x01000000) {
                         {
-                            RoomSparkActor *player = ((RoomSparkBattleEntity *)D_8009D254)->actor;
+                            RoomSparkActor *player = ((RoomSparkBattleEntity *)g_PlayerActor)->actor;
 
                             player->flags |= 0x4000;
                         }

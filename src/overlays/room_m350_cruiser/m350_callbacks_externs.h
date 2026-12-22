@@ -7,6 +7,7 @@
 #include "pe1/field_color.h"
 #include "pe1/gte_short_vector.h"
 #include "pe1/gte_types.h"
+#include "pe1/player_actor.h"
 #include "pe1/room_m350_effects.h"
 
 typedef struct { unsigned char frame,slot,value,pad; } Event;
@@ -49,7 +50,6 @@ extern RenderColor g_RoomM350BodyRingColor0, g_RoomM350BodyRingColor1;
 extern int rand(void);
 extern void g_RoomM350HandSparkColor;
 extern unsigned char g_RoomM350AreaTrackPlayer;
-extern struct BattleEntity *D_8009D254;
 extern void RoomM350_AreaPlayerPulseCallback(void);
 int RoomM350_DropFlareCallback(int event, int **position);
 extern char g_RoomM350DropSplashTrigger;

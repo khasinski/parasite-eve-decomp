@@ -33,7 +33,7 @@ class VoiceRegisterUpdateTests(unittest.TestCase):
         retail_syms = candidate_syms = {
             'Spu_UpdateVoiceRegisters':base,
             'D_8009D2C4':0x8009D2C4,
-            'D_8009D2C8':0x8009D2C8,
+            'g_AkaoCurTickBank':0x8009D2C8,
             'Seq_MarkTrack34MaskDirty':0x80089960,
             'Seq_MarkTrack3CMaskDirty':0x80089CF0,
         }
@@ -73,7 +73,7 @@ class VoiceRegisterUpdateTests(unittest.TestCase):
                 put(waves,table)
                 put(banks,bank_data)
                 put(0x8009D2C0,control)
-                word(retail_syms['D_8009D2C8'],banks)
+                word(retail_syms['g_AkaoCurTickBank'],banks)
                 callbacks={}
                 for name,offset in (('Seq_MarkTrack34MaskDirty',0x34),('Seq_MarkTrack3CMaskDirty',0x3C)):
                     address=retail_syms[name]
@@ -83,13 +83,13 @@ class VoiceRegisterUpdateTests(unittest.TestCase):
                 def hook(machine,pc,size,user):
                     if pc not in callbacks: return
                     name,offset=callbacks[pc]
-                    current=get(retail_syms['D_8009D2C8'])
+                    current=get(retail_syms['g_AkaoCurTickBank'])
                     events.append((name,current,read(voice-0x20,len(initial)),read(banks,len(bank_data)),get(retail_syms['D_8009D2C4'])))
                     coverage.add(name)
                     if mutate:
                         word(current+offset,get(current+offset)^0x55AA55AA)
                         word(voice+0xF4,get(voice+0xF4)^0x5510)
-                        word(retail_syms['D_8009D2C8'],banks+0x80 if current==banks else banks)
+                        word(retail_syms['g_AkaoCurTickBank'],banks+0x80 if current==banks else banks)
                     for reg in ('V0','V1','A0','A1','A2','A3','T0','T1','T2','T3','T4','T5','T6','T7','T8','T9'):
                         machine.reg_write(getattr(R,'UC_MIPS_REG_'+reg),0xDEADCAFE)
                 m.hook_add(UC_HOOK_CODE,hook)

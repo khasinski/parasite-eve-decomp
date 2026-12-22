@@ -870,9 +870,9 @@ int Render_DrawSprite(void)
         angle = g_CameraBaseAngleDigital;
     {
         int masked = angle & 4095;
-        if (D_8009D254 && (D_8009D2E8 & 16)) {
+        if (g_PlayerActor && (g_FieldMoveLockFlags & 16)) {
             angle += 2048;
-            angle += (((unsigned int)((Combatant *)D_8009D254->core)->stateFlags) >> 7) & 0xC00;
+            angle += (((unsigned int)((Combatant *)g_PlayerActor->core)->stateFlags) >> 7) & 0xC00;
             masked = angle & 4095;
         }
         cosine = rcos(masked);

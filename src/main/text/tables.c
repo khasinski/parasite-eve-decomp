@@ -33,7 +33,11 @@ void *Text_LookupTable0(unsigned int index) {
     s16 offset;
 
     table = RESIDENT_TABLE(TextOffsetTable, text);
+#ifdef VERSION_JP
+    if (index < (s16)table->header.count) {
+#else
     if (index < table->header.count) {
+#endif
         offset = table->header.offsets[index];
         return &table->bytes[offset];
     }
@@ -79,14 +83,22 @@ int Draw_LookupGlyphMetrics(int glyph) {
 }
 
 void *Text_LookupTable4(unsigned int index) {
+#ifdef VERSION_JP
+    int slot = g_TextTableSet * 4 + 1;
+#endif
     ResidentDataPack *pack = &g_ResidentDataPack;
     TextTableDirectory *directory;
     TextOffsetTable *table;
     s16 offset;
 
     directory = (TextTableDirectory *)&pack->bytes[pack->directory.text];
+#ifdef VERSION_JP
+    table = (TextOffsetTable *)&directory->bytes[((s32 *)directory)[slot]];
+    if (index >= (s16)table->header.count) {
+#else
     table = (TextOffsetTable *)&directory->bytes[directory->header.tableOffsets[0]];
     if (index >= table->header.count) {
+#endif
         return 0;
     }
 
@@ -95,14 +107,22 @@ void *Text_LookupTable4(unsigned int index) {
 }
 
 void *Text_LookupTable8(unsigned int index) {
+#ifdef VERSION_JP
+    int slot = g_TextTableSet * 4 + 2;
+#endif
     ResidentDataPack *pack = &g_ResidentDataPack;
     TextTableDirectory *directory;
     TextOffsetTable *table;
     s16 offset;
 
     directory = (TextTableDirectory *)&pack->bytes[pack->directory.text];
+#ifdef VERSION_JP
+    table = (TextOffsetTable *)&directory->bytes[((s32 *)directory)[slot]];
+    if (index >= (s16)table->header.count) {
+#else
     table = (TextOffsetTable *)&directory->bytes[directory->header.tableOffsets[1]];
     if (index >= table->header.count) {
+#endif
         return 0;
     }
 
@@ -111,14 +131,22 @@ void *Text_LookupTable8(unsigned int index) {
 }
 
 void *Text_LookupTableC(unsigned int index) {
+#ifdef VERSION_JP
+    int slot = g_TextTableSet * 4 + 3;
+#endif
     ResidentDataPack *pack = &g_ResidentDataPack;
     TextTableDirectory *directory;
     TextOffsetTable *table;
     s16 offset;
 
     directory = (TextTableDirectory *)&pack->bytes[pack->directory.text];
+#ifdef VERSION_JP
+    table = (TextOffsetTable *)&directory->bytes[((s32 *)directory)[slot]];
+    if (index >= (s16)table->header.count) {
+#else
     table = (TextOffsetTable *)&directory->bytes[directory->header.tableOffsets[2]];
     if (index >= table->header.count) {
+#endif
         return 0;
     }
 
@@ -127,14 +155,22 @@ void *Text_LookupTableC(unsigned int index) {
 }
 
 void *Text_LookupTable10(unsigned int index) {
+#ifdef VERSION_JP
+    int slot = g_TextTableSet * 4 + 4;
+#endif
     ResidentDataPack *pack = &g_ResidentDataPack;
     TextTableDirectory *directory;
     TextOffsetTable *table;
     s16 offset;
 
     directory = (TextTableDirectory *)&pack->bytes[pack->directory.text];
+#ifdef VERSION_JP
+    table = (TextOffsetTable *)&directory->bytes[((s32 *)directory)[slot]];
+    if (index >= (s16)table->header.count) {
+#else
     table = (TextOffsetTable *)&directory->bytes[directory->header.tableOffsets[3]];
     if (index >= table->header.count) {
+#endif
         return 0;
     }
 
@@ -148,16 +184,27 @@ void *Text_LookupMapLocationText(int map) {
     TextOffsetTable *table;
     int index;
     s16 offset;
+#ifdef VERSION_JP
+    int slot;
+#endif
 
     index = g_ResidentDataPack.bytes[map + g_ResidentDataPack.directory.mapLocationIds];
     if (index == 0) {
         return 0;
     }
 
+#ifdef VERSION_JP
+    slot = g_TextTableSet * 4 + 4;
+    directory = RESIDENT_TABLE(TextTableDirectory, text);
+    table = (TextOffsetTable *)&directory->bytes[((s32 *)directory)[slot]];
+    index += 0x7F;
+    if ((unsigned int)index >= (s16)table->header.count) {
+#else
     directory = RESIDENT_TABLE(TextTableDirectory, text);
     table = (TextOffsetTable *)&directory->bytes[directory->header.tableOffsets[3]];
     index += 0x7F;
     if ((unsigned int)index >= table->header.count) {
+#endif
         return 0;
     }
 

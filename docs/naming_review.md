@@ -203,3 +203,25 @@ Left with address names in `src/` and `include/` (41):
   `BootDisplay_InitSprite16`, called through a prototype with unsigned
   coordinates that the definition does not share) and `func_8012562C`
   (boot_display window + 0x2688).
+
+## Fifth pass, one tree for USA and JP
+
+USA and JP now compile the same sources, so a name with a USA address in it needs an entry in
+`include/pe1/version_symbols.h`. These views got a name of their own instead (the lists above
+are the state of the earlier passes):
+
+| USA address name | Name | Why a view |
+| --- | --- | --- |
+| `D_8009D254` | `g_PlayerActor` | BattleEntity view of the player's actor word |
+| `D_8009D2C8` | `g_AkaoCurTickBank` | AkaoTickBank view of `g_AkaoCurTrack` |
+| `D_8009D2E8` | `g_FieldMoveLockFlags` | |
+| `D_8009D2F0` | `g_CurrentEntityBytes` | byte-pointer view |
+| `D_800B0E38` | `g_OtBufferPrefix` | |
+| `D_800BCFA4` | `g_ViewMatrixSlot` | |
+| `D_800BCF88` | `g_RenderStateFlagsVolatile` | volatile read-modify-write |
+| `D_80095674` | `g_IntrMaskRegPtrVolatile` | volatile view |
+| `D_8009B46C` | `g_SpuReverbWorkAreaWord` | |
+| `D_8009B784` | `g_MemCardInterruptRegs` | |
+| `D_8009B788` | `g_MemCardSioRegsStable` | |
+| `func_8007E344` | `LIBCARD_PATCH_1_text_0` | unnamed LIBCARD code, named by object and offset |
+| `func_8007E3C8` | `LIBCARD_PATCH_3_text_84` | same |

@@ -175,13 +175,13 @@ int Render_PrepareFrame(void) {
     if (Render_DrawMeshList((void *)g_GameState.texture_load_scratch, &local.result)) return -2;
     SetGeomScreen(state[8]);
     Render_ResetAllEntries();
-    if (D_8009D254) {
-        int x = D_8009D254->posX.parts.integer;
+    if (g_PlayerActor) {
+        int x = g_PlayerActor->posX.parts.integer;
         int y, z;
         local.vector[0] = x;
-        y = D_8009D254->posY.parts.integer;
+        y = g_PlayerActor->posY.parts.integer;
         local.vector[1] = y;
-        z = D_8009D254->posZ.parts.integer;
+        z = g_PlayerActor->posZ.parts.integer;
         local.vector[2] = z;
     } else local.vector[0] = local.vector[1] = local.vector[2] = 0;
     {
@@ -306,7 +306,7 @@ int Render_SetCDDCSlot(void) {
         state->position.tint.tiles[g_ActiveDrawSlot].g = g_ScreenTint.targetG;
         state->position.tint.tiles[g_ActiveDrawSlot].b = g_ScreenTint.targetB;
     }
-    buffers = &D_800B0E38;
+    buffers = &g_OtBufferPrefix;
     slot = g_ActiveDrawSlot;
     linkPrimitive(&buffers->ordering[slot][3],
                   &state->position.tint.tiles[slot].tag);

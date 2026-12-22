@@ -102,8 +102,8 @@ void Scene_UpdatePlayerEntity(BattleEntity *entity, int *actionState)
         }
     }
     facing = entity->facingAngle;
-    if (D_8009D254 && (D_8009D2E8 & FIELD_MOVE_CONFUSED)) {
-        u32 stateFlags = ((Combatant *)D_8009D254->core)->stateFlags;
+    if (g_PlayerActor && (g_FieldMoveLockFlags & FIELD_MOVE_CONFUSED)) {
+        u32 stateFlags = ((Combatant *)g_PlayerActor->core)->stateFlags;
 
         facing += 0x800;
         facing += (stateFlags >> 7) & 0xC00;
@@ -111,7 +111,7 @@ void Scene_UpdatePlayerEntity(BattleEntity *entity, int *actionState)
     facing &= 0xFFF;
     entity->facingAngle = facing;
     ApplyMatrixLV(&g_CameraBasisMatrix, &movement, (GteVector *)&entity->motionX);
-    if (D_8009D2E8 & FIELD_MOVE_CONFUSED) {
+    if (g_FieldMoveLockFlags & FIELD_MOVE_CONFUSED) {
         entity->facingAngle = (0x1000 - (u16)entity->facingAngle) & 0xFFF;
         entity->motionX = -entity->motionX;
     }
@@ -207,8 +207,8 @@ void Scene_UpdateEntityFacing(BattleEntity *entity, int *actionState)
         }
     }
     facing = entity->facingAngle;
-    if (D_8009D254 && (D_8009D2E8 & FIELD_MOVE_CONFUSED)) {
-        u32 stateFlags = ((Combatant *)D_8009D254->core)->stateFlags;
+    if (g_PlayerActor && (g_FieldMoveLockFlags & FIELD_MOVE_CONFUSED)) {
+        u32 stateFlags = ((Combatant *)g_PlayerActor->core)->stateFlags;
 
         facing += 0x800;
         facing += (stateFlags >> 7) & 0xC00;
@@ -216,7 +216,7 @@ void Scene_UpdateEntityFacing(BattleEntity *entity, int *actionState)
     facing &= 0xFFF;
     entity->facingAngle = facing;
     ApplyMatrixLV(&g_CameraBasisMatrix, &movement, (GteVector *)&entity->motionX);
-    if (D_8009D2E8 & FIELD_MOVE_CONFUSED) {
+    if (g_FieldMoveLockFlags & FIELD_MOVE_CONFUSED) {
         entity->facingAngle = (0x1000 - (u16)entity->facingAngle) & 0xFFF;
         entity->motionX = -entity->motionX;
     }
@@ -267,10 +267,10 @@ void Scene_UpdateEntityFacingFromPad(BattleEntity *entity) {
         else if (g_FieldPadBits & FIELD_PAD_RIGHT) entity->facingAngle = 0xC00;
         angle = entity->facingAngle + g_CameraBaseAngleDigital;
     }
-    if (D_8009D254 && (D_8009D2E8 & FIELD_MOVE_CONFUSED)) {
+    if (g_PlayerActor && (g_FieldMoveLockFlags & FIELD_MOVE_CONFUSED)) {
         angle += 0x800;
         {
-            Combatant *core = D_8009D254->core;
+            Combatant *core = g_PlayerActor->core;
             angle += ((unsigned int)core->stateFlags >> 7) & 0xC00;
         }
     }
@@ -278,7 +278,7 @@ void Scene_UpdateEntityFacingFromPad(BattleEntity *entity) {
     entity->facingAngle = angle;
     /* Retail reloads both the mode flags and the stored facing angle. */
     asm volatile("" : : : "memory");
-    if (D_8009D2E8 & FIELD_MOVE_CONFUSED) entity->facingAngle = (0x1000 - (u16)entity->facingAngle) & 0xFFF;
+    if (g_FieldMoveLockFlags & FIELD_MOVE_CONFUSED) entity->facingAngle = (0x1000 - (u16)entity->facingAngle) & 0xFFF;
 }
 
 /* Game-side TIM container helpers: upload a TIM's image and optional CLUT,

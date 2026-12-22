@@ -82,7 +82,7 @@ int Render_DrawSpriteEntry(GeomEntry *input)
     count = entry->prim_count;
     asm("" : "=r"(active), "=r"(sprite), "=r"(count)
         : "0"(active), "1"(sprite), "2"(count));
-    ordering.pointer = D_800B0E38.ordering[active];
+    ordering.pointer = g_OtBufferPrefix.ordering[active];
     if (active != 0) {
         sprite += count;
     }
@@ -764,9 +764,9 @@ int Render_DrawActorShadow(RenderShadowActor *actor)
         maxDepth = depth;
 
     if (maxDepth >= 0 && maxDepth < 0x1000) {
-        TILE_OT_ENTRY(ot, table, D_800B0E38.ordering[g_ActiveDrawSlot], maxDepth);
+        TILE_OT_ENTRY(ot, table, g_OtBufferPrefix.ordering[g_ActiveDrawSlot], maxDepth);
         quad->tag.address = ot.tag->address;
-        TILE_OT_ENTRY(ot, table, D_800B0E38.ordering[g_ActiveDrawSlot], maxDepth);
+        TILE_OT_ENTRY(ot, table, g_OtBufferPrefix.ordering[g_ActiveDrawSlot], maxDepth);
         link.tag = &quad->tag;
         ot.tag->address = link.word;
     }

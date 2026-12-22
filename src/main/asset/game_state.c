@@ -127,7 +127,7 @@ retryFog:
     PutDispEnv(&g_RenderDispEnvArray[g_ActiveDrawSlot]);
     SetDispMask(1);
     while (!done) {
-        ClearOTagR((u32 *)D_800B0E38.ordering[g_ActiveDrawSlot], 0x1000);
+        ClearOTagR((u32 *)g_OtBufferPrefix.ordering[g_ActiveDrawSlot], 0x1000);
         switch (state) {
         case 0:
             if (DsSystemStatus() == 1 && DsQueueLen() == 0) {
@@ -246,7 +246,7 @@ retryFog:
         PutDispEnv(&g_RenderDispEnvArray[g_ActiveDrawSlot]);
         PutDrawEnv(&g_RenderDrawEnvArray[g_ActiveDrawSlot]);
         MoveImage(&rect, 0, g_ActiveDrawSlot ? 224 : 0);
-        DrawOTag((u32 *)D_800B0E38.ordering[g_ActiveDrawSlot] + 0xFFF);
+        DrawOTag((u32 *)g_OtBufferPrefix.ordering[g_ActiveDrawSlot] + 0xFFF);
         g_ActiveDrawSlot ^= 1;
     }
     VSync(0);
@@ -272,6 +272,25 @@ retryFog:
 
 void Boot_FinishFrame(void) {
     s32 one;
+#ifdef VERSION_JP
+    int flags;
+
+    if (!(g_GameState.flags & 0x200)) {
+        flags = g_GameStateFlags;
+        if (flags & 0x10) {
+            one = 1;
+            g_RenderDrawEnvArray[g_ActiveDrawSlot].isbg = 0;
+            g_RenderDrawEnvArray[g_ActiveDrawSlot].dfe = one;
+            PutDrawEnv(&g_RenderDrawEnvArray[g_ActiveDrawSlot]);
+            DrawPrim(&g_GameState.fade_tpage);
+            DrawPrim(&g_GameState.fade_tile);
+            g_RenderDrawEnvArray[g_ActiveDrawSlot].isbg = one;
+            g_RenderDrawEnvArray[g_ActiveDrawSlot].dfe = 0;
+            Akao_Cmd_99_9B_9D(0);
+        } else if (flags & 0x20) {
+            Akao_Cmd_98_9A_9C(0);
+        }
+#else
 
     if (!(g_GameState.flags & 0x200) && (g_GameStateFlags & 0x10)) {
         one = 1;
@@ -286,6 +305,7 @@ void Boot_FinishFrame(void) {
     }
     if (g_GameStateFlags & 0x20) {
         Akao_Cmd_98_9A_9C(0);
+#endif
     }
 }
 
@@ -380,7 +400,7 @@ int Akao_LoadVoiceBank(AkaoVoiceActor *actor) {
         frame = next_frame - extra;
     }
 
-    if (actor_reg == ((AkaoVoiceActor *)D_8009D254) && (g_GameStateFlags & 2) == 0 && (state->flags & 0x800000) == 0) {
+    if (actor_reg == ((AkaoVoiceActor *)g_PlayerActor) && (g_GameStateFlags & 2) == 0 && (state->flags & 0x800000) == 0) {
         u16 *entry_ids;
         entry_ids = g_AkaoVoiceBankEntries[0].ids;
         entry = 0;
@@ -585,9 +605,15 @@ void Boot_InitMemoryLayout(void) {
     g_OtBufferTable[0] = ptr;
     ptr += const_8000;
     g_RenderOtBufferBaseAlt[0] = ptr2;
+#ifdef VERSION_JP
+    ptr2 = ptr + 0x1C00;
+    g_GameState.object_texture_blob = (struct SceneAssetBlob *)ptr;
+    ptr += 0x3800;
+#else
     ptr2 = ptr + 0x2400;
     g_GameState.object_texture_blob = (struct SceneAssetBlob *)ptr;
     ptr += 0x4800;
+#endif
     g_RenderScratchBufferBase[0] = ptr;
     ptr += const_48000;
     g_ObjectTextureBlobMidWriteOnly = ptr2;

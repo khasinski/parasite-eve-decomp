@@ -346,8 +346,7 @@ Still separate, and why:
 ### Resident translation units (src/main, 2026-10-12)
 
 `src/main` outside `psyq/` went from 339 files to 103. Units were first moved
-into the directory of their module (`docs/reorganization_mapping.csv`,
-`tools/reorg/maps/step1c_*.csv`), then merged when they are adjacent in the
+into the directory of their module (`docs/reorganization_mapping.csv`), then merged when they are adjacent in the
 manifest, nothing foreign lies between their rodata, and one marker set
 compiles every member to the same instructions: the READY modules of
 `docs/REORGANIZATION_PLAN.md` and the compatible parts of the PARTIAL ones.
@@ -1051,10 +1050,10 @@ How the earlier groups were closed, for the next symbols of the same kind:
   `Draw_InitPipeline` is its own unit, ahead of the `-G8` frame loop. This
   retired the array, record and aliased views of the battle, task, boot,
   menu and field words, the actor list head (`D_8009D20C`,
-  `g_FieldActorListHead`), the player (`D_8009D254` as a `BattleEntity`
+  `g_FieldActorListHead`), the player (`g_PlayerActor` as a `BattleEntity`
   pointer, `g_PlayerEntity` as a `FieldActor` pointer), `g_ActiveActor`,
   `g_ActiveDrawSlot`/`D_8009CDDC`, `g_GameStateFlags`/`D_8009D1A0`,
-  `g_FieldPadPressed`, `D_8009D2E8` and the task script cursor `g_ScriptCursor`.
+  `g_FieldPadPressed`, `g_FieldMoveLockFlags` and the task script cursor `g_ScriptCursor`.
   The symbol alias pass applied it to `Battle_EscapeAndPhaseInitFlow`,
   `Battle_DrawStatusPanel`, `Battle_InitEntityColors`,
   `Inv_InitMaxLevelInventory`, the three `-G8` capacity units and the `-G4`
@@ -1089,7 +1088,7 @@ How the earlier groups were closed, for the next symbols of the same kind:
   when it is not small data, and CSE keeps it there for a read-modify-write
   or a reload. A record declaration and a record view cast from the scalar
   (`(*(T *)&sym)`) produce the same code, so the word is declared as the
-  scalar and the record users read it through a view: `D_800BCF88` is the
+  scalar and the record users read it through a view: `g_RenderStateFlagsVolatile` is the
   scroll state's flags word (`volatile int`, the grab effects' absolute
   read-modify-write) and `g_GeomScroll` the record view; `g_GameStateFlagsWord` is
   `g_GameState.flags` as a `u32` (the frame loop, process manager and CD
@@ -1366,7 +1365,7 @@ Still open:
       through the position and rotation records at lev 41, all of it one
       `lh` of `posZ` that sched1 hoists into an earlier load stall where
       retail reads it after the rotation stores (a `z` local, a reload
-      through `D_8009D254` or a rotation record copy do not keep it there).
+      through `g_PlayerActor` or a rotation record copy do not keep it there).
       Case 6 without the product barrier is lev 8 (`mflo` lands in `t1`, not
       `v1`; inline products, two locals, `<< 4` and operand order do not
       change it; the second product in the function-scope `slot` is lev 7,
@@ -2309,7 +2308,7 @@ of scope). Recipes, none of which changed a byte:
   the colour through `RenderTintTargetView`; the mode bit is a nested `if`,
   because one `&&` chain lets fold merge the blue and mode compares into one
   masked word load.
-- `Draw_InitPipeline` clears `D_8009D2E8` through the symbol; the linker gives
+- `Draw_InitPipeline` clears `g_FieldMoveLockFlags` through the symbol; the linker gives
   the same `lui 0x800a`/`-0x2D18` pair as the absolute address did.
 - `Asset_ResetGameState` writes named fields; two loop counters (`i` for the
   scene object, `j` for the key/table loops) replace the `$3`/`$5` pins and

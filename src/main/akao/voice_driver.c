@@ -897,7 +897,7 @@ void Spu_UpdateVoiceRegisters(AkaoTrack *voice, u32 voice_mask) {
         if (voice->key_on_delay == 0) {
             /* Updated through a plain word pointer: a direct member store
              * would let the scheduler move it past the flag update below. */
-            AkaoU32 *mask = &D_8009D2C8->bank.key_off_dirty_mask;
+            AkaoU32 *mask = &g_AkaoCurTickBank->bank.key_off_dirty_mask;
             *mask ^= voice_mask;
             g_AkaoVoiceUpdateFlags |= 0x10;
             Seq_MarkTrack34MaskDirty();
@@ -907,7 +907,7 @@ void Spu_UpdateVoiceRegisters(AkaoTrack *voice, u32 voice_mask) {
     if (voice->key_off_delay != 0) {
         voice->key_off_delay--;
         if (voice->key_off_delay == 0) {
-            AkaoU32 *mask = &D_8009D2C8->bank.adsr_dirty_mask;
+            AkaoU32 *mask = &g_AkaoCurTickBank->bank.adsr_dirty_mask;
             *mask ^= voice_mask;
             Seq_MarkTrack3CMaskDirty();
         }
@@ -1176,7 +1176,7 @@ void Akao_SetVoiceKeyOff(AkaoTrack *voice, u32 voice_mask, int index) {
     if ((voice->update_flags & AKAO_VOICE_PARAM_VOLUME) != 0) {
         int product;
         base_volume += voice->volume_lfo_value;
-        product = base_volume * (D_8009D2C8->timing.pitch_integer & 0x7F);
+        product = base_volume * (g_AkaoCurTickBank->timing.pitch_integer & 0x7F);
         value = ((voice->panpot >> 8) + voice->aux_lfo_value) & 0xFF;
         base_volume = product >> 7;
         switch (g_AkaoPlaybackMode) {

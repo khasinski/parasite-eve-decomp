@@ -1000,11 +1000,9 @@ int RoomM350_BodyDebrisEmitter(int event,FadingModelState *state)
         Instance *zSource;
         particle->position.x=instance->render_object.matrices[index].translation[0];
                 ySource=(Instance *)actor->instance;
-        asm volatile("" : : "r"(ySource));
         parts=particle->size;
-        asm volatile("" ::: "memory");
-        sizeBits=(unsigned short)particle->size;
         particle->position.y=ySource->render_object.matrices[index].translation[1];
+        sizeBits=(unsigned short)particle->size;
         asm volatile("" : : : "$2");
         {
             u8 low7=random&127;
@@ -1293,7 +1291,7 @@ s32 RoomM350_AreaPlayerPulseEmitter(s32 arg0) {
     } else if ((char)g_RoomM350AreaEntered != 0) {
         obj = FieldFx_AcquireCallbackSlot(ANIM_POOL_AS(char *)[2]);
         if (obj != 0) {
-            actor = (char *)D_8009D254;
+            actor = (char *)g_PlayerActor;
             *(short *)&obj[0] = *(s32 *)&actor[0x1FC];
             *(short *)&obj[2] = *(s32 *)&actor[0x200] - 0x140;
             {

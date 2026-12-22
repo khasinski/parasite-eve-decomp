@@ -141,7 +141,7 @@ these addresses. The old `St_DmaHandlerTemplates.c` held them as untyped
 labels in `.text`, which objdiff reported as two unmatched functions. They
 are now `rodata` segments in the `.psyq_text_data` linker section, the same
 mechanism as the MSC00/A63 signatures, and objdiff counts their 68 bytes as
-data. `func_8007E3C8`, the LIBCARD redirect stub that `_patch_card2` installs,
+data. `LIBCARD_PATCH_3_text_84`, the LIBCARD redirect stub that `_patch_card2` installs,
 stays a function like its C sibling `LIBCARD_PATCH_text_70`.
 
 Report effect (`make report`): main-psyq goes from 465/489 to 487/487

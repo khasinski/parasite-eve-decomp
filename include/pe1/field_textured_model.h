@@ -148,7 +148,7 @@ typedef struct FieldModelScratch {
 
 /* Ordering-table entry `depth` of the active buffer. */
 #define TEXTURED_MODEL_OT(depth) \
-    ((RenderGpuTag *)(D_800B0E38.ordering[g_ActiveDrawSlot] + (depth)))
+    ((RenderGpuTag *)(g_OtBufferPrefix.ordering[g_ActiveDrawSlot] + (depth)))
 
 extern u16 g_FieldFxModelTpage;
 extern u16 g_FieldFxModelClut;

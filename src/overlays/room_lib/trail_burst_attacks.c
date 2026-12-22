@@ -75,7 +75,7 @@ int RoomEffect_SeekingTrailParticle(int mode, RoomSeekingTrail *trail) {
         case 1:
             trail->timer++;
             point = g_RoomSeekingTrailHistory[trail->slot].point;
-            FieldFx_GetActorPosition((char *)D_8009D254, 1, &target.x);
+            FieldFx_GetActorPosition((char *)g_PlayerActor, 1, &target.x);
             FieldFx_CalculateLookAngles(trail, &target, &angles);
             angles.x = 0;
             if (trail->fade == 0) {
@@ -103,7 +103,7 @@ int RoomEffect_SeekingTrailParticle(int mode, RoomSeekingTrail *trail) {
                     RoomSparkChannel *channel = ANIM_OWNER_AS(RoomSparkChannel);
                     if (((*(RoomSeekingTrailPacket **)channel->pool)->code & 0x3F000000) ==
                         0x01000000) {
-                        ((RoomSparkBattleEntity *)D_8009D254)->actor->flags |= 0x4000;
+                        ((RoomSparkBattleEntity *)g_PlayerActor)->actor->flags |= 0x4000;
                         (*(RoomSeekingTrailPacket **)channel->pool)->code |= 0x3F000000;
                         (*(RoomSeekingTrailPacket **)channel->pool)->code |= 0x80000000;
                     }
@@ -524,7 +524,7 @@ int RoomEffect_ScatterTrailParticle(int mode, RoomSeekingTrail *trail) {
         case 1:
             trail->timer++;
             point = g_RoomScatterTrailHistory[trail->slot].point;
-            FieldFx_GetActorPosition((char *)D_8009D254, 1, &target.x);
+            FieldFx_GetActorPosition((char *)g_PlayerActor, 1, &target.x);
             FieldFx_CalculateLookAngles(trail, &target, &angles);
             angles.x = 0;
             if (trail->fade == 0) {
@@ -549,7 +549,7 @@ int RoomEffect_ScatterTrailParticle(int mode, RoomSeekingTrail *trail) {
                     RoomSparkChannel *channel = ANIM_OWNER_AS(RoomSparkChannel);
                     if (((*(RoomSeekingTrailPacket **)channel->pool)->code & 0x3F000000) ==
                         0x01000000) {
-                        ((RoomSparkBattleEntity *)D_8009D254)->actor->flags |= 0x4000;
+                        ((RoomSparkBattleEntity *)g_PlayerActor)->actor->flags |= 0x4000;
                         (*(RoomSeekingTrailPacket **)channel->pool)->code |= 0x3F000000;
                         (*(RoomSeekingTrailPacket **)channel->pool)->code |= 0x80000000;
                     }

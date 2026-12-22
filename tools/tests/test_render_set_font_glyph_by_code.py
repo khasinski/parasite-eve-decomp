@@ -11,6 +11,8 @@ import subprocess
 import tempfile
 import unittest
 
+from tools.tests.csource import provide_main_symbols
+
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 ENTRY = 0x8003944C
 EXIT = 0x80010000
@@ -71,7 +73,7 @@ class RenderSetFontGlyphByCodeTests(unittest.TestCase):
                 cwd=ROOT, check=True, capture_output=True,
             )
             (work / "glyph.ld").write_text(
-                "g_FontSelectionCodeIndex = 0x80091A1D;\n"
+                provide_main_symbols() + "g_FontSelectionCodeIndex = 0x80091A1D;\n"
                 "D_80091A1E = 0x80091A1E;\n"
                 "g_FontSelectionSelectedSlot = 0x80091A1F;\n"
                 "D_80091A20 = 0x80091A20;\n"

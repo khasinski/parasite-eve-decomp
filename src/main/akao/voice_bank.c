@@ -537,7 +537,7 @@ void Seq_ClearTrackVoiceId(AkaoTrack *track, unsigned int voice_id) {
     if (voice_id < 24) {
         i = 0;
         reset = 24;
-        state = D_8009D2C8;
+        state = g_AkaoCurTickBank;
         bit = 1;
         assigned = (int *)track + 0x3C;
         do {
@@ -652,7 +652,7 @@ void Seq_MarkDirtyTracks(AkaoTrack *track) {
     u32 bit;
     unsigned int *flags;
 
-    mask = D_8009D2C8->timing.active_voice_mask;
+    mask = g_AkaoCurTickBank->timing.active_voice_mask;
     if (mask != 0) {
         bit = 1;
         flags = (unsigned int *)track + 0x3D;
@@ -2050,7 +2050,7 @@ int Akao_EnqueueStagedCommand(void) {
         data += 2;
         param = *data;
         data += 4;
-        if (D_8009D2C8->timing.bank_id != result) {
+        if (g_AkaoCurTickBank->timing.bank_id != result) {
             Seq_SetParamWithReset(param);
             Akao_AllocMessageSlot(&msg);
             msg->arg0.sample_data = data;

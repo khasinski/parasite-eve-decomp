@@ -2,6 +2,7 @@
 #define PE1_FIELD_TRI_TEST_H
 
 #include "pe1/gte_types.h"
+#include "pe1/player_actor.h"
 
 /* Scratchpad work area for the floor-triangle containment test: three edge
  * vectors, the point relative to each corner, and the OP cross products. */
@@ -24,8 +25,6 @@ typedef struct FieldTriEntity {
     } pos[3];
 } FieldTriEntity;
 
-extern struct BattleEntity *D_8009D254;
-extern struct BattleEntity *D_8009CD10;
 
 int FieldFx_IsPointInTriangleXZ(GteShortVector *point, GteShortVector *tri);
 int FieldFx_IsPlayerInTriangleXZ(GteShortVector *tri);

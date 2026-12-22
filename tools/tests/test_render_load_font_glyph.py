@@ -6,6 +6,8 @@ import subprocess
 import tempfile
 import unittest
 
+from tools.tests.csource import provide_main_symbols
+
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 ENTRY = 0x800389DC
 EXIT = 0x80010000
@@ -48,7 +50,7 @@ class RenderLoadFontGlyphTests(unittest.TestCase):
             subprocess.run(["tools/scripts/cc.sh", "src/main/render/font_load.c", str(obj)],
                            cwd=ROOT, check=True, capture_output=True)
             (work / "glyph.ld").write_text(
-                "g_PeImageSectorTable = 0x800930D8;\n"
+                provide_main_symbols() + "g_PeImageSectorTable = 0x800930D8;\n"
                 "g_FontActiveGlyphTable = 0x8009ECD8;\n"
                 "g_DiscLoadState = 0x800B0DD8;\n"
                 "D_800B0E6C = 0x800B0E6C;\n"

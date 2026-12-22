@@ -13,6 +13,7 @@
 #include "pe1/fieldfx_calls.h"
 #include "pe1/fieldfx_task_pool.h"
 #include "pe1/gte_types.h"
+#include "pe1/player_actor.h"
 #include "pe1/psyq_gpu.h"
 #include "pe1/render_object.h"
 #include "pe1/room_floor.h"
@@ -157,8 +158,6 @@ typedef struct RoomSparkBattleEntity {
     RoomSparkCoord z;             /* 0x30 */
 } RoomSparkBattleEntity;
 
-extern struct BattleEntity *D_8009D254;
-extern struct BattleEntity *D_8009CD10;
 /* Walkable floor polygons and their count, for Geo_PointInPoly. */
 
 /* Bouncing spark: the damped spark layout with a rise acceleration in the

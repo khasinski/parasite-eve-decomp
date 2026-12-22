@@ -33,7 +33,7 @@ FieldActor *RoomM318_FindActorPosition(int type_id, int sub_id, s16 *position) {
 
     actor = g_FieldActorListHead;
     while (actor != 0) {
-        if ((actor != ((FieldActor *)D_8009D254)) && (actor->state != 0) &&
+        if ((actor != ((FieldActor *)g_PlayerActor)) && (actor->state != 0) &&
             (actor->state->control10.command_value > 0) &&
             (actor->sub_id == type_id) && (actor->type_id == sub_id)) {
             FieldFx_GetActorPosition((char *)actor, 0, position);
@@ -357,7 +357,7 @@ int RoomM318_ShakeSweep(int mode, RoomShakeSweepAnchor *anchor) {
     switch (mode) {
     case 0:
         anchor->angle = rand();
-        FieldFx_GetActorPosition((char *)D_8009D254, 1, (s16 *)anchor);
+        FieldFx_GetActorPosition((char *)g_PlayerActor, 1, (s16 *)anchor);
         anchor->y = g_RoomFloorY->y;
         soundSlot = g_LoadedSceneAssetBlock;
         if (*soundSlot != 0) {
@@ -401,7 +401,7 @@ int RoomM318_ShakeSweep(int mode, RoomShakeSweepAnchor *anchor) {
         if (g_FieldFxCurrentAge == 0x2C && FX_TASK_AS(RoomShakeBurstEvent)->active) {
             channel = ANIM_OWNER_AS(RoomShakeBurstChannel);
             if ((channel->pool->object->flags & 0x3F000000) == 0x01000000) {
-                (*((RoomShakeBurstEntity **)D_8009D254))->flags |= 0x4000;
+                (*((RoomShakeBurstEntity **)g_PlayerActor))->flags |= 0x4000;
                 channel->pool->object->flags =
                     (channel->pool->object->flags & 0xC0FFFFFF) | 0x19000000;
                 channel->pool->object->flags |= 0x80000000;
@@ -457,7 +457,7 @@ int RoomM318_ArcingSparks(int mode, GteShortVector *state)
     RenderArcingEffect *particle;
     switch (mode) {
     case 0:
-        FieldFx_GetActorPosition((char *)D_8009D254, 1, &state->x);
+        FieldFx_GetActorPosition((char *)g_PlayerActor, 1, &state->x);
         state->y = g_RoomFloorY->y;
         return FieldFx_InitCallbackList(g_FieldFxActiveTaskSlot->end, 8, 12, (FieldFxTaskCallback)RoomM318_ArcingSparkCallback);
     case 1:
@@ -572,7 +572,7 @@ int RoomM318_ShakeBurst(int mode, RoomShakeBurstPoint *anchor) {
 
     switch (mode) {
     case 0:
-        FieldFx_GetActorPosition((char *)D_8009D254, 0, (s16 *)anchor);
+        FieldFx_GetActorPosition((char *)g_PlayerActor, 0, (s16 *)anchor);
         if (FX_TASK_AS(RoomShakeBurstEvent)->active) {
             pool = ANIM_OWNER_AS(RoomShakeBurstChannel)->pool;
             if (pool != 0 && pool->object != 0) {
@@ -609,7 +609,7 @@ int RoomM318_ShakeBurst(int mode, RoomShakeBurstPoint *anchor) {
         if (g_FieldFxCurrentAge == 0x28 && FX_TASK_AS(RoomShakeBurstEvent)->active) {
             channel = ANIM_OWNER_AS(RoomShakeBurstChannel);
             if ((channel->pool->object->flags & 0x3F000000) == 0x01000000) {
-                (*((RoomShakeBurstEntity **)D_8009D254))->flags |= 0x4000;
+                (*((RoomShakeBurstEntity **)g_PlayerActor))->flags |= 0x4000;
                 channel->pool->object->flags =
                     (channel->pool->object->flags & 0xC0FFFFFF) | 0x19000000;
                 channel->pool->object->flags |= 0x80000000;
@@ -1156,7 +1156,7 @@ int RoomM318_FlashBurst(int mode, RoomShakeBurstPoint *burst) {
 
     switch (mode) {
     case 0:
-        FieldFx_GetActorPosition((char *)D_8009D254, 0, (s16 *)burst);
+        FieldFx_GetActorPosition((char *)g_PlayerActor, 0, (s16 *)burst);
         return FieldFx_InitCallbackList(ANIM_POOL_AS(RoomShakeBurstSparkChannel)->pool, 0x14, 0x10,
                              (FieldFxCallbackListCallback)RoomM318_FlashBurstParticleCallback);
     case 1:
@@ -1352,7 +1352,7 @@ int RoomM318_CrossFlash(int mode, RoomCrossFlash *flash) {
 
     switch (mode) {
     case 0:
-        FieldFx_GetActorPosition((char *)D_8009D254, 0, (s16 *)flash);
+        FieldFx_GetActorPosition((char *)g_PlayerActor, 0, (s16 *)flash);
         FieldFx_GetTransformLookAngles((struct RoomFxTransformOwner *)ANIM_OWNER_AS(RoomShakeBurstChannel)->pool, 0,
                       (GteShortVector *)&flash->rotation);
         flash->rotation.x = 0;
@@ -2101,7 +2101,7 @@ int RoomM318_EmberSpiral(int mode, RoomEmberSpiral *spiral) {
             if (FX_TASK_AS(RoomShakeBurstEvent)->active) {
                 channel = ANIM_OWNER_AS(RoomShakeBurstChannel);
                 if ((channel->pool->object->flags & 0x3F000000) == 0x01000000) {
-                    (*((RoomShakeBurstEntity **)D_8009D254))->flags |= 0x4000;
+                    (*((RoomShakeBurstEntity **)g_PlayerActor))->flags |= 0x4000;
                     channel->pool->object->flags =
                         (channel->pool->object->flags & 0xC0FFFFFF) | 0x19000000;
                     channel->pool->object->flags |= 0x80000000;

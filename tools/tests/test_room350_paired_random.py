@@ -21,9 +21,9 @@ class PairedRandomTests(unittest.TestCase):
         unit = find_definition(EMITTER, under=ROOM)
         source = unit.read_text() + r'''
 #define OFF(t,f) ((unsigned long)&((t *)0)->f)
-typedef char a[sizeof(Particle)==16 ? 1:-1];
-typedef char b[OFF(Particle,position)==8 ? 1:-1];
-typedef char c[OFF(Particle,color)==12 ? 1:-1];
+typedef char a[sizeof(PulsingPalettePairParticle)==16 ? 1:-1];
+typedef char b[OFF(PulsingPalettePairParticle,position)==8 ? 1:-1];
+typedef char c[OFF(PulsingPalettePairParticle,color)==12 ? 1:-1];
 typedef char d[sizeof(State)==4 ? 1:-1];
 typedef char e[OFF(State,count)==2 ? 1:-1];
 typedef char f[OFF(RoomM350Emitter,pool)==8 ? 1:-1];
@@ -45,13 +45,13 @@ static RoomM350Emitter emitters[2];
 static int pools[2],allocs,randoms,setups,setupResult,failAt,mutate,lastCount;
 static uint32_t seed;
 static State state;
-static Particle particles[2],expected[2];
+static PulsingPalettePairParticle particles[2],expected[2];
 static int half(uint32_t x) { x&=65535; return x<32768 ? (int)x:(int)x-65536; }
 static void change_count(unsigned n) {
     if(mutate) state.count=half((unsigned short)state.count+n);
     lastCount=(unsigned short)state.count;
 }
-int RoomM350_HandPulseCallback(int e,Particle *p) { return 0; }
+int RoomM350_HandPulseCallback(int e,PulsingPalettePairParticle *p) { return 0; }
 int FieldFx_InitCallbackList(char *p,int stride,int count,FieldFxCallbackListCallback cb) {
     assert(p==(char *)&pools[0] && stride==16 && count==18);
     assert(cb==(FieldFxCallbackListCallback)RoomM350_HandPulseCallback);

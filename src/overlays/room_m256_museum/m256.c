@@ -93,7 +93,7 @@ int RoomM256_SwingNop6(void) {
     if (FieldFx_IsPlayerWithinRadius(drop, radius) && drop->hazard && FX_TASK_AS(RoomM256DropEvent)->active) {  \
         RoomM256DropChannel *channel = ANIM_OWNER_AS(RoomM256DropChannel);                            \
         if ((channel->pool->node->flags & 0x3F000000) == 0x01000000) {        \
-            ((RoomM256DropEntity *)D_8009D254)->actor->flags |= 0x4000;                               \
+            ((RoomM256DropEntity *)g_PlayerActor)->actor->flags |= 0x4000;                               \
             channel->pool->node->flags =                                      \
                 (channel->pool->node->flags & 0xC0FFFFFF) | 0x19000000;       \
             channel->pool->node->flags |= 0x80000000;                         \
@@ -233,7 +233,7 @@ int RoomM256_ScatterDropCallback(int mode, RoomM256Drop *drop) {
         }
         break;
     case 2:
-        slot = &D_800BCFA4;
+        slot = &g_ViewMatrixSlot;
         gte_ldrotmatrix(slot->value);
         gte_ldtransmatrix(slot->value);
         switch (drop->state) {
@@ -434,7 +434,7 @@ int RoomM256_SwirlSparkCallback(int mode, RoomM256SwirlSpark *spark) {
         }
         break;
     case 2:
-        matrixSlot = &D_800BCFA4;
+        matrixSlot = &g_ViewMatrixSlot;
         gte_ldrotmatrix(matrixSlot->value);
         gte_ldtransmatrix(matrixSlot->value);
         switch (spark->state) {
@@ -903,8 +903,8 @@ checkLifetime:
         renderKind = state->kind - 1;
         switch (renderKind) {
         case 0:
-            gte_ldrotmatrix(D_800BCFA4.value);
-            gte_ldtransmatrix(D_800BCFA4.value);
+            gte_ldrotmatrix(g_ViewMatrixSlot.value);
+            gte_ldtransmatrix(g_ViewMatrixSlot.value);
             trailClutY = g_FieldFxPaletteTable[D_800F336C];
             if ((D_800F336C == 4) && (g_FieldFxAltPaletteFlag != 0)) {
                 trailClutY += 4;
@@ -977,8 +977,8 @@ checkLifetime:
         case 2:
             renderScale = rsin(((state->frame << 0xA) / 10)) / 4;
             fade = (rsin((state->frame << 0xB) / 10) / 48);
-            gte_ldrotmatrix(D_800BCFA4.value);
-            gte_ldtransmatrix(D_800BCFA4.value);
+            gte_ldrotmatrix(g_ViewMatrixSlot.value);
+            gte_ldtransmatrix(g_ViewMatrixSlot.value);
             {
                 int pageDepth = 0;
                 int pageBlend = 1;
@@ -1166,8 +1166,8 @@ int RoomM256_ModelPulseParticleCallback(int mode, RoomModelPulseParticle *partic
         FieldFx_DrawShapeQuads(&position, 0, 0x1000, 0x1000,
                        (s16)g_FieldFxSpriteParams.parameter02 * 2 + 0xD8, clut, 3,
                        g_RoomM256PulseBrightness, (RenderColor *)&color);
-        gte_ldrotmatrix(D_800BCFA4.value);
-        gte_ldtransmatrix(D_800BCFA4.value);
+        gte_ldrotmatrix(g_ViewMatrixSlot.value);
+        gte_ldtransmatrix(g_ViewMatrixSlot.value);
         FieldFx_DrawHaloedPoint(&position, &color, g_RoomM256PulseBrightness, 1);
         break;
     }
@@ -1259,7 +1259,7 @@ int RoomM256_ModelPulse(int mode, s16 *state) {
             size = rcos(angle);
             brightness = rsin(angle) / 32;
             {
-                RenderMatrixSlot *matrixSlot = &D_800BCFA4;
+                RenderMatrixSlot *matrixSlot = &g_ViewMatrixSlot;
                 gte_ldrotmatrix(matrixSlot->value);
                 gte_ldtransmatrix(matrixSlot->value);
             }

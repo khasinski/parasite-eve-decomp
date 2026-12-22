@@ -92,7 +92,7 @@ int MenuCard_RingBurstController(int mode, MemcardRingBurst *burst) {
 
     switch (mode) {
     case 0:
-        FieldFx_GetActorPosition((char *)D_8009D254, 0, &burst->x);
+        FieldFx_GetActorPosition((char *)g_PlayerActor, 0, &burst->x);
         Akao_SendPositionalCmdStereo(0x4B7, 0, burst->x, burst->y, burst->z);
         burst->state = 0;
         burst->timer = 0;
@@ -383,17 +383,17 @@ int MenuCard_CrossFlashController(int mode, MemcardCrossFlash *flash) {
         g_BattleCrossFlashStop = 0;
         tipA.x *= -1;
         tipB.x *= -1;
-        FieldFx_TransformMatrixPoint(((RoomSparkBattleEntity *)D_8009D254), 8, &hand, &from);
-        FieldFx_TransformMatrixPoint(((RoomSparkBattleEntity *)D_8009D254), 8, &tipA, &to);
+        FieldFx_TransformMatrixPoint(((RoomSparkBattleEntity *)g_PlayerActor), 8, &hand, &from);
+        FieldFx_TransformMatrixPoint(((RoomSparkBattleEntity *)g_PlayerActor), 8, &tipA, &to);
         FieldFx_DrawHistoryTrail(&from, &to, 0x3F0, (unsigned char *)&inner, (unsigned char *)&outer, 128, (struct FieldTrailPair *)flash->trailA, 1);
-        FieldFx_TransformMatrixPoint(((RoomSparkBattleEntity *)D_8009D254), 8, &tipB, &from);
+        FieldFx_TransformMatrixPoint(((RoomSparkBattleEntity *)g_PlayerActor), 8, &tipB, &from);
         FieldFx_DrawHistoryTrail(&from, &to, 0x3F2, (unsigned char *)&edge, (unsigned char *)&outer, 128, (struct FieldTrailPair *)flash->trailC, 1);
         tipA.x *= -1;
         tipB.x *= -1;
-        FieldFx_TransformMatrixPoint(((RoomSparkBattleEntity *)D_8009D254), 21, &hand, &from);
-        FieldFx_TransformMatrixPoint(((RoomSparkBattleEntity *)D_8009D254), 21, &tipA, &to);
+        FieldFx_TransformMatrixPoint(((RoomSparkBattleEntity *)g_PlayerActor), 21, &hand, &from);
+        FieldFx_TransformMatrixPoint(((RoomSparkBattleEntity *)g_PlayerActor), 21, &tipA, &to);
         FieldFx_DrawHistoryTrail(&from, &to, 0x3F0, (unsigned char *)&inner, (unsigned char *)&outer, 128, (struct FieldTrailPair *)flash->trailB, 1);
-        FieldFx_TransformMatrixPoint(((RoomSparkBattleEntity *)D_8009D254), 21, &tipB, &from);
+        FieldFx_TransformMatrixPoint(((RoomSparkBattleEntity *)g_PlayerActor), 21, &tipB, &from);
         FieldFx_DrawHistoryTrail(&from, &to, 0x3F2, (unsigned char *)&edge, (unsigned char *)&outer, 128, (struct FieldTrailPair *)flash->trailD, 1);
         return FieldFx_InitCallbackList(ANIM_POOL_AS(RoomSparkChannel)->pool, 20, 36,
                              (FieldFxCallbackListCallback)MenuCard_RisingEmberParticle);
@@ -439,7 +439,7 @@ int MenuCard_CrossFlashController(int mode, MemcardCrossFlash *flash) {
                 child->timer = 0;
             }
             if ((flash->timer & 7) == 0) {
-                FieldFx_GetActorPosition((char *)D_8009D254, 0, (s16 *)&from);
+                FieldFx_GetActorPosition((char *)g_PlayerActor, 0, (s16 *)&from);
                 child = FieldFx_AcquireCallbackSlot(ANIM_POOL_AS(RoomSparkChannel)->pool);
                 if (child) {
                     child->x = from.x;
@@ -497,17 +497,17 @@ int MenuCard_CrossFlashController(int mode, MemcardCrossFlash *flash) {
         }
         tipA.x *= -1;
         tipB.x *= -1;
-        FieldFx_TransformMatrixPoint(((RoomSparkBattleEntity *)D_8009D254), 8, &hand, &from);
-        FieldFx_TransformMatrixPoint(((RoomSparkBattleEntity *)D_8009D254), 8, &tipA, &to);
+        FieldFx_TransformMatrixPoint(((RoomSparkBattleEntity *)g_PlayerActor), 8, &hand, &from);
+        FieldFx_TransformMatrixPoint(((RoomSparkBattleEntity *)g_PlayerActor), 8, &tipA, &to);
         FieldFx_DrawHistoryTrail(&from, &to, 8, (unsigned char *)&inner, (unsigned char *)&outer, 128, (struct FieldTrailPair *)flash->trailA, 1);
-        FieldFx_TransformMatrixPoint(((RoomSparkBattleEntity *)D_8009D254), 8, &tipB, &from);
+        FieldFx_TransformMatrixPoint(((RoomSparkBattleEntity *)g_PlayerActor), 8, &tipB, &from);
         FieldFx_DrawHistoryTrail(&from, &to, 10, (unsigned char *)&edge, (unsigned char *)&outer, 128, (struct FieldTrailPair *)flash->trailC, 1);
         tipA.x *= -1;
         tipB.x *= -1;
-        FieldFx_TransformMatrixPoint(((RoomSparkBattleEntity *)D_8009D254), 21, &hand, &from);
-        FieldFx_TransformMatrixPoint(((RoomSparkBattleEntity *)D_8009D254), 21, &tipA, &to);
+        FieldFx_TransformMatrixPoint(((RoomSparkBattleEntity *)g_PlayerActor), 21, &hand, &from);
+        FieldFx_TransformMatrixPoint(((RoomSparkBattleEntity *)g_PlayerActor), 21, &tipA, &to);
         FieldFx_DrawHistoryTrail(&from, &to, 8, (unsigned char *)&inner, (unsigned char *)&outer, 128, (struct FieldTrailPair *)flash->trailB, 1);
-        FieldFx_TransformMatrixPoint(((RoomSparkBattleEntity *)D_8009D254), 21, &tipB, &from);
+        FieldFx_TransformMatrixPoint(((RoomSparkBattleEntity *)g_PlayerActor), 21, &tipB, &from);
         FieldFx_DrawHistoryTrail(&from, &to, 10, (unsigned char *)&edge, (unsigned char *)&outer, 128, (struct FieldTrailPair *)flash->trailD, 1);
         g_FieldFxSpriteParams.depth = 16;
         break;
@@ -858,7 +858,7 @@ int MenuCard_SpinBurstController(int mode, MemcardSpinBurst *burst) {
         burst->x = ((MemcardGlintAnchor *)ANIM_OWNER_AS(RoomSparkChannel)->pool)->x;
         burst->y = ((MemcardGlintAnchor *)ANIM_OWNER_AS(RoomSparkChannel)->pool)->y;
         burst->z = ((MemcardGlintAnchor *)ANIM_OWNER_AS(RoomSparkChannel)->pool)->z;
-        FieldFx_GetTransformLookAngles((struct RoomFxTransformOwner *)D_8009D254, 0, (GteShortVector *)&burst->rotation);
+        FieldFx_GetTransformLookAngles((struct RoomFxTransformOwner *)g_PlayerActor, 0, (GteShortVector *)&burst->rotation);
         burst->rotation.x = 0;
         FieldFx_ModelScrollUv((union FieldTexturedModel *)g_FieldFxGlintModel, 0, 0);
         return FieldFx_InitCallbackList(ANIM_POOL_AS(RoomSparkChannel)->pool, 20, 40,

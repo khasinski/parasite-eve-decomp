@@ -43,7 +43,7 @@ typedef struct RoomSparkBarrageOwner {
         RoomSparkBarragePacket *packet;                                             \
         if (((*(RoomSparkBarragePacket **)channel->pool)->code & 0x3F000000) ==     \
             0x01000000) {                                                    \
-            ((RoomSparkBattleEntity *)D_8009D254)->actor->flags |= 0x4000;                              \
+            ((RoomSparkBattleEntity *)g_PlayerActor)->actor->flags |= 0x4000;                              \
             packet = *(RoomSparkBarragePacket **)channel->pool;                     \
             packet->code = (packet->code & 0xC0FFFFFF) | 0x19000000;         \
             packet = *(RoomSparkBarragePacket **)channel->pool;                     \
@@ -76,7 +76,7 @@ int RoomEffect_PhasedSparkParticle(int mode, RoomPhasedSpark *spark) {
                 if ((s16)spark->timer >= 16) {
                     spark->phase = 1;
                     spark->timer = 0;
-                    FieldFx_GetActorPosition((char *)D_8009D254, 0, (s16 *)&target);
+                    FieldFx_GetActorPosition((char *)g_PlayerActor, 0, (s16 *)&target);
                     spark->x = target.x + rand() % 1200 - 600;
                     spark->z = target.z + rand() % 1200 - 600;
                 }
@@ -731,7 +731,7 @@ int RoomEffect_CometSparkParticle(int mode, RoomCometSpark *spark) {
                 RoomSparkBarragePacket *packet;
                 if (((*(RoomSparkBarragePacket **)channel->pool)->code & 0x3F000000) ==
                     0x01000000) {
-                    ((RoomSparkBattleEntity *)D_8009D254)->actor->flags |= 0x4000;
+                    ((RoomSparkBattleEntity *)g_PlayerActor)->actor->flags |= 0x4000;
                     packet = *(RoomSparkBarragePacket **)channel->pool;
                     packet->code = (packet->code & 0xC0FFFFFF) | 0x21000000;
                     packet = *(RoomSparkBarragePacket **)channel->pool;

@@ -126,7 +126,7 @@ int GlowEffect_InitFlareLayers(void *arg0, void *arg1, FieldFxMatrixGlow *anim) 
     FieldActor *data;
     RenderMatrix *model;
 
-    entry = &g_GlowEffectFlareOffsets[(short)((u16)((Combatant *)D_8009D254->core)->action->actionCode.actionId - 1)];
+    entry = &g_GlowEffectFlareOffsets[(short)((u16)((Combatant *)g_PlayerActor->core)->action->actionCode.actionId - 1)];
     ApplyMatrixSV((GteMatrix *)&g_GlowEffectOwner->render_object.matrices[19], entry, &out);
 
     anim_s0->position.x = g_GlowEffectPosition.x + out.x;
@@ -157,7 +157,7 @@ int GlowEffect_InitCoreGlow(void *arg0, void *arg1, FieldFxGlowPoint *anim) {
 }
 
 int GlowEffect_InitGroundGlow(void *arg0, void *arg1, FieldFxGlowPoint *anim) {
-    BattleEntity *entity_v1 = D_8009D254;
+    BattleEntity *entity_v1 = g_PlayerActor;
     int value;
     int z_v1;
 
@@ -177,7 +177,7 @@ int GlowEffect_InitHaloGlow(void *arg0, void *arg1, FieldFxMatrixGlow *anim) {
     RenderMatrix *model;
     GteShortVector *entry;
 
-    entry = &g_GlowEffectHaloOffsets[(short)((u16)((Combatant *)D_8009D254->core)->action->actionCode.actionId - 1)];
+    entry = &g_GlowEffectHaloOffsets[(short)((u16)((Combatant *)g_PlayerActor->core)->action->actionCode.actionId - 1)];
     ApplyMatrixSV((GteMatrix *)&g_GlowEffectOwner->render_object.matrices[19], entry, &out);
 
     anim_s0->position.x = g_GlowEffectPosition.x + out.x;
@@ -201,7 +201,7 @@ int GlowEffect_DrawParticle(void *arg0, void *arg1, FieldFxMatrixGlow *anim) {
     GteVector scale;
     s16 index;
 
-    index = (u16)((Combatant *)D_8009D254->core)->action->actionCode.actionId - 1;
+    index = (u16)((Combatant *)g_PlayerActor->core)->action->actionCode.actionId - 1;
 
     rot.x = 0;
     rot.y = 0;
@@ -502,7 +502,7 @@ int GlowEffectB_InitFlareLayers(void *arg0, void *arg1, FieldFxMatrixGlow *anim)
     GteShortVector *entry;
     RenderMatrix *model;
 
-    entry = &g_GlowEffectBFlareOffsets[(short)((u16)((Combatant *)D_8009D254->core)->action->actionCode.actionId - 1)];
+    entry = &g_GlowEffectBFlareOffsets[(short)((u16)((Combatant *)g_PlayerActor->core)->action->actionCode.actionId - 1)];
     ApplyMatrixSV((GteMatrix *)&g_GlowEffectBOwner->render_object.matrices[19], entry, &out);
 
     anim_s0->position.x = g_GlowEffectBPosition.x + out.x;
@@ -546,7 +546,7 @@ int GlowEffectB_DrawParticle(void *arg0, void *arg1, FieldFxMatrixGlow *anim) {
     GteVector scale;
     s16 index;
 
-    index = (u16)((Combatant *)D_8009D254->core)->action->actionCode.actionId - 1;
+    index = (u16)((Combatant *)g_PlayerActor->core)->action->actionCode.actionId - 1;
 
     rot.x = 0;
     rot.y = 0;
@@ -761,7 +761,7 @@ int GlowEffectC_InitFlareLayers(void *arg0, void *arg1, FieldFxMatrixGlow *anim)
     GteShortVector *entry;
     RenderMatrix *model;
 
-    entry = &g_GlowEffectCFlareOffsets[(short)((u16)((Combatant *)D_8009D254->core)->action->actionCode.actionId - 1)];
+    entry = &g_GlowEffectCFlareOffsets[(short)((u16)((Combatant *)g_PlayerActor->core)->action->actionCode.actionId - 1)];
     ApplyMatrixSV((GteMatrix *)&g_GlowEffectCOwner->render_object.matrices[19], entry, &out);
 
     anim_s0->position.x = g_GlowEffectCPosition.x + out.x;
@@ -784,7 +784,7 @@ int GlowEffectC_DrawParticle(void *arg0, void *arg1, FieldFxMatrixGlow *anim) {
     GteVector scale;
     s16 index;
 
-    index = (u16)((Combatant *)D_8009D254->core)->action->actionCode.actionId - 1;
+    index = (u16)((Combatant *)g_PlayerActor->core)->action->actionCode.actionId - 1;
 
     rot.x = 0;
     rot.y = 0;
@@ -978,7 +978,7 @@ int FourLayerGlow_InitFlareLayers(void *arg0, void *arg1, FieldFxMatrixGlow *ani
     GteShortVector *entry;
     RenderMatrix *model;
 
-    entry = &g_FourLayerGlowFlareOffsets[(short)((u16)((Combatant *)D_8009D254->core)->action->actionCode.actionId - 1)];
+    entry = &g_FourLayerGlowFlareOffsets[(short)((u16)((Combatant *)g_PlayerActor->core)->action->actionCode.actionId - 1)];
     ApplyMatrixSV((GteMatrix *)&g_FourLayerGlowOwner->render_object.matrices[19], entry, &out);
 
     anim_s0->position.x = g_FourLayerGlowPosition.x + out.x;
@@ -1027,7 +1027,7 @@ int FourLayerGlow_InitTwinGlow(void *arg0, void *arg1, FieldFxTwinGlow *anim) {
 
 int FourLayerGlow_InitGroundGlow(void *arg0, void *arg1, FieldFxGlowPoint *anim) {
     u16 x = g_FourLayerGlowPosition.x;
-    BattleEntity *data = D_8009D254;
+    BattleEntity *data = g_PlayerActor;
     int y;
     u16 z;
 
@@ -1047,7 +1047,7 @@ int FourLayerGlow_InitHaloGlow(void *arg0, void *arg1, FieldFxMatrixGlow *anim) 
     GteShortVector *entry;
     RenderMatrix *model;
 
-    entry = &g_FourLayerGlowHaloOffsets[(short)((u16)((Combatant *)D_8009D254->core)->action->actionCode.actionId - 1)];
+    entry = &g_FourLayerGlowHaloOffsets[(short)((u16)((Combatant *)g_PlayerActor->core)->action->actionCode.actionId - 1)];
     ApplyMatrixSV((GteMatrix *)&g_FourLayerGlowOwner->render_object.matrices[19], entry, &out);
 
     anim_s0->position.x = g_FourLayerGlowPosition.x + out.x;
@@ -1071,7 +1071,7 @@ int FourLayerGlow_DrawParticle(void *arg0, void *arg1, FieldFxMatrixGlow *anim) 
     GteVector scale;
     s16 index;
 
-    index = (u16)((Combatant *)D_8009D254->core)->action->actionCode.actionId - 1;
+    index = (u16)((Combatant *)g_PlayerActor->core)->action->actionCode.actionId - 1;
 
     rot.x = 0;
     rot.y = 0;

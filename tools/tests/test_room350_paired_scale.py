@@ -21,7 +21,7 @@ class PairedScaleTests(unittest.TestCase):
         unit = find_definition(CONTROLLER, under=ROOM)
         source = unit.read_text() + r'''
 #define OFF(t,f) ((unsigned long)&((t *)0)->f)
-typedef char a[sizeof(Particle)==4 ? 1:-1];
+typedef char a[sizeof(TripleScalePairParticle)==4 ? 1:-1];
 typedef char b[sizeof(Vector)==8 ? 1:-1];
 typedef char c[OFF(Instance,animation)==14 ? 1:-1];
 typedef char d[OFF(Instance,frame)==22 ? 1:-1];
@@ -47,7 +47,7 @@ static Actor actor;
 static Instance instance;
 static RoomM350Emitter emitters[2];
 static int pools[2], calls, setups, failAt, setupResult;
-static Particle particles[2], expected[2];
+static TripleScalePairParticle particles[2], expected[2];
 int RoomM350_HandFlashCallback(int e, void **p) { return 0; }
 int FieldFx_InitCallbackList(char *p,int stride,int count,FieldFxCallbackListCallback cb) {
     assert(p==(char *)&pools[0] && stride==4 && count==2);

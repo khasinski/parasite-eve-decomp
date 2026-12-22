@@ -160,7 +160,7 @@ void FieldFx_InitRadialEntries(void *arg0, void *arg1, FieldFxRadialParticles *a
     g_PointSpriteState0.oriented.rgb[2] = *FieldFx_RegPtr(5);
 
     anim->scale = 0x7F;
-    if (((Combatant *)D_8009D254->core)->action->actionCode.actionId == 3) {
+    if (((Combatant *)g_PlayerActor->core)->action->actionCode.actionId == 3) {
         anim->count = 8;
     } else {
         anim->count = 0x10;
@@ -212,7 +212,7 @@ void FieldFx_InitScatteredParticles(void *arg0, void *arg1, FieldFxScatteredPart
     int i;
 
     state->points.scale = 127;
-    if (((Combatant *)D_8009D254->core)->action->actionCode.actionId == 3)
+    if (((Combatant *)g_PlayerActor->core)->action->actionCode.actionId == 3)
         state->points.count = 4;
     else
         state->points.count = 16;
@@ -573,7 +573,7 @@ int BurstEffect_InitTarget(void) {
 
 int BurstEffect_InitGroundGlow(void *arg0, void *arg1, FieldFxBurstData *anim) {
     u16 x = g_BurstEffectTargetPosition.x;
-    BattleEntity *entity = D_8009D254;
+    BattleEntity *entity = g_PlayerActor;
     int y;
     u16 z;
 

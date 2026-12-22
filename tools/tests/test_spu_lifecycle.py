@@ -6,6 +6,8 @@ import subprocess
 import tempfile
 import unittest
 
+from tools.tests.csource import provide_main_symbols
+
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 # Full S_INI (_SpuInit + SpuStart) at 0x8007D074, SpuQuit at 0x80085984.
@@ -16,7 +18,7 @@ CASES = [('s_ini',
   '_spu_init = 0x8007D1D4;\n'
   '_spu_voice_centerNote = 0x8009B3B8;\n'
   'g_SpuReverbState = 0x8009B3A0;\n'
-  'D_8009B46C = 0x8009B46C;\n'
+  'g_SpuReverbWorkAreaWord = 0x8009B46C;\n'
   '_spu_rev_flag = 0x8009B390;\n'
   '_spu_rev_reserve_wa = 0x8009B394;\n'
   '_spu_rev_offsetaddr = 0x8009B398;\n'
@@ -66,7 +68,7 @@ class SpuLifecycleTests(unittest.TestCase):
                 subprocess.run(["tools/scripts/cc.sh", f"src/main/psyq/libspu/{name}.c", str(obj)],
                                cwd=ROOT, check=True, capture_output=True)
                 linker_script = work / "code.ld"
-                linker_script.write_text(script)
+                linker_script.write_text(provide_main_symbols() + script)
                 subprocess.run(["mipsel-none-elf-ld", "-T", str(linker_script),
                                 str(obj), "-o", str(elf)], check=True)
                 subprocess.run(["mipsel-none-elf-objcopy", "-O", "binary",

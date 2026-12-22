@@ -455,7 +455,11 @@ void Menu_DrawSaveSlotEntry(s32 arg0) {
             } else {
                 Draw_PrintRawText(slot->alternateTitle.text);
             }
+#ifdef VERSION_JP
+            Draw_OffsetCursor(0x54, 0);
+#else
             Draw_OffsetCursor(0x58, 0);
+#endif
             if (slot->exGameIndex != 0) {
                 Draw_AllocSprite(0x95);
                 Draw_OffsetCursor(0x1A, 2);
@@ -472,7 +476,11 @@ void Menu_DrawSaveSlotEntry(s32 arg0) {
             Draw_PrintTextById(0x5A);
             Draw_OffsetCursor(0x19, 0);
             Draw_PrintNumberWidth2(index + 1);
+#ifdef VERSION_JP
+            Draw_OffsetCursor(-0xC0, 0xF);
+#else
             Draw_OffsetCursor(-0xC4, 0xF);
+#endif
             Draw_AllocSprite(0x53);
             Draw_OffsetCursor(0x1E, 1);
             Draw_PrintNumberWidth3Unk(slot->levelIndex + 1);
@@ -501,12 +509,14 @@ void Menu_DrawSaveSlotEntry(s32 arg0) {
         case MEMCARD_SLOT_EMPTY:
             Draw_OffsetCursor(0, 0x12);
             text_id = 0x41;
+#ifndef VERSION_JP
             MenuWidget_DrawCenteredTableText(text_id);
             Draw_OffsetCursor(0x5C, -0x10);
             break;
         case MEMCARD_SLOT_UNAVAILABLE:
             Draw_OffsetCursor(0, 0x12);
             text_id = 0x76;
+#endif
             MenuWidget_DrawCenteredTableText(text_id);
             Draw_OffsetCursor(0x5C, -0x10);
             break;

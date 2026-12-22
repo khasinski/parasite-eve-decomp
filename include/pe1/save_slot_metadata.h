@@ -33,14 +33,24 @@ typedef struct SavePromptBlock {
  * and g_BattleResultFlags as the record the Scan HP panel reads. */
 extern SavePromptBlock g_BattleScanPanel;
 
-/* Prompt texts: two fixed lines, then per-window tables. */
+/* Prompt texts: two fixed lines, then per-window tables. The JP strings
+ * differ in length, so the poison, heat and cold rows have other strides. */
 extern u8 g_AnalyzeHpUnknownText[];
 extern u8 g_AnalyzeHpFormatText[];
+#ifdef VERSION_JP
+extern u8 g_TextSusceptibleToPoison[][28];
+#else
 extern u8 g_TextSusceptibleToPoison[][22];
+#endif
 extern u8 g_TextSusceptibleToAcid[][20];
 extern u8 g_AnalyzeTranquilizerWeakTexts[][20];
+#ifdef VERSION_JP
+extern u8 g_AnalyzeHeatWeakTexts[][15];
+extern u8 g_AnalyzeColdWeakTexts[][22];
+#else
 extern u8 g_AnalyzeHeatWeakTexts[][18];
 extern u8 g_AnalyzeColdWeakTexts[][18];
+#endif
 extern u8 g_AnalyzeStealWeakTexts[][22];
 extern u8 g_AnalyzeConfusionWeakTexts[][21];
 

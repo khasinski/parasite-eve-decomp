@@ -125,9 +125,8 @@ int DsPacket(int inMode, DslLOC *inPosition, int inCommand,
         ptr->command = 0;
         ptr->parameter = 0;
         ptr->callback = 0;
-        asm("" : "=r"(n) : "0"(n) : "memory");
-        n++;
         ptr++;
+        n++;
     } while (n < 5);
     n = 2;
     callPosition = position;
@@ -175,7 +174,6 @@ int DsPacket(int inMode, DslLOC *inPosition, int inCommand,
             field = &list->callback;
             do {
                 entry = CQ_last_queue();
-                asm("" : "=r"(entry) : "0"(entry));
                 if (!entry) {
                     result = 0; return result;
                 }
@@ -192,10 +190,9 @@ int DsPacket(int inMode, DslLOC *inPosition, int inCommand,
                 entry->count = count;
                 asm("" : "=r"(i), "=r"(list) : "0"(i), "1"(list) : "memory");
                 next = g_CdPendingReadCount;
-                asm("" : "=r"(next), "=r"(i) : "0"(next), "1"(i));
-                i++;
                 g_CdPendingReadCount = next + 1;
                 list++;
+                i++;
             } while (i < total);
         }
         break;
@@ -228,7 +225,6 @@ int DsPacket(int inMode, DslLOC *inPosition, int inCommand,
             field = &list->callback;
             do {
                 entry = CQ_last_queue();
-                asm("" : "=r"(entry) : "0"(entry));
                 if (!entry) {
                     result = 0; return result;
                 }
@@ -384,8 +380,8 @@ s32 DsSync(s32 inId, void *inResult) {
         {
             register int *dst = g_DsSlotResultCopy.words;
             register int first asm("$2");
-            register int second asm("$3");
-            register int third asm("$4");
+            register int second;
+            register int third;
             asm("" : "=r"(dst) : "0"(dst) : "memory");
             {
                 DsSlotAddress word0, word1, word2;

@@ -437,6 +437,17 @@ static inline RenderTexturedQuad *AllocBarQuad(void)
     return prim;
 }
 
+#ifdef VERSION_JP
+static inline int DecodeGlyph(u8 code) {
+    int glyph = code;
+
+    if (g_TextRenderMode) {
+        glyph += g_TextRenderMode << 8;
+        g_TextRenderMode = 0;
+    }
+    if (code >= 250) {
+        g_TextRenderMode = code - 250;
+#else
 static inline int DecodeGlyph(int input) {
     register int code asm("$4") = input;
     int glyph;
@@ -448,12 +459,27 @@ static inline int DecodeGlyph(int input) {
     }
     if ((u8)code >= 250) {
         g_TextRenderMode = (u8)code - 250;
+#endif
         glyph = -1;
     }
     return glyph;
 }
 
 void Draw_AllocTexturedQuad(int code) {
+#ifdef VERSION_JP
+    int glyph;
+    int row;
+    int column;
+    int metrics;
+    int width;
+    int nibble;
+    RenderTexturedQuad *prim;
+    RenderPacketTag *ot;
+    DrawPrimLink link;
+
+    glyph = DecodeGlyph(code);
+    if (glyph == 0x100) {
+#else
     int low;
     int glyph;
     int raw = code;
@@ -486,6 +512,7 @@ void Draw_AllocTexturedQuad(int code) {
     glyph = current;
     if (glyph == 0x100) {
         int x, y;
+#endif
         Draw_AllocSprite(0x77);
         AdvanceCursor(0xC);
         return;
@@ -503,6 +530,39 @@ void Draw_AllocTexturedQuad(int code) {
     row = glyph / 0x15;
     column = glyph - row * 0x15;
 
+#ifdef VERSION_JP
+    prim = AllocBarQuad();
+    metrics = Draw_LookupGlyphMetrics(glyph);
+    nibble = metrics & 0xF;
+    width = (metrics >> 4) & 0xF;
+    prim->x0 = prim->x2 = g_TextCursorX + (g_DrawGlyphAdvance >> 1);
+    prim->y0 = prim->y1 = g_TextCursorY;
+    prim->u0 = prim->u2 = column * 0xC + nibble;
+    prim->clut = 0x89C;
+    prim->v0 = prim->v1 = row * 0xC;
+    prim->u1 = prim->u3 = prim->u0 + width;
+    prim->v2 = prim->v3 = prim->v0 + 0xC;
+    prim->x1 = prim->x3 = prim->x0 + width;
+    prim->y2 = prim->y3 = prim->y0 + 0xC;
+    prim->tpage = GetTPage(0, 0, 0x140, 0);
+
+    ot = (RenderPacketTag *)g_DrawOrderingTableEntry;
+    prim->tag.link.address = ot->link.address;
+    link.packet = prim;
+    ot->link.address = link.word;
+    AdvanceCursor(width + g_DrawGlyphAdvance);
+}
+
+int Draw_MeasureTextWidth(u8 *text) {
+    int width = 0;
+    u8 code;
+
+    while ((code = *text) != 255) {
+        int glyph;
+        text++;
+        glyph = DecodeGlyph(code);
+        if (glyph >= 0) {
+#else
     prim = 0;
     old = g_DrawPacketCursor;
     next = old + sizeof(RenderTexturedQuad);
@@ -593,6 +653,7 @@ inline int Draw_MeasureTextWidth(u8 *text) {
             int narrow = 0;
             if (glyph < 10 || glyph == 15) narrow = 1;
             g_DrawGlyphAdvance = narrow + 1;
+#endif
             if (glyph >= 256) glyph -= 19;
             width += ((Draw_LookupGlyphMetrics(glyph) >> 4) & 15) + g_DrawGlyphAdvance;
         }
@@ -621,11 +682,33 @@ static inline void PrintTextHere(u8 *text) {
     }
 }
 
+#ifdef VERSION_JP
+/* Width of an FF-terminated string in pixels. JP inlines this plain loop into
+ * the centering routine; the out-of-line Draw_MeasureTextWidth reads each byte
+ * once instead. */
+static inline int MeasureText(u8 *text) {
+    int width = 0;
+
+    while (*text != 255) {
+        int glyph = DecodeGlyph(*text++);
+        if (glyph >= 0) {
+            if (glyph >= 256) glyph -= 19;
+            width += ((Draw_LookupGlyphMetrics(glyph) >> 4) & 15) + g_DrawGlyphAdvance;
+        }
+    }
+    return width;
+}
+
+#endif
 void Draw_PrintCenteredTextInWidth(u8 *text, int width) {
     int measured;
 
     PushCursor();
+#ifdef VERSION_JP
+    measured = MeasureText(text) + 4;
+#else
     measured = Draw_MeasureTextWidth(text) + 4;
+#endif
     SetCursor(g_TextCursorX + ((width - measured) >> 1), g_TextCursorY);
     PrintTextHere(text);
     PopCursor();
@@ -659,7 +742,11 @@ void Draw_PrintTextWrapped(u8 *text, int width) {
         } else Inv_BoundsCheckAssertStub(2);
         used = 0;
         while (used < width) {
+#ifdef VERSION_JP
+            int code, glyph;
+#else
             int code, glyph, narrow;
+#endif
             if (*text == 0xFF) break;
             Draw_AllocTexturedQuad(*text);
             code = *text++;
@@ -673,9 +760,11 @@ void Draw_PrintTextWrapped(u8 *text, int width) {
                 glyph = -1;
             }
             if (glyph >= 0) {
+#ifndef VERSION_JP
                 narrow = 0;
                 if (glyph < 10 || glyph == 15) narrow = 1;
                 g_DrawGlyphAdvance = narrow + 1;
+#endif
                 if (glyph >= 256) glyph -= 19;
                 used += ((Draw_LookupGlyphMetrics(glyph) >> 4) & 15) + g_DrawGlyphAdvance;
             }
@@ -979,27 +1068,37 @@ void Draw_AllocTexturedRect(int value, int width)
 
 void Draw_PrintNumberWidth6(int value) {
     Draw_AllocTexturedRect(value, 6);
+#ifndef VERSION_JP
     AdvanceCursor(6);
+#endif
 }
 
 void Draw_PrintNumberWidth5(int value) {
     Draw_AllocTexturedRect(value, 5);
+#ifndef VERSION_JP
     AdvanceCursor(5);
+#endif
 }
 
 void Draw_PrintNumberWidth4(int value) {
     Draw_AllocTexturedRect(value, 4);
+#ifndef VERSION_JP
     AdvanceCursor(4);
+#endif
 }
 
 void Draw_PrintNumberWidth3(int value) {
     Draw_AllocTexturedRect(value, 3);
+#ifndef VERSION_JP
     AdvanceCursor(3);
+#endif
 }
 
 void Draw_PrintNumberWidth2(int value) {
     Draw_AllocTexturedRect(value, 2);
+#ifndef VERSION_JP
     AdvanceCursor(2);
+#endif
 }
 
 /* Moves the cursor and saves the new position. */

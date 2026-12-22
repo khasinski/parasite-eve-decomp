@@ -59,13 +59,13 @@ s32 MenuCard_LinkEffect(s32 mode, MemcardLinkState *state) {
         register GteShortVector *firstPtr asm("$17");
         offsetPtr = &offset;
         __asm__("" : : "r"(offsetPtr));
-        opacity = 128; entity = D_8009D254;
+        opacity = 128; entity = g_PlayerActor;
         __asm__("" : "=r"(opacity) : "0"(opacity) : "$17");
         firstPtr = &first;
         state->opacity = opacity; state->phase = 0; state->timer = 0;
         __asm__("" : : : "memory");
         FieldFx_TransformMatrixPoint(entity, g_MenuCardLinkJointA, offsetPtr, firstPtr);
-        FieldFx_TransformMatrixPoint(D_8009D254, g_MenuCardLinkJointB, &offset, &second);
+        FieldFx_TransformMatrixPoint(g_PlayerActor, g_MenuCardLinkJointB, &offset, &second);
         FieldFx_DrawHistoryTrail(&first, &second, 1016, (unsigned char *)&color2, (unsigned char *)&color1, 128, (struct FieldTrailPair *)&state->rotation, 1);
         return FieldFx_InitCallbackList(ANIM_POOL_AS(MemcardLinkChannel)->slots, 20, 22,
                              (FieldFxCallbackListCallback)MenuCard_PulseImage);
@@ -73,7 +73,7 @@ s32 MenuCard_LinkEffect(s32 mode, MemcardLinkState *state) {
     case 1:
         {
             s16 timer = state->timer + 1;
-            void *entity = D_8009D254;
+            void *entity = g_PlayerActor;
 
             state->timer = timer;
             __asm__("" : : : "memory");
@@ -86,8 +86,8 @@ s32 MenuCard_LinkEffect(s32 mode, MemcardLinkState *state) {
     case 2:
         if (state->opacity >= 0) {
             FieldFx_SampleColorTrack(g_MenuCardPulseColorTrack, &color, state->timer);
-            FieldFx_TransformMatrixPoint(D_8009D254, g_MenuCardLinkJointA, &offset, &first);
-            FieldFx_TransformMatrixPoint(D_8009D254, g_MenuCardLinkJointB, &offset, &second);
+            FieldFx_TransformMatrixPoint(g_PlayerActor, g_MenuCardLinkJointA, &offset, &first);
+            FieldFx_TransformMatrixPoint(g_PlayerActor, g_MenuCardLinkJointB, &offset, &second);
             gte_ldrotmatrix(g_ViewMatrixSlot.value);
             gte_ldtransmatrix(g_ViewMatrixSlot.value);
             FieldFx_DrawHistoryTrail(&first, &second, 16, (unsigned char *)&color2, (unsigned char *)&color1,
@@ -163,7 +163,7 @@ s32 MenuCard_TrailEffect(s32 mode, MemcardTrailState *state) {
                              (FieldFxCallbackListCallback)MenuCard_CosineImage);
     case 1:
         state->timer++;
-        FieldFx_TransformMatrixPoint(D_8009D254, state->attachment, &offset, &position);
+        FieldFx_TransformMatrixPoint(g_PlayerActor, state->attachment, &offset, &position);
         if (state->timer < 33 && (state->timer & 1)) {
             MemcardPulseState *image = FieldFx_AcquireCallbackSlot(ANIM_POOL_AS(MemcardLinkChannel)->slots);
             if (image) {
@@ -178,7 +178,7 @@ s32 MenuCard_TrailEffect(s32 mode, MemcardTrailState *state) {
     case 2:
         gte_ldrotmatrix(g_ViewMatrixSlot.value);
         gte_ldtransmatrix(g_ViewMatrixSlot.value);
-        FieldFx_TransformMatrixPoint(D_8009D254, state->attachment, &offset, &position);
+        FieldFx_TransformMatrixPoint(g_PlayerActor, state->attachment, &offset, &position);
         g_FieldFxSpriteParams.parameter00 = 32;
         g_FieldFxSpriteParams.parameter02 = 2;
         g_FieldFxSpriteParams.extent_x = 32; g_FieldFxSpriteParams.extent_y = 32;
@@ -284,14 +284,14 @@ s32 MenuCard_SineTrailEffect(s32 mode, MemcardTrailState *state) {
                              (FieldFxCallbackListCallback)MenuCard_SineRotatingImage);
     case 1:
         state->timer++;
-        FieldFx_TransformMatrixPoint(D_8009D254, state->attachment, &offset, &position);
+        FieldFx_TransformMatrixPoint(g_PlayerActor, state->attachment, &offset, &position);
         if (state->timer < 33 && (state->timer & 1)) {
             MemcardPulseState *image = FieldFx_AcquireCallbackSlot(ANIM_POOL_AS(MemcardLinkChannel)->slots);
             if (image) {
                 image->position.x = position.x;
                 image->position.y = position.y;
                 image->position.z = position.z;
-                FieldFx_GetTransformLookAngles(D_8009D254, 0, (GteShortVector *)&image->rotation);
+                FieldFx_GetTransformLookAngles(g_PlayerActor, 0, (GteShortVector *)&image->rotation);
                 image->phase = 0;
                 image->timer = 0;
             }
@@ -304,7 +304,7 @@ s32 MenuCard_SineTrailEffect(s32 mode, MemcardTrailState *state) {
         matrixSlot = &g_ViewMatrixSlot;
         gte_ldrotmatrix(matrixSlot->value);
         gte_ldtransmatrix(matrixSlot->value);
-        FieldFx_TransformMatrixPoint(D_8009D254, state->attachment, &offset, &position);
+        FieldFx_TransformMatrixPoint(g_PlayerActor, state->attachment, &offset, &position);
         g_FieldFxSpriteParams.parameter00 = 32;
         g_FieldFxSpriteParams.parameter02 = 2;
         g_FieldFxSpriteParams.extent_x = 32;

@@ -297,9 +297,9 @@ int FieldFx_IsPlayerInTriangleXZ(GteShortVector *tri)
     FieldTriScratch *third;
     FieldTriScratch *result;
 
-    point.x = ((FieldTriEntity *)D_8009D254)->pos[0].integer;
-    point.y = ((FieldTriEntity *)D_8009D254)->pos[1].integer;
-    point.z = ((FieldTriEntity *)D_8009D254)->pos[2].integer;
+    point.x = ((FieldTriEntity *)g_PlayerActor)->pos[0].integer;
+    point.y = ((FieldTriEntity *)g_PlayerActor)->pos[1].integer;
+    point.z = ((FieldTriEntity *)g_PlayerActor)->pos[2].integer;
     FIELD_TRI_SCRATCH->edge[0].y = 0;
     FIELD_TRI_SCRATCH->edge[1].y = 0;
     FIELD_TRI_SCRATCH->edge[2].y = 0;
@@ -346,7 +346,7 @@ int FieldFx_IsPlayerInTriangleXZ(GteShortVector *tri)
 
 int FieldFx_IsPlayerInQuadXZ(GteShortVector *arg0) {
     GteShortVector pos;
-    FieldActor *entity = (FieldActor *)D_8009D254;
+    FieldActor *entity = (FieldActor *)g_PlayerActor;
     GteShortVector *point = &pos;
     int first;
 
@@ -360,7 +360,7 @@ int FieldFx_IsPlayerInQuadXZ(GteShortVector *arg0) {
 int FieldFx_IsPlayerWithinRadius(s16 *pos, int extraRadius) {
     int delta[3];
     s16 local[4];
-    BattleEntity *entity = D_8009D254;
+    BattleEntity *entity = g_PlayerActor;
     int x = entity->posX.parts.integer;
     int radius = entity->renderObject.hit_cylinder.radius;
     int z;
@@ -398,7 +398,7 @@ int FieldFx_RegisterOwnerContact(char *obj) {
 
     if (enabled != 0) {
         if (FieldFx_GetStatus(obj) == 3) {
-            ((Combatant *)D_8009D254->core)->stateFlags |= 0x4000;
+            ((Combatant *)g_PlayerActor->core)->stateFlags |= 0x4000;
             ((FieldFxObjectPrefix *)obj)->actor->state->core_flags |= 0x80000000;
         }
     }
@@ -431,7 +431,7 @@ int FieldFx_GetStatus(void *object) {
     if (obj->asset_type == 0xE) {
         status = 4;
     }
-    if (data == (FieldActor *)D_8009D254) {
+    if (data == (FieldActor *)g_PlayerActor) {
         status = 5;
     }
 

@@ -133,7 +133,7 @@ int RoomEffect_SparkRingController(int mode, RoomSparkRingState *state) {
 
     switch (mode) {
     case 0:
-        FieldFx_GetActorPosition((char *)D_8009D254, 0, (s16 *)&state->target);
+        FieldFx_GetActorPosition((char *)g_PlayerActor, 0, (s16 *)&state->target);
         handle = FieldFx_GetOwnerProgress();
         FieldFx_PlaySoundAtOwner(0x59E, handle);
         state->state = 0;
@@ -178,7 +178,7 @@ int RoomEffect_SparkRingController(int mode, RoomSparkRingState *state) {
                     RoomSparkChannel *channel = ANIM_OWNER_AS(RoomSparkChannel);
                     u32 *entry;
                     if ((**(u32 **)channel->pool & 0x3F000000) == 0x01000000) {
-                        ((RoomSparkBattleEntity *)D_8009D254)->actor->flags |= 0x4000;
+                        ((RoomSparkBattleEntity *)g_PlayerActor)->actor->flags |= 0x4000;
                         entry = *(u32 **)channel->pool;
                         *entry = (*entry & 0xC0FFFFFF) | 0x21000000;
                         entry = *(u32 **)channel->pool;
@@ -313,7 +313,7 @@ int RoomEffect_BurstSparkParticle(int mode, RoomBurstSpark *spark,
                     RoomSparkChannel *channel = ANIM_OWNER_AS(RoomSparkChannel);
                     u32 *entry;
                     if ((**(u32 **)channel->pool & 0x3F000000) == 0x01000000) {
-                        ((RoomSparkBattleEntity *)D_8009D254)->actor->flags |= 0x4000;
+                        ((RoomSparkBattleEntity *)g_PlayerActor)->actor->flags |= 0x4000;
                         entry = *(u32 **)channel->pool;
                         *entry = (*entry & 0xC0FFFFFF) | 0x19000000;
                         entry = *(u32 **)channel->pool;

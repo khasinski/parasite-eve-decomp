@@ -56,7 +56,8 @@ int main(void) {
         with tempfile.TemporaryDirectory() as directory:
             exe = pathlib.Path(directory) / "intr-vsync-start-test"
             result = subprocess.run(
-                ["cc", "-I", str(ROOT / "include"), "-include",
+                ["cc", "-I", str(ROOT / "include"),
+                 "-I", str(find_definition('startIntrVSync').parent), "-include",
                  str(ROOT / "tools/tests/host_psyq.h"), "-std=gnu11", "-O2", "-x", "c", "-", "-o", str(exe)],
                 input=harness, text=True, capture_output=True,
             )

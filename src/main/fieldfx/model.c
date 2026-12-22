@@ -219,7 +219,7 @@ void FieldFx_ModelDraw(FieldTexturedModel *model, GteMatrix *placement)
     SetRotMatrix(&sp->matrix);
     header = &model->header;
     tri = header->tris;
-    ft3 = (FieldModelFt3Packet *)(D_800B0E38.packets[g_ActiveDrawSlot] + g_DrawPacketOffset);
+    ft3 = (FieldModelFt3Packet *)(g_OtBufferPrefix.packets[g_ActiveDrawSlot] + g_DrawPacketOffset);
     for (i = 0; i < header->flatTris; i++, tri++) {
         v0 = MODEL_VERTEX(model, tri->vertex[0]);
         v1 = MODEL_VERTEX(model, tri->vertex[1]);

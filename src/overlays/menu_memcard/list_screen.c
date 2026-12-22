@@ -99,6 +99,7 @@ void MenuCard_HandleListInput(void) {
     g_MemcardPrevPad = pad;
 }
 
+#ifndef VERSION_JP
 /* Fade a two-part logo in and out over 480 frames on the flipping screens. */
 void MenuCard_ShowLogoFade(void) {
     MemcardSprite sprites[2][2];
@@ -200,6 +201,7 @@ void MenuCard_ShowLogoFade(void) {
     }
 }
 
+#endif
 /* Run the title/card-selection screen, then restore the game display.
  * One pin and the header's two symbol views retain retail allocation. */
 s32 MenuCard_RunListScreen(void) {
@@ -247,7 +249,7 @@ s32 MenuCard_RunListScreen(void) {
     g_MemcardScreenBuffers[0] = (MemcardScreenBuffer *) firstMemory;
     g_MemcardSecondScreen.value = (MemcardScreenBuffer *) secondMemory;
     g_RenderBackBufferBase[0] = secondMemory + 0x4080;
-    D_800B0E38.ordering[0] = (u32 *)(firstMemory + 0x80);
+    g_OtBufferPrefix.ordering[0] = (u32 *)(firstMemory + 0x80);
     g_RenderOtBufferBaseAlt[0] = secondMemory + 0x80;
     Draw_SetPresentEnabled(1);
     result = -1;
@@ -280,10 +282,12 @@ s32 MenuCard_RunListScreen(void) {
         DrawSync(0);
         VSync(0);
         VSync(0);
+#ifndef VERSION_JP
         if (g_LogoFadePlayed == 0) {
             g_LogoFadePlayed = 1;
             MenuCard_ShowLogoFade();
         }
+#endif
         if (titleMode != 0) {
             if (MenuCard_PlayVideo(1) != 0) {
                 waitFrames = 0;
@@ -305,22 +309,40 @@ s32 MenuCard_RunListScreen(void) {
             rect.x = 0;
             rect.y = 0;
             rect.w = 0x1E0;
+#ifdef VERSION_JP
+            rect.h = 0x13;
+            ClearImage(&rect, 0, 0, 0);
+            rect.x = 0;
+            rect.y = 0xDF;
+            rect.w = 0x1E0;
+            rect.h = 0x11;
+#else
             rect.h = 0x14;
             ClearImage(&rect, 0, 0, 0);
             rect.x = 0;
             rect.y = 0xE0;
             rect.w = 0x1E0;
             rect.h = 0x10;
+#endif
             ClearImage(&rect, 0, 0, 0);
             rect.x = 0;
             rect.y = 0xF0;
             rect.w = 0x1E0;
+#ifdef VERSION_JP
+            rect.h = 0x13;
+            ClearImage(&rect, 0, 0, 0);
+            rect.x = 0;
+            rect.y = 0x1CF;
+            rect.w = 0x1E0;
+            rect.h = 0x11;
+#else
             rect.h = 0x14;
             ClearImage(&rect, 0, 0, 0);
             rect.x = 0;
             rect.y = 0x1D0;
             rect.w = 0x1E0;
             rect.h = 0x10;
+#endif
             ClearImage(&rect, 0, 0, 0);
             initialPage = g_MemcardScreenPage == 0;
             g_MemcardScreenPage = initialPage;

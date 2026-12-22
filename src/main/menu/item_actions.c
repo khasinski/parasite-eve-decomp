@@ -87,6 +87,17 @@ void Menu_ConfigureScreen(void) {
     node->linkedNext = other;
     other->linkedPrevious = node;
 
+#ifdef VERSION_JP
+    /* Slides the 0x1C tab down by one 16-pixel row per two mod slots of the
+     * selected item, relative to its 0x7C home row. */
+    {
+        MenuWidgetNode *tab = MenuWidget_FindByModeAndSelectedBase(1, 0x1C);
+        int rows = ((Inv_LookupActiveListData(Inv_RestoreSelection(0))->tailCount + 1) >> 1) * 16;
+        int y = tab->y - 0x7C;
+        MenuWidget_OffsetPosition(tab, 0, rows - y);
+    }
+
+#endif
     node = MenuWidget_FindByModeAndSelectedBase(2, 5);
     if (node != 0) {
         value = -1;
@@ -102,7 +113,9 @@ void Menu_ConfigureScreen(void) {
 int Menu_EquipStatsInputHandler(MenuWidgetNode *node, int flags);
 int Menu_DetailViewInput(MenuWidgetNode *arg0, unsigned int arg1);
 int g_MenuSelectedItemIndex;
+#ifndef VERSION_JP
 int g_MenuArmorCapacityModBlocked;
+#endif
 void Menu_CreateItemActionSubmenu(void);
 void Menu_CreateItemList(void);
 int g_MenuActionTextBase;
@@ -152,6 +165,9 @@ void Menu_InitCategoryTabs(void) {
     MenuWidget_NavScrollTo(5);
     MenuWidget_NavScrollTo(6);
     MenuWidget_NavScrollTo(7);
+#ifdef VERSION_JP
+    MenuWidget_NavScrollTo(0x1C);
+#endif
 
     node = MenuWidget_FindByModeAndSelectedBase(2, 0);
     if (node == 0) {
@@ -184,11 +200,15 @@ int Menu_InventoryItemHandler(MenuWidgetNode *arg0, int arg1) {
         temp = MenuWidget_GetCellIndex(MenuWidget_GetChild(arg0, 0));
         g_MenuSelectedItemIndex = temp;
         if (temp >= 0) {
+#ifdef VERSION_JP
+            Menu_CreateItemActionSubmenu();
+#else
             if ((temp & 1) || (g_MenuArmorCapacityModBlocked == 0)) {
                 Menu_CreateItemActionSubmenu();
             } else {
                 Menu_CreateItemList();
             }
+#endif
             Menu_PlayConfirmSound();
         } else {
             Menu_PlayErrorSound();
@@ -292,6 +312,9 @@ int Menu_StepSkillSelect(MenuWidgetNode *arg0, int arg1) {
             MenuWidget_NavScrollTo(5);
             MenuWidget_NavScrollTo(6);
             MenuWidget_NavScrollTo(7);
+#ifdef VERSION_JP
+            MenuWidget_NavScrollTo(0x1C);
+#endif
             var_v0 = MenuWidget_FindByModeAndSelectedBase(2, 0);
             if (var_v0 == 0) {
                 var_v0 = MenuWidget_FindByModeAndSelectedBase(2, 0x32);
@@ -395,6 +418,9 @@ int Menu_EquipStatsInputHandler(MenuWidgetNode *node, int flags) {
         MenuWidget_NavScrollTo(5);
         MenuWidget_NavScrollTo(6);
         MenuWidget_NavScrollTo(7);
+#ifdef VERSION_JP
+        MenuWidget_NavScrollTo(0x1C);
+#endif
         target = MenuWidget_FindByModeAndSelectedBase(2, 0);
         if (target == NULL) {
             target = MenuWidget_FindByModeAndSelectedBase(2, 0x32);
@@ -463,6 +489,9 @@ int Menu_InventoryNavigate(MenuWidgetNode *arg0, MenuWidgetNode *arg1, unsigned 
         MenuWidget_NavScrollTo(5);
         MenuWidget_NavScrollTo(6);
         MenuWidget_NavScrollTo(7);
+#ifdef VERSION_JP
+        MenuWidget_NavScrollTo(0x1C);
+#endif
 
         node = MenuWidget_FindByModeAndSelectedBase(2, 0);
         if (node == 0) {
@@ -494,8 +523,13 @@ void Menu_CreateItemList(void) {
 
     Menu_SetDeferredCallback(0);
 
+#ifdef VERSION_JP
+    parent->grid_width = 0xAA;
+    parent->x = 0x4B;
+#else
     parent->grid_width = 0xDC;
     parent->x = 0x32;
+#endif
     parent->visible_rows += 0xA;
 
     child->x = parent->grid_width - 0x44;
@@ -504,7 +538,9 @@ void Menu_CreateItemList(void) {
     g_MenuItemListHeaderGlyph = 0x37;
 
     if (g_InvTrackedSlots[2] >= 0) {
+#ifndef VERSION_JP
         Inv_SelectActiveList(0);
+#endif
         data = Inv_LookupActiveListData(g_InvTrackedSlots[2]);
 
         for (i = 0; i < data->tailCount; i++) {
@@ -560,6 +596,23 @@ void Menu_OpenItemList(void)
     g_MenuSelectedItemList = list;
     g_MenuSelectedItemSlot = slot;
     status = Inv_CheckItemEquippable(list, slot);
+#ifdef VERSION_JP
+    if (status == 1 || status == 2) {
+        kind = Inv_GetActiveListItemType(Inv_RestoreSelection(list));
+        g_InvItemUsableFlag = kind != 9;
+        kind = (g_StatBaseTable[0] > 0) + (g_StatBaseTable[1] > 0) + (g_StatBaseTable[2] > 0);
+        if (g_StatBaseTable[3] > 0 ? kind + 1 >= 2 : kind >= 2) {
+            Menu_CreateScreenModeSubmenu();
+        } else {
+            for (i = 0; i < 4 && g_StatBaseTable[i] == 0; ++i) {}
+            g_MenuSelectedItemIndex = i < 4 ? i : 0;
+            if (status == 1 || (!(g_MenuSelectedItemIndex & 1) && status == 2)) {
+                Menu_CreateItemActionSubmenu();
+            } else {
+                Menu_CreateItemList();
+            }
+        }
+#else
     g_MenuArmorCapacityModBlocked = status == 5;
     if (status == 1 || status == 2 || status == 5) {
         kind = Inv_GetActiveListItemType(Inv_RestoreSelection(list));
@@ -583,6 +636,7 @@ void Menu_OpenItemList(void)
         }
         }
     confirm:
+#endif
         Menu_PlayConfirmSound();
         return;
     }
@@ -594,7 +648,9 @@ void Menu_OpenItemList(void)
     Menu_CreateNotificationDialog(kind, 0);
     return;
     }
+#ifndef VERSION_JP
 error:
+#endif
     Menu_PlayErrorSound();
 }
 #undef NULL
@@ -725,7 +781,9 @@ void Menu_StepInventoryRoot(int mode, int list, int item)
         MenuWidget_SetColumnLayout(node, 0x15);
         if (node->cursor_x < 0)
             node->cursor_x = 0;
+#ifndef VERSION_JP
         MenuWidget_ClampScroll(node);
+#endif
     }
     if (g_MenuEquipMode) {
         MenuWidget_OffsetPosition(panel, 0, g_MenuItemUseMode ? -0x10 : 0x14);
@@ -824,8 +882,13 @@ void Menu_StepInventoryRoot(int mode, int list, int item)
     else
         g_MenuStatItemAmount = 0;
     g_InvItemUsableFlag = mode != 0x200;
+#ifdef VERSION_JP
+    panel = MenuWidget_GetCurrentNode();
+    if (panel->selected_base == 0x30 || panel->selected_base == 0x36)
+#else
     node = MenuWidget_GetCurrentNode();
     if (node->selected_base == 0x30 || node->selected_base == 0x36)
+#endif
         Menu_SetEquipPanelsCursorY();
     else
         Menu_AlignEquipPanels();
@@ -914,6 +977,9 @@ int Menu_StatSlotInputHandler(MenuWidgetNode *node, unsigned int flags) {
     MenuWidgetNode *current = MenuWidget_GetChild(node, 0);
 
     if (flags & 0x4000) {
+#ifdef VERSION_JP
+        MenuWidgetNode *panel;
+#endif
         MenuWidgetNode *other;
         int x, offset;
 
@@ -921,6 +987,21 @@ int Menu_StatSlotInputHandler(MenuWidgetNode *node, unsigned int flags) {
         current = MenuWidget_FindByModeAndSelectedBase(2, 16);
         current->cursor_x = 0;
         current->cursor_y = 0;
+#ifdef VERSION_JP
+        MenuWidget_SetCurrentNode(current);
+        panel = MenuWidget_FindByModeAndSelectedBase(1, 15);
+        other = MenuWidget_GetChild(MenuWidget_FindByModeAndSelectedBase(1, 13), 0);
+        x = panel->x;
+        offset = (g_MenuItemUseMode ? 176 : other->popup_node ? 162 : 156) - x;
+        MenuWidget_OffsetPosition(panel, offset, 0);
+        MenuWidget_ClearCursorY(panel);
+        panel = MenuWidget_FindByModeAndSelectedBase(1, 11);
+        MenuWidget_OffsetPosition(panel, offset, 0);
+        MenuWidget_ClearCursorY(panel);
+        panel = MenuWidget_FindByModeAndSelectedBase(1, 47);
+        MenuWidget_OffsetPosition(panel, offset, 0);
+        MenuWidget_ClearCursorY(panel);
+#else
         MenuWidget_ClampScroll(current);
         MenuWidget_SetCurrentNode(current);
         current = MenuWidget_FindByModeAndSelectedBase(1, 15);
@@ -935,6 +1016,7 @@ int Menu_StatSlotInputHandler(MenuWidgetNode *node, unsigned int flags) {
         current = MenuWidget_FindByModeAndSelectedBase(1, 47);
         MenuWidget_OffsetPosition(current, offset, 0);
         MenuWidget_ClearCursorY(current);
+#endif
         Menu_PlayMoveSound();
     } else if (flags & 0x10000) {
         Menu_OpenBonusPointSpendDialog(current, MenuWidget_GridCellIndex(current) + 5);

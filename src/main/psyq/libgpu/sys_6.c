@@ -245,10 +245,9 @@ int Gpu_FlushDisplayBuffer(RECT *rect, unsigned int *data)
     *g_GpuGp0Ptr = ((GpuRectWords *)rect)->position;
     *g_GpuGp0Ptr = ((GpuRectWords *)rect)->size;
     readStatus = *g_GpuDmaRegisterWindow.gp1;
-    asm volatile("" : "+r"(readStatus));
     firstMask = 0x08000000;
-    asm volatile("" : "+r"(firstMask) : "r"(readStatus));
     readStatus &= firstMask;
+    asm volatile("" : "+r"(firstMask) : "r"(readStatus));
     if (!readStatus) {
         do {
             if (Gpu_DmaTimeoutCheck()) return -1;

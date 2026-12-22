@@ -99,9 +99,11 @@ void Menu_StepSkillList(MenuWidgetNode *arg0, s32 arg1) {
         } else {
             child->cursor_x = 0;
         }
+#ifndef VERSION_JP
         if (child->cursor_y < 0) {
             child->cursor_y = 0;
         }
+#endif
         if (child->cursor_x >= 0) {
             MenuWidget_SetCurrentNode(child);
         }
@@ -117,6 +119,7 @@ void Menu_StepSkillList(MenuWidgetNode *arg0, s32 arg1) {
 }
 #undef NULL
 
+#ifndef VERSION_JP
 void Menu_OnEquipConfirm(MenuWidgetNode *unused, int confirmed)
 {
     MenuWidgetNode *node;
@@ -153,16 +156,24 @@ void Menu_OnEquipConfirm(MenuWidgetNode *unused, int confirmed)
 }
 
 /* Confirmation input handling shares the callback's equip-selection flow. */
+#endif
 
 int Menu_StepEquipConfirm(MenuWidgetNode *node, int input) {
     MenuWidgetNode *child;
     MenuWidgetNode *parent;
     MenuWidgetNode *dialog;
     MenuWidgetNode *option_node;
+#ifdef VERSION_JP
+    MenuWidgetNode *next;
+    int item;
+    int handled;
+    int allowed;
+#else
     int item;
     int handled;
     int allowed;
     int first_width;
+#endif
     int width;
     u8 *dialog_text;
     MenuConfirmCallback callback;
@@ -199,6 +210,9 @@ reserved:
         if (Inv_IsAyaInventorySlotReserved(item) == 0) {
         if (Menu_GetBattleEquipMode() != 0) {
 
+#ifdef VERSION_JP
+        dialog_text = Inv_LookupActiveListDisplayData(item);
+#endif
         dialog = MenuWidget_CreateSimpleNode(0x29, parent, 0, 1);
         option_node = MenuWidget_CreateNode(0x29, dialog, dialog);
         dialog->draw = Menu_DrawItemLabel;
@@ -206,6 +220,38 @@ reserved:
         option_node->draw = Menu_DrawActionOptionList;
         g_MenuActionTextBase = 5;
         MenuWidget_SetCurrentNode(option_node);
+#ifdef VERSION_JP
+        callback = Menu_OnEquipConfirm;
+        Inv_SelectActiveList(g_MenuActiveItemList);
+
+        if (dialog_text != 0) {
+            Text_CopyFFTerminatedBytes(g_MenuItemLabelBuffer, dialog_text);
+        } else {
+            g_MenuItemLabelBuffer[0] = 0xFF;
+        }
+
+        {
+            u8 *suffix;
+            register u8 *text_buf asm("$4");
+
+            suffix = Text_LookupTable4(0x71);
+            text_buf = g_MenuItemLabelBuffer;
+            Text_AppendFFTerminatedBytes(text_buf, suffix);
+            g_MenuItemPrimListHandles[0] = 0;
+            text_buf = g_MenuItemLabelBuffer;
+            width = Draw_MeasureTextWidth(text_buf);
+            if (width < 0x78) {
+                width = 0x78;
+            } else {
+                text_buf = g_MenuItemLabelBuffer;
+                width = Draw_MeasureTextWidth(text_buf);
+            }
+        }
+
+        dialog->grid_width = width + 0x14;
+        dialog->visible_rows = 0x32;
+        dialog->x = (0x12C - width) >> 1;
+#else
         Inv_SelectActiveList(g_MenuActiveItemList);
 
         dialog_text = g_MenuItemLabelBuffer;
@@ -223,12 +269,45 @@ reserved:
         dialog->grid_width = first_width + 0x14;
         dialog->visible_rows = 0x32;
         dialog->x = (0x12C - first_width) >> 1;
+#endif
         option_node->x = (dialog->grid_width - 0x80) >> 1;
         {
             int height = dialog->visible_rows;
             g_MenuConfirmCallback = callback;
             option_node->y = height - 0x14;
         }
+#ifdef VERSION_JP
+        goto confirm;
+        }
+simple_confirm:
+        /* JP runs the confirm callback body in place, without rebuilding the packed list. */
+        parent = MenuWidget_FindByModeAndSelectedBase(2, 7);
+        if (g_InvItemUsableFlag) {
+            Menu_OpenItemUsePanelAtIndex(MenuWidget_GridCellIndex(parent));
+            parent->cursor_x = -1;
+            child = MenuWidget_FindByModeAndSelectedBase(2, 5);
+            MenuWidget_SetCurrentNode(child->cursor_x < 0 ?
+                MenuWidget_FindByModeAndSelectedBase(2, 6) : child);
+            MenuWidget_NavScrollTo(0x35);
+        } else if (!Inv_GetSlotItemData(MenuWidget_GridCellIndex(parent))) {
+            Menu_CreateNotificationDialog(0x1D, 0);
+        } else {
+            parent->cursor_x = -1;
+            child = MenuWidget_FindByModeAndSelectedBase(2, 5);
+            MenuWidget_SetCurrentNode(child->cursor_x < 0 ?
+                MenuWidget_FindByModeAndSelectedBase(2, 6) : child);
+            MenuWidget_NavScrollTo(0x35);
+        }
+        parent = MenuWidget_FindByModeAndSelectedBase(2, 6);
+        if (parent == MenuWidget_GetCurrentNode()) {
+            parent->cursor_y = 0;
+            parent->cursor_x = 0;
+        }
+        if (g_InvItemUsableFlag) {
+            MenuInput_SetPollingPaused(1);
+            g_MenuInputPausePending = 1;
+        }
+#else
 
         Text_CopyFFTerminatedBytes(g_MenuItemLabelBuffer, Text_LookupTable4(0x71));
         Text_AppendFFTerminatedBytes(g_MenuItemLabelBuffer, Inv_LookupActiveListDisplayData(item));
@@ -248,6 +327,7 @@ reserved:
         }
 simple_confirm:
         Menu_OnEquipConfirm(node, 1);
+#endif
         goto confirm;
         }
 error:
@@ -271,17 +351,30 @@ error:
                 MenuWidget_DestroyNode(node);
                 MenuWidget_NavScrollTo(5);
                 MenuWidget_NavScrollTo(6);
+#ifdef VERSION_JP
+                MenuWidget_NavScrollTo(0x1C);
+#endif
                 MenuWidget_SetCurrentNode(MenuWidget_FindByModeAndSelectedBase(2, 0));
                 Menu_StepInventoryRoot(0x33E, -1, -1);
             } else {
                 child->cursor_x = -1;
                 parent = MenuWidget_FindByModeAndSelectedBase(2, 6);
                 if (parent == MenuWidget_GetCurrentNode()) {
+#ifdef VERSION_JP
+                    int hidden = ((unsigned)parent->has_scroll < 1U);
+                    next = parent;
+                    next->cursor_x = hidden;
+                } else {
+                    next = MenuWidget_FindByModeAndSelectedBase(2, 5);
+                }
+                MenuWidget_SetCurrentNode(next);
+#else
                     parent->cursor_x = ((unsigned)parent->has_scroll < 1U);
                     MenuWidget_SetCurrentNode(parent);
                 } else {
                     MenuWidget_SetCurrentNode(MenuWidget_FindByModeAndSelectedBase(2, 5));
                 }
+#endif
             }
         }
 

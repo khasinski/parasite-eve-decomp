@@ -96,18 +96,31 @@ void Inv_BuildArmorList(BattleAttributes *out) {
 }
 
 void Inv_RecalcSlotStats(void) {
+#ifdef VERSION_JP
+    s16 *p;
+#else
     s16 *p = g_AyaSaveState.stats.levels;
+#endif
     int level, hp;
     Combatant *actor;
     AyaLevelStats *row;
 
+#ifdef VERSION_JP
+    if (g_PlayerActor && (actor = g_PlayerActor->core)) {
+        p = g_AyaSaveState.stats.levels;
+        Aya_StatQueryLevelAndSubLevel(0, *p++, &level, 0);
+        row = Aya_LookupLevelStats(level);
+        hp = ((g_StatScaleBase[0] + 20) * row->hp) / 20;
+        actor->maxHP = g_AyaSaveState.max_hp = hp;
+#else
     Aya_StatQueryLevelAndSubLevel(0, *p++, &level, 0);
     row = Aya_LookupLevelStats(level);
     hp = ((g_StatScaleBase[0] + 20) * row->hp) / 20;
     g_AyaSaveState.max_hp = hp;
-    if (D_8009D254 && (actor = D_8009D254->core)) {
+    if (g_PlayerActor && (actor = g_PlayerActor->core)) {
         if ((s16)(actor->maxHP = hp) < (s16)actor->curHP)
             actor->curHP = hp;
+#endif
         if ((s16)actor->maxHP < (s16)actor->hpMirror)
             actor->hpMirror = actor->maxHP;
         if (g_AyaSaveState.max_hp < g_AyaSaveState.current_hp)
@@ -157,8 +170,8 @@ void Battle_SyncEquipSlots(void) {
     u16 maxHP;
 
     Inv_RecalcSlotStats();
-    if (D_8009D254 != 0) {
-        actor = D_8009D254->core;
+    if (g_PlayerActor != 0) {
+        actor = g_PlayerActor->core;
         if (actor != 0) {
             maxHP = actor->maxHP;
             actor->hpMirror = maxHP;
@@ -211,8 +224,13 @@ void Menu_CopyPromptCodes(unsigned char *src) {
     unsigned char *end;
     int value;
 
+#ifdef VERSION_JP
+    dst = g_TextboxNameGlyphBuf;
+    end = dst + 6;
+#else
     dst = g_TextboxNameGlyphs.glyphs;
     end = dst + 8;
+#endif
     while (dst < end) {
         value = *src;
         if (value == 0xFF) {
@@ -222,7 +240,11 @@ void Menu_CopyPromptCodes(unsigned char *src) {
         src++;
     }
 
+#ifdef VERSION_JP
+    g_TextboxNameGlyphCount = dst - g_TextboxNameGlyphBuf;
+#else
     g_TextboxNameGlyphs.count = dst - g_TextboxNameGlyphs.glyphs;
+#endif
 }
 
 void Menu_PlayConfirmSound(void) {

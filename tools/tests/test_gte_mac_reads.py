@@ -67,6 +67,7 @@ class GteMacReadTests(unittest.TestCase):
                 bodies = ["".join(ast.literal_eval(s) for s in re.findall(
                     source_quality.C_STRING, call.group("template")))
                     for call in source_quality.ASM_CALL.finditer(definition.group())]
+                bodies = [body for body in bodies if body]  # empty barriers
                 self.assertCountEqual(bodies, expected)
 
     def test_word_stride_vector_pack_has_only_cop2_instruction_asm(self):

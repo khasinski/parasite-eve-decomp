@@ -20,7 +20,7 @@ class CDEventByteTests(unittest.TestCase):
         # The decoded flags (D_8009B588) are reached through the shared typed state.
         self.assertNotIn('D_8009B588',source)
         self.assertIn('g_CdRomEventCommandState.command.read.eventFlags',source)
-        self.assertEqual(len(re.findall(r'asm volatile',source)),2)
+        self.assertEqual(len(re.findall(r'asm volatile',source)),1)
 
     @unittest.skipUnless((ROOT/'assets/USA/main.exe').is_file() and
                          (ROOT/'build/USA/main.exe').is_file(),'retail/build unavailable')

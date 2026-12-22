@@ -86,20 +86,18 @@ y_ready:;
     matrix->m[2][0] = value;
     asm volatile("" : "=l"(low) : "x"(product));
     temp = low;
-    asm volatile("" : "=r"(temp) : "0"(temp));
     value = temp >> 12;
     product = GTE_MULTU(cx, cy);
-    asm volatile("" : : "x"(product) : "memory");
+    asm volatile("" : "=r"(temp) : "0"(temp));
     matrix->m[2][1] = value;
     word = angle & 0xFFF;
     if (angle < 0) {
     asm volatile("" : "=l"(low) : "x"(product));
     temp = low;
-    asm volatile("" : "=r"(temp) : "0"(temp));
     value = temp >> 12;
     matrix->m[2][2] = value;
+    asm volatile("" : "=r"(temp) : "0"(temp));
     angle = 0U - angle;
-    asm volatile("" : "=r"(angle) : "0"(angle));
     if (angle < 0)
         asm volatile("" : : : "15");
     else
@@ -116,10 +114,9 @@ y_ready:;
     } else {
     asm volatile("" : "=l"(low) : "x"(product));
         angle = low;
-        asm volatile("" : "=r"(angle) : "0"(angle));
         value = angle >> 12;
         matrix->m[2][2] = value;
-        asm volatile("" : : "m"(matrix->m[2][2]) : "memory");
+        asm volatile("" : "=r"(angle) : "0"(angle));
         temp = word << 2;
         word = GTE_SINE_WORD_AT_OFFSET(temp);
         PE1_NOP_MEMORY_DEP("r", word);
@@ -134,10 +131,9 @@ z_ready:;
     PE1_NOP_MEMORY_DEP("x", product);
     asm volatile("" : "=l"(low) : "x"(product));
     angle = low;
-    asm volatile("" : "=r"(angle) : "0"(angle));
     value = angle >> 12;
     matrix->m[0][0] = value;
-    asm volatile("" : : "m"(matrix->m[0][0]) : "memory");
+    asm volatile("" : "=r"(angle) : "0"(angle));
     product = GTE_MULTU(sz, cy);
     PE1_NOP_MEMORY_DEP("x", product);
     PE1_NOP_MEMORY_DEP("x", product);

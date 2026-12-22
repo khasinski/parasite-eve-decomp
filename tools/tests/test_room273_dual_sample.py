@@ -17,8 +17,8 @@ class DualSampleSprite(unittest.TestCase):
     def test_target_layout(self):
         unit = find_definition(FUNCTION, ROOM)
         source = unit.read_text() + r'''
-typedef char layout[sizeof(Effect)==4 &&
-    (unsigned long)&((Effect *)0)->position==0 ? 1:-1];
+typedef char layout[sizeof(RoomM273PointerPoolEffect)==4 &&
+    (unsigned long)&((RoomM273PointerPoolEffect *)0)->position==0 ? 1:-1];
 '''
         with tempfile.TemporaryDirectory() as directory:
             result = psx_compile(source, pathlib.Path(directory) / 'layout.o', unit)
@@ -32,7 +32,7 @@ GteSineWord rcossin_tbl[4096];
 unsigned short g_FieldFxPaletteTable[8];
 RenderEffectParameters g_FieldFxSpriteParams;
 static int before,after;
-static Effect effect;
+static RoomM273PointerPoolEffect effect;
 static int cluts,draws,expectedPalette,expectedSize,expectedShade;
 static int sizeIndex,shadeIndex;
 u_short GetClut(int x, int y) {

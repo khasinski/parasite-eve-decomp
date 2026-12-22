@@ -40,10 +40,9 @@ void LIBDS_DSSYS_1_text_8B8(int inEvent, u8 *inResult) {
         register int pending;
         register int command;
         register int value;
-        asm("" : "=r"(state) : "0"(state) : "$2");
         pending = state->pendingCommand;
+        asm("" : "=r"(state) : "0"(state) : "$2");
         value = 14;
-        asm("" : "=r"(pending) : "0"(pending) : "memory");
         command = (u8)pending;
         if (command == value) {
             if ((state->command.read.commandMode ^ state->pendingParamBytes[0]) & 128) {

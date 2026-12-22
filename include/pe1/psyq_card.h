@@ -23,8 +23,7 @@ extern void *volatile g_CardPatchContinuation;
 /* Installed uncached entry: _copy_memcard_patch copies the first patch to
  * 0xDF80, placing CardPatchFunctions at offset 0x2C (0xDFAC). */
 extern const u8 D_A000DFAC[];
-extern const u32 func_8007E344[];
-extern const u32 func_8007DE30[];
+extern const u32 LIBCARD_PATCH_1_text_0[];
 void LIBCARD_PATCH_text_70(void);
 
 #endif

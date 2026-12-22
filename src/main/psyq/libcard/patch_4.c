@@ -7,15 +7,14 @@
 
 void _copy_memcard_patch(void) {
     register unsigned *dst = (unsigned *)0xdf80;
-    register const unsigned *src asm("$10") = func_8007E344;
+    register const unsigned *src asm("$10") = LIBCARD_PATCH_1_text_0;
     register const unsigned *end asm("$9") = (const unsigned *)LIBCARD_PATCH_text_70;
     register unsigned value asm("$3");
     do {
         value = *src;
         asm("" : "=r"(value) : "0"(value));
         *dst = value;
-        asm("" ::: "memory");
-        src++;
         dst++;
+        src++;
     } while (src != end);
 }

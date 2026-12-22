@@ -11,6 +11,7 @@
 #include "pe1/floor_polygon.h"
 #include "pe1/gte.h"
 #include "pe1/gte_types.h"
+#include "pe1/player_actor.h"
 #include "pe1/psyq_gpu.h"
 #include "pe1/render_matrix_slot.h"
 #include "pe1/render_prim.h"
@@ -69,8 +70,6 @@ typedef struct RoomM404DropEvent {
     u8 active;
 } RoomM404DropEvent;
 
-extern struct BattleEntity *D_8009D254;
-extern struct BattleEntity *D_8009CD10;
 extern RoomM404DropRotation g_RoomM404DropFanTilt;
 extern RoomM404DropColor g_RoomM404DropFanColor;
 extern RoomM404DropColor g_RoomM404DropGlowColor;

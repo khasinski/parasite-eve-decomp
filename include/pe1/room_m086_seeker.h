@@ -13,6 +13,7 @@
 #include "pe1/fieldfx_calls.h"
 #include "pe1/fieldfx_task_pool.h"
 #include "pe1/gte_types.h"
+#include "pe1/player_actor.h"
 #include "pe1/psyq_gpu.h"
 #include "pe1/render_matrix_slot.h"
 #include "pe1/render_prim.h"
@@ -65,8 +66,6 @@ typedef struct RoomM086EventState {
     u8 active;
 } RoomM086EventState;
 
-extern struct BattleEntity *D_8009D254;
-extern struct BattleEntity *D_8009CD10;
 extern u8 *g_RoomM086SeekerModelB;
 
 /* room_m086 seeker controller (RoomM086_SeekerController): follows joint 7 of the

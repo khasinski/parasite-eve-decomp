@@ -85,7 +85,7 @@ int FieldFx_FallingSpriteEmitter(int mode, RenderPhaseEmitter *state)
             for (i = 0; i < 1; i++) {
                 sprite = FieldFx_AcquireCallbackSlot(g_FieldFxActiveTaskSlot->end);
                 if (sprite) {
-                    FieldFx_GetActorPosition((char *)D_8009D254, 1, &position.x);
+                    FieldFx_GetActorPosition((char *)g_PlayerActor, 1, &position.x);
                     sprite->x = position.x;
                     if (g_FieldFxTaskContext->variables[6] == 0)
                         sprite->y = position.y - 600;
@@ -138,7 +138,7 @@ int FieldFx_PulsingStarFan(int mode)
         break;
     case 2:
         g_FieldFxSpriteParams.depth = 200;
-        FieldFx_GetActorPosition((char *)D_8009D254, 1, &position.x);
+        FieldFx_GetActorPosition((char *)g_PlayerActor, 1, &position.x);
         position.y -= 300;
         track = g_FieldFxTaskContext->variables[6] == 1 ? g_PulsingStarFanColorTrack1 : g_PulsingStarFanColorTrack0;
         FieldFx_SampleColorTrack(track, &color, g_FieldFxCurrentAge * 24 / 20);
@@ -978,7 +978,7 @@ int FieldFx_ArcingSparkEmitter(int mode, RenderArcingEmitter *state)
     case 0:
         state->phase = rand();
         state->radius = 0;
-        FieldFx_GetActorPosition((char *)D_8009D254, 0, &state->position.x);
+        FieldFx_GetActorPosition((char *)g_PlayerActor, 0, &state->position.x);
         return FieldFx_InitCallbackList(g_FieldFxActiveTaskSlot->end, 8, 24,
                              (FieldFxTaskCallback)FieldFx_ArcingSpark);
     case 1:
@@ -1146,7 +1146,7 @@ int FieldFx_OrbitingSpriteEmitter(int mode, RenderOrbitingEmitter *state)
                 effect->timer = 0;
                 effect->radius = 700;
                 effect->angle = phase;
-                FieldFx_GetActorPosition((char *)D_8009D254, 1, &position.x);
+                FieldFx_GetActorPosition((char *)g_PlayerActor, 1, &position.x);
                 effect->y = position.y + (rand() & 511) - 655;
                 state->phase -= 0x555;
             }
@@ -1170,7 +1170,7 @@ int FieldFx_OrbitingSpriteEmitter(int mode, RenderOrbitingEmitter *state)
         g_FieldFxSpriteParams.parameter0A = 0;
         g_FieldFxSpriteParams.depth = 8;
         FieldFx_DrawCallbackList(state->particles);
-        FieldFx_GetActorPosition((char *)D_8009D254, 1, &g_OrbitingEffectAnchor.x);
+        FieldFx_GetActorPosition((char *)g_PlayerActor, 1, &g_OrbitingEffectAnchor.x);
         g_FieldFxSpriteParams.parameter00 = 32;
         g_FieldFxSpriteParams.parameter02 = 2;
         g_FieldFxSpriteParams.extent_x = 32;
@@ -1210,7 +1210,7 @@ int FieldFx_OrbitingSpriteBurst(int mode, RenderOrbitingEmitter *state)
                     effect->timer = 0;
                     effect->radius = 700;
                     effect->angle = phase;
-                    FieldFx_GetActorPosition((char *)D_8009D254, 1, &position.x);
+                    FieldFx_GetActorPosition((char *)g_PlayerActor, 1, &position.x);
                     effect->y = position.y - 400;
                     state->phase -= 0x555;
                 }
@@ -1239,7 +1239,7 @@ int FieldFx_OrbitingSpriteBurst(int mode, RenderOrbitingEmitter *state)
         g_FieldFxSpriteParams.parameter0A = 0;
         g_FieldFxSpriteParams.depth = 8;
         FieldFx_DrawCallbackList(state->particles);
-        FieldFx_GetActorPosition((char *)D_8009D254, 1, &g_OrbitingEffectAnchor.x);
+        FieldFx_GetActorPosition((char *)g_PlayerActor, 1, &g_OrbitingEffectAnchor.x);
         g_FieldFxSpriteParams.parameter00 = 32;
         g_FieldFxSpriteParams.parameter02 = 2;
         g_FieldFxSpriteParams.extent_x = 32;
@@ -1315,7 +1315,7 @@ int FieldFx_VerticalEffectEmitter(int mode, void *state)
                 effect->angle = rand();
                 effect->stage = 0;
                 effect->timer = 0;
-                FieldFx_GetActorPosition((char *)D_8009D254, 1, &position.x);
+                FieldFx_GetActorPosition((char *)g_PlayerActor, 1, &position.x);
                 effect->y = position.y - 512;
             }
         }
@@ -1323,7 +1323,7 @@ int FieldFx_VerticalEffectEmitter(int mode, void *state)
             return 1;
         /* Fall through: refresh the center and render parameters. */
     case 2:
-        FieldFx_GetActorPosition((char *)D_8009D254, 1, &g_VerticalEffectAnchor.x);
+        FieldFx_GetActorPosition((char *)g_PlayerActor, 1, &g_VerticalEffectAnchor.x);
         g_FieldFxSpriteParams.parameter00 = 32;
         g_FieldFxSpriteParams.parameter02 = 2;
         g_FieldFxSpriteParams.extent_x = 32;
@@ -1492,7 +1492,7 @@ int FieldFx_HelicalSpriteEmitter(int mode, RenderOrbitingEmitter *state)
         g_FieldFxSpriteParams.parameter0A = 0;
         g_FieldFxSpriteParams.depth = 8;
         FieldFx_DrawCallbackList(state->particles);
-        FieldFx_GetActorPosition((char *)D_8009D254, 1, &g_HelicalEffectAnchor.x);
+        FieldFx_GetActorPosition((char *)g_PlayerActor, 1, &g_HelicalEffectAnchor.x);
         g_FieldFxSpriteParams.parameter00 = 32;
         g_FieldFxSpriteParams.parameter02 = 2;
         g_FieldFxSpriteParams.extent_x = 32;
@@ -1551,7 +1551,7 @@ int FieldFx_DampedSparkEmitter(int mode, RenderSparkEmitter *state)
     switch (mode) {
     case 0:
         state->phase = rand();
-        FieldFx_GetActorPosition((char *)D_8009D254, 0, &state->position.x);
+        FieldFx_GetActorPosition((char *)g_PlayerActor, 0, &state->position.x);
         return FieldFx_InitCallbackList(g_FieldFxActiveTaskSlot->end, 12, 24,
                             (FieldFxTaskCallback)FieldFx_DampedSpark);
     case 1:
@@ -1652,7 +1652,7 @@ int FieldFx_RisingSpinEmitter(int mode, GteShortVector *state)
     RenderArcingEffect *particle;
     switch (mode) {
     case 0:
-        FieldFx_GetActorPosition((char *)D_8009D254, 1, &state->x);
+        FieldFx_GetActorPosition((char *)g_PlayerActor, 1, &state->x);
         return FieldFx_InitCallbackList(g_FieldFxActiveTaskSlot->end, 8, 12,
                             (FieldFxTaskCallback)FieldFx_RisingSpinSprite);
     case 1:

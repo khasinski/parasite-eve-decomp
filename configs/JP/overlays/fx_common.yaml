@@ -7,7 +7,7 @@ options:
   platform: psx
   compiler: GCC
   asm_path: asm/JP/overlays/fx_common
-  src_path: src-jp/overlays/fx_common
+  src_path: src/overlays/fx_common
   build_path: build/JP/overlays/fx_common
   ld_script_path: linkers/JP/overlays/fx_common.ld
   undefined_funcs_auto_path: linkers/JP/overlays/undefined_funcs_auto.fx_common.txt

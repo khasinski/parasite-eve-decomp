@@ -65,7 +65,7 @@ int Battle_RollEscapeChance(void) {
     s8 result = 0;
     for (; entity; entity = entity->next) {
         EnemyCombatant *enemy;
-        if (entity == D_8009D254) continue;
+        if (entity == g_PlayerActor) continue;
         enemy = entity->core;
         if (!enemy || enemy->hpAlive <= 0) continue;
         if (highestRank < (s8)enemy->field04.bytes.rank)
@@ -103,7 +103,11 @@ int Battle_RollEscapeChance(void) {
         if (result == -1)
             g_CurItemEffectData = g_EscapeBlockedTexts + Save_GetMetadataWindowIndex() * 14;
         else
+#ifdef VERSION_JP
+            g_CurItemEffectData = g_EscapeFailedTexts + Save_GetMetadataWindowIndex() * 15;
+#else
             g_CurItemEffectData = g_EscapeFailedTexts + Save_GetMetadataWindowIndex() * 17;
+#endif
         player = g_ActiveActor;
         attempts = ((unsigned int)player->stateFlags >> 25) & 7;
         if (attempts < 5)
@@ -176,7 +180,7 @@ void Battle_SetupEntityTarget(BattleEntity *actor) {
     if ((actor->entityFlags & 0x40000000) && !((EnemyCombatant *)actor->core)->deathPersist) {
         for (target = (BattleEntity *)g_FieldActorListHead; target; target = target->next) {
             EnemyCombatant *enemy;
-            if (target == D_8009D254 || target == actor) continue;
+            if (target == g_PlayerActor || target == actor) continue;
             enemy = target->core;
             if (enemy && enemy->hpAlive > 0 &&
                 /* Retail tests actor here, not the candidate target. */
@@ -185,7 +189,7 @@ void Battle_SetupEntityTarget(BattleEntity *actor) {
     } else if ((actor->entityFlags & 0x6000) && ((EnemyCombatant *)actor->core)->field04.bytes.kind == 3) {
         for (target = (BattleEntity *)g_FieldActorListHead; target; target = target->next) {
             EnemyCombatant *enemy;
-            if (target == D_8009D254 || target == actor) continue;
+            if (target == g_PlayerActor || target == actor) continue;
             enemy = target->core;
             if (enemy && enemy->hpAlive > 0 &&
                 target->parent == actor && enemy->field04.bytes.kind == 1) break;
@@ -219,11 +223,15 @@ void Battle_SetupEntityTarget(BattleEntity *actor) {
 }
 
 s8 g_BattleActiveTurnSlot, g_BattleItemMenuState, g_BattleTargetIndex;
+#ifdef VERSION_JP
+u8 g_BattleRemainingActions, g_BattleActionQueueCount;
+#else
 u8 g_BattleRemainingActions, g_BattleSlotCancelPending, g_BattleActionQueueCount;
+#endif
 
 static inline void FinishAction(void) {
     u8 i;
-    if ((unsigned int)((u16)g_BattleActionQueue[0].command - 3) < 404 && D_8009D254->actionMode >= 4)
+    if ((unsigned int)((u16)g_BattleActionQueue[0].command - 3) < 404 && g_PlayerActor->actionMode >= 4)
         g_GameStateFlags |= 0x100;
     if ((unsigned int)((u16)g_BattleActionQueue[0].command - 387) >= 21) {
         for (i=0; i<g_BattleActionQueueCount; i++) {
@@ -247,11 +255,18 @@ int Battle_HandleItemMenu(void) {
         FinishAction();
         Battle_MarkActiveEntities(g_BattleTargetList,g_BattleTargetIndex);
         PLAY_TABLE_SOUND(0x44C)
+#ifdef VERSION_JP
+        return active;
+    } else {
+        if ((g_FieldPadPressed&0x2000) && !MenuWidget_FindByModeAndSelectedBase(1,0) ) {
+            cancelled=1;
+#else
     } else {
         if ((g_FieldPadPressed&0x2000) && !MenuWidget_FindByModeAndSelectedBase(1,0) && g_BattleItemMenuState!=2) {
             cancelled=1;
             if (g_BattleRemainingActions==(g_ActiveActor->action->turnWord&15))g_BattleSlotCancelPending=1;
             else g_BattleSlotCancelPending=0;
+#endif
             if (g_BattleItemMenuState==1) MenuWidget_InitPool();
             else if (g_BattleItemMenuState==2) BattleCmd_UndoPending();
             if (--g_BattleActiveTurnSlot) {
@@ -279,7 +294,9 @@ int Battle_HandleItemMenu(void) {
                 }
                 Battle_CycleTarget(mode);
                 if ((g_FieldPadPressed&0x200)&&!cancelled) {
+#ifndef VERSION_JP
                     g_BattleSlotCancelPending=0;
+#endif
                     if(g_BattleTargetCount) {
                         Battle_FillActionQueue(&g_BattleTargetList[g_BattleTargetIndex]);
                         if(!g_BattleRemainingActions) {
@@ -317,7 +334,11 @@ int Battle_HandleItemMenu(void) {
 }
 
 u8 g_BattleActionQueueCount, g_BattleRemainingActions;
+#ifdef VERSION_JP
+u8 g_AyaActionStep;
+#else
 u8 g_BattleSlotCancelPending, g_AyaActionStep;
+#endif
 s8 g_BattleTargetCycleMode;
 u16 g_BattlePendingCommand;
 s8 g_BattleTargetIndex;
@@ -362,10 +383,12 @@ int Battle_StepEnemyTurn(s8 mode) {
     if (mode == 1) {
         int command = g_MenuFrameCommand;
         s16 queuedCommand = g_MenuFrameCommand;
+#ifndef VERSION_JP
         g_BattleSlotCancelPending = 0;
+#endif
         if (command > 0) {
             if (command < 387) {
-                SetSlot(g_BattleActionQueueCount, D_8009D254, queuedCommand, g_BattleActiveTurnSlot);
+                SetSlot(g_BattleActionQueueCount, g_PlayerActor, queuedCommand, g_BattleActiveTurnSlot);
                 g_BattleActionQueueCount++;
                 g_BattleActiveTurnSlot--;
                 g_BattleTargetCycleMode = 0;
@@ -407,7 +430,7 @@ int Battle_StepEnemyTurn(s8 mode) {
                     mode = 0;
                     break;
                 default:
-                    SetSlot(g_BattleActionQueueCount, D_8009D254, g_MenuFrameCommand, g_BattleActiveTurnSlot);
+                    SetSlot(g_BattleActionQueueCount, g_PlayerActor, g_MenuFrameCommand, g_BattleActiveTurnSlot);
                     g_BattleActiveTurnSlot--;
                     g_BattleActionQueueCount++;
                     g_BattleTargetCycleMode = 0;
@@ -415,12 +438,12 @@ int Battle_StepEnemyTurn(s8 mode) {
                     break;
                 }
             } else if (command < 409) {
-                SetSlot(g_BattleActionQueueCount, D_8009D254, queuedCommand, g_BattleActiveTurnSlot);
+                SetSlot(g_BattleActionQueueCount, g_PlayerActor, queuedCommand, g_BattleActiveTurnSlot);
                 if (!(g_GameStateFlags & 2)) {
-                    g_ActiveActor = D_8009D254->core;
-                    Asset_Find08Alt(0x453, 1, D_8009D254->posX.parts.integer,
-                                    D_8009D254->posY.parts.integer,
-                                    D_8009D254->posZ.parts.integer);
+                    g_ActiveActor = g_PlayerActor->core;
+                    Asset_Find08Alt(0x453, 1, g_PlayerActor->posX.parts.integer,
+                                    g_PlayerActor->posY.parts.integer,
+                                    g_PlayerActor->posZ.parts.integer);
                 }
                 switch (command) {
                 case 407:
@@ -437,7 +460,7 @@ int Battle_StepEnemyTurn(s8 mode) {
                 g_BattleTargetCycleMode = 0;
                 mode = -1;
             } else {
-                SetSlot(g_BattleActionQueueCount, D_8009D254, queuedCommand, g_BattleActiveTurnSlot);
+                SetSlot(g_BattleActionQueueCount, g_PlayerActor, queuedCommand, g_BattleActiveTurnSlot);
                 g_BattleActionQueueCount++;
                 g_BattleActiveTurnSlot = 0;
                 g_BattleTargetCycleMode = 0;
@@ -470,6 +493,22 @@ int Battle_StepEnemyTurn(s8 mode) {
 }
 
 /* COMMON supplies small-data metadata to MASPSX. */
+#ifdef VERSION_JP
+u8 g_BattleActionQueueCount;
+u8 g_BattleRemainingActions;
+
+/* Step the turn index back to the first slot of the action that ends at
+ * initial. This revision has no slot-zero guard: the first slot always
+ * starts a new action generation. The halfword parameter makes the rewind
+ * compute its own initial - 1 instead of reusing the one from the command
+ * lookup. */
+static inline void RewindTurn(s16 initial)
+{
+    g_BattleActionQueueCount = initial - 1;
+    while (g_BattleActionQueue[g_BattleActionQueueCount].actionGeneration ==
+           g_BattleActionQueue[g_BattleActionQueueCount - 1].actionGeneration)
+        g_BattleActionQueueCount--;
+#else
 u8 g_BattleActionQueueCount, g_BattleSlotCancelPending;
 u8 g_BattleRemainingActions;
 
@@ -498,6 +537,7 @@ static inline void RestorePending(int index)
         g_BattleSlotCancelPending = 0;
         g_BattleActionQueueCount = index;
     }
+#endif
 }
 
 void Battle_AdvanceTurnSlot(void)
@@ -512,7 +552,9 @@ void Battle_AdvanceTurnSlot(void)
         if (g_BattleRemainingActions == (g_ActiveActor->action->turnWord & 15)) {
             g_BattleActiveTurnSlot++;
             RewindTurn(savedIndex);
+#ifndef VERSION_JP
             RestorePending(savedIndex);
+#endif
         } else {
             RewindTurn(savedIndex);
         }
@@ -531,6 +573,13 @@ void Battle_AdvanceTurnSlot(void)
         g_BattleRemainingActions = g_ActiveActor->action->turnWord & 15;
     } else if (kind < 0x197) {
         g_BattleActiveTurnSlot++;
+#ifdef VERSION_JP
+        BattleCmd_UndoPending();
+        do {
+            g_BattleActionQueueCount--;
+        } while (g_BattleActionQueue[g_BattleActionQueueCount].actionGeneration ==
+                 g_BattleActionQueue[g_BattleActionQueueCount - 1].actionGeneration);
+#else
         if (!g_BattleSlotCancelPending)
             BattleCmd_UndoPending();
         savedIndex = g_BattleActionQueueCount;
@@ -546,6 +595,7 @@ void Battle_AdvanceTurnSlot(void)
             }
         }
         RestorePending(savedIndex);
+#endif
         g_BattleRemainingActions = g_ActiveActor->action->turnWord & 15;
     }
     generation = g_BattleActiveTurnSlot;
@@ -582,7 +632,7 @@ void Battle_InitFadeVars(void) {
                                    (level));                                             \
         } else if (kind == 4) {                                                          \
             for (actor = (BattleEntity *)g_FieldActorListHead; actor != 0; actor = actor->next) {                  \
-                if (actor != D_8009D254 && actor->core != 0 &&                           \
+                if (actor != g_PlayerActor && actor->core != 0 &&                           \
                     ((Combatant *)actor->core)->field04.bytes.kind == 4) {        \
                     Render_FadeEntityColor(&actor->renderObject, g_BattleFadeLevel,      \
                                            g_BattleFadeLevel, g_BattleFadeLevel);        \
@@ -686,7 +736,7 @@ inline static void Mark(BattleEntity *entity)
     entity = (BattleEntity *)g_FieldActorListHead;
     if (!entity)
       return;
-    active = D_8009D254;
+    active = g_PlayerActor;
     while (entity != 0)
     {
       if (((entity != active) && ((entity->core) != 0)) && ((((Combatant *)entity->core)->field04.bytes.kind) == 4))
@@ -789,7 +839,7 @@ void Battle_MarkActiveEntities(BattleTarget *table, int selected_index)
       center_copy = center;
       inside = center < 0x600;
       range_group = 4;
-      active = D_8009D254;
+      active = g_PlayerActor;
       cached_active = active;
       for (; table[slot].actor != 0; slot++)
     {
@@ -826,7 +876,7 @@ void Battle_MarkActiveEntities(BattleTarget *table, int selected_index)
       linked_kind = 1;
       group_kind = 4;
       /* Retail materializes both kinds before loading the active actor. */
-            active = D_8009D254;
+            active = g_PlayerActor;
       for (; table[slot].actor != 0; slot++)
     {
       MarkKinds(table[slot].actor, group_kind, linked_kind, active);
@@ -893,7 +943,7 @@ int Battle_ProcessActionSlot(BattleEntity *actor)
         } else if (state->field04.bytes.kind == 4) {
             BattleEntity *iter;
             for (iter = (BattleEntity *)g_FieldActorListHead; iter != 0; iter = iter->next) {
-                if (iter != D_8009D254 && iter->core != 0 &&
+                if (iter != g_PlayerActor && iter->core != 0 &&
                     ((EnemyCombatant *)iter->core)->field04.bytes.kind == 4) {
                     int shade = g_BattleFadeLevel;
                     if ((u8)shade <= 0x80) {
@@ -1076,7 +1126,7 @@ void Battle_UpdateEnemy(BattleEntity *entity) {
                             BattleEntity *player;
                             linkedActor = (BattleEntity *)g_FieldActorListHead;
                             if (linkedActor != 0) {
-                                player = D_8009D254;
+                                player = g_PlayerActor;
                                 do {
                                     if (linkedActor != player) {
                                         otherCore = linkedActor->core;
@@ -1187,7 +1237,7 @@ stepDeathAnimation:
                         break;
                     } else {
                         linkedCore = livingLink->core;
-                        if ((linkedCore == 0) || (livingLink == D_8009D254) || (linkedKindValue = linkedCore->field04.bytes.kind, (linkedKindValue == 0)) || (linkedKindValue == 2) || (linkedKindValue == 4) || (linkedCore->hpAlive <= 0)) {
+                        if ((linkedCore == 0) || (livingLink == g_PlayerActor) || (linkedKindValue = linkedCore->field04.bytes.kind, (linkedKindValue == 0)) || (linkedKindValue == 2) || (linkedKindValue == 4) || (linkedCore->hpAlive <= 0)) {
                             livingLink = livingLink->next;
                             continue;
                         }

@@ -94,7 +94,11 @@ void MenuCard_RedrawImageNodes(void) {
 
     if ((width = area.w) > 0 && (height = area.h) > 0) {
         background = (MemcardBackground *)&g_MemcardImageBundle[g_MemcardImageOffsets[0]];
+#ifdef VERSION_JP
+        source = &background->pixels[((area.y - 19) * 320 + area.x) * 3 / 4];
+#else
         source = &background->pixels[((area.y - 20) * 320 + area.x) * 3 / 4];
+#endif
         destination = (u32 *)g_MemcardCurrentScreen->overlayImage;
         words = width * 3 / 4;
         for (row = 0; row < height; row++) {

@@ -45,84 +45,83 @@ static inline void Battle_SetReactionTimer(u8 value) {
 }
 
 void Menu_MainUpdate(s32 arg0) {
+    /* The gauges are gouraud quads: vertices 0 and 2 are the left end of the
+     * gradient, 1 and 3 the right end. The shade variables, and the unions
+     * that also hold the player, carry a different colour channel in each
+     * block below. Giving every block its own variables changes the register
+     * allocation, so only the ones that do not are scoped to their block. */
     char unused_stack[0x2C0];
-    s16 temp_v0_7;
-    s16 temp_v0_8;
-    s16 temp_v1_10;
-    s16 temp_v1_11;
-    s16 temp_v1_13;
-    s16 temp_v1_8;
-    s32 *temp_s2;
-    s32 temp_a0_3;
-    s32 temp_a0_4;
-    s32 temp_v0;
-    s32 temp_v0_2;
-    s32 temp_v0_3;
-    s32 temp_v0_4;
-    s32 temp_v0_5;
-    s32 temp_v1;
-    s32 temp_v1_4;
-    s32 temp_v1_6;
-    s32 temp_v1_7;
-    s32 temp_v1_9;
-    register s32 var_a2;
-    register s32 var_a1;
-    register s32 var_a3;
+    s16 mirroredHp;
+    s16 hpBeforeHeal;
+    s16 curHpAfterHit;
+    s16 curHp;
+    s16 hpAfterHeal;
+    s16 curHpBeforeHit;
+    s32 *stateFlagsPtr;
+    s32 playerEntityFlags;
+    s32 expOrAcc;
+    s32 newAtbRate;
+    s32 newAtbStep;
+    s32 newExpOrAcc;
+    s32 atbGauge;
+    s32 speedBits;
+    s32 reactionFlags;
+    s32 enemyCoreFlags;
+    s32 contactAssetIndex;
+    s32 hitStateFlags;
+    register s32 shadeC;
+    register s32 shadeB;
+    register s32 shadeD;
     register union {
         s32 value;
         BattleEntity *entity;
-    } var_t0;
-    register s32 var_t1;
-    s32 var_v0_2;
-    s32 var_v0_3;
-    s32 var_v0_4;
-    register s32 var_v1;
-    register u32 var_a0;
-    register u8 var_a0_2;
-    u16 temp_a1;
+    } shadeOrPlayer;
+    register s32 phaseSlotOrShade;
+    register u32 shadeA;
+    u16 newHpAlive;
     register union {
         u32 value;
         BattleEntity *entity;
-    } var_v0;
-    u32 temp_a2;
-    EnemyActionEffect *temp_a0_2;
-    u8 temp_a0;
-    u8 temp_v0_6;
-    u8 temp_v1_12;
-    register Combatant *state0;
-    register Combatant *temp_a1_2;
-    EnemyCombatant *temp_v1_5;
-    BattleEntity *var_s0;
+    } brightOrPlayer;
+    u32 initialFlags;
+    EnemyActionEffect *enemyEffect;
+    u8 playerActionMode;
+    u8 reactionTimer;
+    u8 knockbackDistance;
+    register Combatant *actorState;
+    register Combatant *actor;
+    EnemyCombatant *enemy;
+    BattleEntity *entity;
 
-    state0 = g_ActiveActor;
-    temp_s2 = &state0->stateFlags;
+    actorState = g_ActiveActor;
+    stateFlagsPtr = &actorState->stateFlags;
     if (arg0 & 0xFF) {
         if (!(g_GameStateFlags & 0x100)) {
-            temp_a2 = state0->stateFlags;
-            temp_a1 = state0->hpAlive + state0->scaledOffense;
-            temp_v1 = temp_a2 & 0xC0;
-            state0->hpAlive = temp_a1;
-            if ((temp_v1 == 0x40) || (temp_v1 == 0x80)) {
-                state0->hpAlive = temp_a1 - ((state0->scaledOffense * 2) / 5);
-            } else if (temp_a2 & 0x100) {
-                state0->hpAlive = temp_a1 + (state0->scaledOffense >> 1);
+            initialFlags = actorState->stateFlags;
+            newHpAlive = actorState->hpAlive + actorState->scaledOffense;
+            speedBits = initialFlags & 0xC0;
+            actorState->hpAlive = newHpAlive;
+            if ((speedBits == 0x40) || (speedBits == 0x80)) {
+                actorState->hpAlive = newHpAlive - ((actorState->scaledOffense * 2) / 5);
+            } else if (initialFlags & 0x100) {
+                actorState->hpAlive = newHpAlive + (actorState->scaledOffense >> 1);
             }
-            temp_a1_2 = g_ActiveActor;
-            if ((temp_a1_2->exp_or_acc < temp_a1_2->maxAtk) && !(*temp_s2 & 0x2600)) {
-                temp_v0 = temp_a1_2->atbRate - 3;
-                temp_a1_2->atbRate = temp_v0;
-                if (temp_v0 <= 0) {
-                    temp_a1_2->atbRate = 1;
+            actor = g_ActiveActor;
+            if ((actor->exp_or_acc < actor->maxAtk) && !(*stateFlagsPtr & 0x2600)) {
+                newAtbRate = actor->atbRate - 3;
+                actor->atbRate = newAtbRate;
+                if (newAtbRate <= 0) {
+                    actor->atbRate = 1;
                 }
-                temp_v0_2 = temp_a1_2->atbStep - (temp_a1_2->maxAtk / (temp_a1_2->atbRate * 0x64));
-                temp_a1_2->atbStep = temp_v0_2;
-                if (temp_v0_2 < 0x1999) {
-                    temp_a1_2->atbStep = 0x1999;
+                newAtbStep = actor->atbStep - (actor->maxAtk / (actor->atbRate * 0x64));
+                actor->atbStep = newAtbStep;
+                if (newAtbStep < 0x1999) {
+                    actor->atbStep = 0x1999;
                 }
-                temp_v0_3 = g_ActiveActor->exp_or_acc + temp_a1_2->atbStep;
-                g_ActiveActor->exp_or_acc = temp_v0_3;
-                if (temp_v0_3 >= temp_a1_2->maxAtk) {
-                    temp_a1_2->atbGauge = 0xF0;
+                newExpOrAcc = g_ActiveActor->exp_or_acc + actor->atbStep;
+                g_ActiveActor->exp_or_acc = newExpOrAcc;
+                if (newExpOrAcc >= actor->maxAtk) {
+                    actor->atbGauge = 0xF0;
                     if (g_AkaoBgmHandle[0] != 0) {
                         Akao_SendTableCommand(g_AkaoBgmHandle[0], 0x455, 0, 0x80, 0x7F);
                     }
@@ -130,140 +129,144 @@ void Menu_MainUpdate(s32 arg0) {
             }
         }
         if ((arg0 & 0xFF) == 1) {
-            temp_a0 = D_8009D254->actionMode;
-            if (((temp_a0 == g_ActiveActor->actionMode12) || (temp_a0 == 5)) &&
+            playerActionMode = g_PlayerActor->actionMode;
+            if (((playerActionMode == g_ActiveActor->actionMode12) || (playerActionMode == 5)) &&
                 !((g_ActiveActor->attributes->effectFlags & 0x4000) && (g_ActiveActor->stateFlags & 0x4000) &&
                   (Pad_GetMenuPressedBitOrDisabled() << 0x18) > 0)) {
-                D_8009D2E8 &= ~1;
-            } else if (D_8009D254->actionMode >= 0xEU) {
-                D_8009D2E8 &= ~1;
+                g_FieldMoveLockFlags &= ~1;
+            } else if (g_PlayerActor->actionMode >= 0xEU) {
+                g_FieldMoveLockFlags &= ~1;
             } else {
-                D_8009D2E8 |= 1;
+                g_FieldMoveLockFlags |= 1;
             }
         }
     } else {
-        D_8009D2E8 |= 1;
+        g_FieldMoveLockFlags |= 1;
     }
     if (g_ActiveActor->exp_or_acc < 0) {
         g_ActiveActor->exp_or_acc = 0;
     }
-    if (*temp_s2 & 0x2000) {
-        var_v1 = g_BattleFrameCounter & 3;
-        if (var_v1 == 0) {
-            var_t1 = 0xFF;
-            var_t0.value = 0x3D;
-            var_a3 = 0x81;
-            var_a2 = 0x83;
-            var_a1 = 0x13;
+    if (*stateFlagsPtr & 0x2000) {
+        s32 drawSlot;
+        register s32 rightGreen;
+        register s32 leftRed;
+
+        phaseSlotOrShade = g_BattleFrameCounter & 3;
+        if (phaseSlotOrShade == 0) {
+            leftRed = 0xFF;
+            shadeOrPlayer.value = 0x3D;
+            shadeD = 0x81;
+            shadeC = 0x83;
+            rightGreen = 0x13;
             {
             asm volatile("");
-            var_v1 = g_ActiveDrawSlot;
+            phaseSlotOrShade = g_ActiveDrawSlot;
             do { } while (0);
-            var_a0 = 1;
-            g_BattlePeGauges[var_v1][1].r0 = var_t1;
+            shadeA = 1;
+            g_BattlePeGauges[phaseSlotOrShade][1].r0 = leftRed;
             }
-            g_BattlePeGauges[g_ActiveDrawSlot][1].g0 = var_t0.value;
-            g_BattlePeGauges[g_ActiveDrawSlot][1].b0 = var_a3;
-            g_BattlePeGauges[g_ActiveDrawSlot][1].r1 = var_a2;
-            g_BattlePeGauges[g_ActiveDrawSlot][1].g1 = var_a1;
-            g_BattlePeGauges[g_ActiveDrawSlot][1].b1 = var_a0;
-            g_BattlePeGauges[g_ActiveDrawSlot][1].r2 = var_t1;
-            g_BattlePeGauges[g_ActiveDrawSlot][1].g2 = var_t0.value;
-            g_BattlePeGauges[g_ActiveDrawSlot][1].b2 = var_a3;
-            g_BattlePeGauges[g_ActiveDrawSlot][1].r3 = var_a2;
-            g_BattlePeGauges[g_ActiveDrawSlot][1].g3 = var_a1;
-            var_v0_3 = g_ActiveDrawSlotRecord.slot;
-            g_BattlePeGauges[var_v0_3][1].b3 = var_a0;
+            g_BattlePeGauges[g_ActiveDrawSlot][1].g0 = shadeOrPlayer.value;
+            g_BattlePeGauges[g_ActiveDrawSlot][1].b0 = shadeD;
+            g_BattlePeGauges[g_ActiveDrawSlot][1].r1 = shadeC;
+            g_BattlePeGauges[g_ActiveDrawSlot][1].g1 = rightGreen;
+            g_BattlePeGauges[g_ActiveDrawSlot][1].b1 = shadeA;
+            g_BattlePeGauges[g_ActiveDrawSlot][1].r2 = leftRed;
+            g_BattlePeGauges[g_ActiveDrawSlot][1].g2 = shadeOrPlayer.value;
+            g_BattlePeGauges[g_ActiveDrawSlot][1].b2 = shadeD;
+            g_BattlePeGauges[g_ActiveDrawSlot][1].r3 = shadeC;
+            g_BattlePeGauges[g_ActiveDrawSlot][1].g3 = rightGreen;
+            drawSlot = g_ActiveDrawSlotRecord.slot;
+            g_BattlePeGauges[drawSlot][1].b3 = shadeA;
         }
-        else if (var_v1 == 1) {
-            var_a2 = 0xC1;
-            var_a1 = 0x28;
+        else if (phaseSlotOrShade == 1) {
+            shadeC = 0xC1;
+            rightGreen = 0x28;
             {
             asm volatile("");
-            var_v1 = g_ActiveDrawSlot;
+            phaseSlotOrShade = g_ActiveDrawSlot;
             do { } while (0);
-            var_a0 = 0x41;
-            g_BattlePeGauges[var_v1][1].r0 = var_a2;
+            shadeA = 0x41;
+            g_BattlePeGauges[phaseSlotOrShade][1].r0 = shadeC;
             }
-            g_BattlePeGauges[g_ActiveDrawSlot][1].g0 = var_a1;
-            g_BattlePeGauges[g_ActiveDrawSlot][1].b0 = var_a0;
-            g_BattlePeGauges[g_ActiveDrawSlot][1].r1 = var_a2;
-            g_BattlePeGauges[g_ActiveDrawSlot][1].g1 = var_a1;
-            g_BattlePeGauges[g_ActiveDrawSlot][1].b1 = var_a0;
-            g_BattlePeGauges[g_ActiveDrawSlot][1].r2 = var_a2;
-            g_BattlePeGauges[g_ActiveDrawSlot][1].g2 = var_a1;
-            g_BattlePeGauges[g_ActiveDrawSlot][1].b2 = var_a0;
-            g_BattlePeGauges[g_ActiveDrawSlot][1].r3 = var_a2;
-            g_BattlePeGauges[g_ActiveDrawSlot][1].g3 = var_a1;
-            var_v0_3 = g_ActiveDrawSlotRecord.slot;
-            g_BattlePeGauges[var_v0_3][1].b3 = var_a0;
+            g_BattlePeGauges[g_ActiveDrawSlot][1].g0 = rightGreen;
+            g_BattlePeGauges[g_ActiveDrawSlot][1].b0 = shadeA;
+            g_BattlePeGauges[g_ActiveDrawSlot][1].r1 = shadeC;
+            g_BattlePeGauges[g_ActiveDrawSlot][1].g1 = rightGreen;
+            g_BattlePeGauges[g_ActiveDrawSlot][1].b1 = shadeA;
+            g_BattlePeGauges[g_ActiveDrawSlot][1].r2 = shadeC;
+            g_BattlePeGauges[g_ActiveDrawSlot][1].g2 = rightGreen;
+            g_BattlePeGauges[g_ActiveDrawSlot][1].b2 = shadeA;
+            g_BattlePeGauges[g_ActiveDrawSlot][1].r3 = shadeC;
+            g_BattlePeGauges[g_ActiveDrawSlot][1].g3 = rightGreen;
+            drawSlot = g_ActiveDrawSlotRecord.slot;
+            g_BattlePeGauges[drawSlot][1].b3 = shadeA;
         }
-        else if (var_v1 == 2) {
-            var_t1 = 0x83;
-            var_t0.value = 0x13;
-            var_a3 = 1;
-            var_a2 = 0xFF;
-            var_a1 = 0x3D;
+        else if (phaseSlotOrShade == 2) {
+            leftRed = 0x83;
+            shadeOrPlayer.value = 0x13;
+            shadeD = 1;
+            shadeC = 0xFF;
+            rightGreen = 0x3D;
             {
             asm volatile("");
-            var_v1 = g_ActiveDrawSlot;
+            phaseSlotOrShade = g_ActiveDrawSlot;
             do { } while (0);
-            var_a0 = 0x81;
-            g_BattlePeGauges[var_v1][1].r0 = var_t1;
+            shadeA = 0x81;
+            g_BattlePeGauges[phaseSlotOrShade][1].r0 = leftRed;
             }
-            g_BattlePeGauges[g_ActiveDrawSlot][1].g0 = var_t0.value;
-            g_BattlePeGauges[g_ActiveDrawSlot][1].b0 = var_a3;
-            g_BattlePeGauges[g_ActiveDrawSlot][1].r1 = var_a2;
-            g_BattlePeGauges[g_ActiveDrawSlot][1].g1 = var_a1;
-            g_BattlePeGauges[g_ActiveDrawSlot][1].b1 = var_a0;
-            g_BattlePeGauges[g_ActiveDrawSlot][1].r2 = var_t1;
-            g_BattlePeGauges[g_ActiveDrawSlot][1].g2 = var_t0.value;
-            g_BattlePeGauges[g_ActiveDrawSlot][1].b2 = var_a3;
-            g_BattlePeGauges[g_ActiveDrawSlot][1].r3 = var_a2;
-            g_BattlePeGauges[g_ActiveDrawSlot][1].g3 = var_a1;
-            var_v0_3 = g_ActiveDrawSlotRecord.slot;
-            g_BattlePeGauges[var_v0_3][1].b3 = var_a0;
+            g_BattlePeGauges[g_ActiveDrawSlot][1].g0 = shadeOrPlayer.value;
+            g_BattlePeGauges[g_ActiveDrawSlot][1].b0 = shadeD;
+            g_BattlePeGauges[g_ActiveDrawSlot][1].r1 = shadeC;
+            g_BattlePeGauges[g_ActiveDrawSlot][1].g1 = rightGreen;
+            g_BattlePeGauges[g_ActiveDrawSlot][1].b1 = shadeA;
+            g_BattlePeGauges[g_ActiveDrawSlot][1].r2 = leftRed;
+            g_BattlePeGauges[g_ActiveDrawSlot][1].g2 = shadeOrPlayer.value;
+            g_BattlePeGauges[g_ActiveDrawSlot][1].b2 = shadeD;
+            g_BattlePeGauges[g_ActiveDrawSlot][1].r3 = shadeC;
+            g_BattlePeGauges[g_ActiveDrawSlot][1].g3 = rightGreen;
+            drawSlot = g_ActiveDrawSlotRecord.slot;
+            g_BattlePeGauges[drawSlot][1].b3 = shadeA;
         }
         else {
-        var_a2 = 0xC1;
-        if (var_v1 == 3) {
-            var_a2 = 0xC1;
-            var_a1 = 0x28;
+        shadeC = 0xC1;
+        if (phaseSlotOrShade == 3) {
+            shadeC = 0xC1;
+            rightGreen = 0x28;
             {
             asm volatile("");
-            var_v1 = g_ActiveDrawSlot;
+            phaseSlotOrShade = g_ActiveDrawSlot;
             do { } while (0);
-            var_a0 = 0x41;
-            g_BattlePeGauges[var_v1][1].r0 = var_a2;
+            shadeA = 0x41;
+            g_BattlePeGauges[phaseSlotOrShade][1].r0 = shadeC;
             }
-            g_BattlePeGauges[g_ActiveDrawSlot][1].g0 = var_a1;
-            g_BattlePeGauges[g_ActiveDrawSlot][1].b0 = var_a0;
-            g_BattlePeGauges[g_ActiveDrawSlot][1].r1 = var_a2;
-            g_BattlePeGauges[g_ActiveDrawSlot][1].g1 = var_a1;
-            g_BattlePeGauges[g_ActiveDrawSlot][1].b1 = var_a0;
-            g_BattlePeGauges[g_ActiveDrawSlot][1].r2 = var_a2;
-            g_BattlePeGauges[g_ActiveDrawSlot][1].g2 = var_a1;
-            g_BattlePeGauges[g_ActiveDrawSlot][1].b2 = var_a0;
-            g_BattlePeGauges[g_ActiveDrawSlot][1].r3 = var_a2;
-            g_BattlePeGauges[g_ActiveDrawSlot][1].g3 = var_a1;
-            var_v0_3 = g_ActiveDrawSlot;
-            g_BattlePeGauges[var_v0_3][1].b3 = var_a0;
+            g_BattlePeGauges[g_ActiveDrawSlot][1].g0 = rightGreen;
+            g_BattlePeGauges[g_ActiveDrawSlot][1].b0 = shadeA;
+            g_BattlePeGauges[g_ActiveDrawSlot][1].r1 = shadeC;
+            g_BattlePeGauges[g_ActiveDrawSlot][1].g1 = rightGreen;
+            g_BattlePeGauges[g_ActiveDrawSlot][1].b1 = shadeA;
+            g_BattlePeGauges[g_ActiveDrawSlot][1].r2 = shadeC;
+            g_BattlePeGauges[g_ActiveDrawSlot][1].g2 = rightGreen;
+            g_BattlePeGauges[g_ActiveDrawSlot][1].b2 = shadeA;
+            g_BattlePeGauges[g_ActiveDrawSlot][1].r3 = shadeC;
+            g_BattlePeGauges[g_ActiveDrawSlot][1].g3 = rightGreen;
+            drawSlot = g_ActiveDrawSlot;
+            g_BattlePeGauges[drawSlot][1].b3 = shadeA;
         }
         }
-        if (D_8009D254->actionMode != 0x12) {
-            ((void (*)(BattleEntity *, int, int))Entity_SetActionMode)(D_8009D254, 0x12U, var_a2);
+        if (g_PlayerActor->actionMode != 0x12) {
+            ((void (*)(BattleEntity *, int, int))Entity_SetActionMode)(g_PlayerActor, 0x12U, shadeC);
         }
         if (g_BattleHaltTimer == 0x5A) {
             s32 reset_flags;
             u32 reset_operand;
 
-            Entity_SetActionMode(D_8009D254, g_ActiveActor->actionMode12);
-            reset_flags = *temp_s2;
+            Entity_SetActionMode(g_PlayerActor, g_ActiveActor->actionMode12);
+            reset_flags = *stateFlagsPtr;
             reset_operand = ~0x2000U;
             reset_flags &= reset_operand;
             reset_operand = ((union { Combatant *actor; u32 word; } *)&g_ActiveActor)->word;
             g_BattleHaltTimer = 0;
-            *temp_s2 = reset_flags;
+            *stateFlagsPtr = reset_flags;
             ((Combatant *)reset_operand)->exp_or_acc = 0x10000;
             g_BattlePeGauges[0][1].r0 = 0xFF;
             g_BattlePeGauges[0][1].g0 = 0x3D;
@@ -291,116 +294,123 @@ void Menu_MainUpdate(s32 arg0) {
             g_BattlePeGauges[1][1].b3 = 1;
         } else {
             g_BattleHaltTimer += 1;
-            D_8009D254->motionX = 0;
-            D_8009D254->motionY = 0;
-            D_8009D254->motionZ = 0;
+            g_PlayerActor->motionX = 0;
+            g_PlayerActor->motionY = 0;
+            g_PlayerActor->motionZ = 0;
         }
     }
     if (!(g_GameStateFlags & 0x100)) {
         register Combatant *timer_state;
 
         timer_state = g_ActiveActor;
-        temp_v0_4 = timer_state->atbGauge;
-        if (temp_v0_4 > 0) {
-            temp_v0_4 -= 1;
-            timer_state->atbGauge = temp_v0_4;
-            if (temp_v0_4 != 0) {
-                var_v1 = g_BattleFrameCounter & 3;
-                if (var_v1 == 0) {
-                    var_t0.value = 0x82;
-                    var_a3 = 0x36;
-                    var_a2 = 0x4A;
-                    var_a1 = 0xFF;
+        atbGauge = timer_state->atbGauge;
+        if (atbGauge > 0) {
+            atbGauge -= 1;
+            timer_state->atbGauge = atbGauge;
+            if (atbGauge != 0) {
+                s32 drawSlot;
+                register u8 rightBlue;
+                register s32 rightRed;
+                register s32 leftBlue;
+
+                phaseSlotOrShade = g_BattleFrameCounter & 3;
+                if (phaseSlotOrShade == 0) {
+                    shadeOrPlayer.value = 0x82;
+                    leftBlue = 0x36;
+                    rightRed = 0x4A;
+                    shadeB = 0xFF;
                     {
                     asm volatile("");
-                    var_v1 = g_ActiveDrawSlot;
+                    phaseSlotOrShade = g_ActiveDrawSlot;
                     do { } while (0);
-                    var_a0_2 = 0x3B;
-                    g_BattlePeGauges[var_v1][0].r0 = 0;
+                    rightBlue = 0x3B;
+                    g_BattlePeGauges[phaseSlotOrShade][0].r0 = 0;
                     }
-                    g_BattlePeGauges[g_ActiveDrawSlot][0].g0 = var_t0.value;
-                    g_BattlePeGauges[g_ActiveDrawSlot][0].b0 = var_a3;
-                    g_BattlePeGauges[g_ActiveDrawSlot][0].r1 = var_a2;
-                    g_BattlePeGauges[g_ActiveDrawSlot][0].g1 = var_a1;
+                    g_BattlePeGauges[g_ActiveDrawSlot][0].g0 = shadeOrPlayer.value;
+                    g_BattlePeGauges[g_ActiveDrawSlot][0].b0 = leftBlue;
+                    g_BattlePeGauges[g_ActiveDrawSlot][0].r1 = rightRed;
+                    g_BattlePeGauges[g_ActiveDrawSlot][0].g1 = shadeB;
                     g_BattlePeGauges[g_ActiveDrawSlot][0].b1 = 0x3B;
                     g_BattlePeGauges[g_ActiveDrawSlot][0].r2 = 0;
-                    g_BattlePeGauges[g_ActiveDrawSlot][0].g2 = var_t0.value;
-                    g_BattlePeGauges[g_ActiveDrawSlot][0].b2 = var_a3;
-                    g_BattlePeGauges[g_ActiveDrawSlot][0].r3 = var_a2;
-                    g_BattlePeGauges[g_ActiveDrawSlot][0].g3 = var_a1;
-                    var_v0_4 = g_ActiveDrawSlotRecord.slot;
-                    g_BattlePeGauges[var_v0_4][0].b3 = var_a0_2;
+                    g_BattlePeGauges[g_ActiveDrawSlot][0].g2 = shadeOrPlayer.value;
+                    g_BattlePeGauges[g_ActiveDrawSlot][0].b2 = leftBlue;
+                    g_BattlePeGauges[g_ActiveDrawSlot][0].r3 = rightRed;
+                    g_BattlePeGauges[g_ActiveDrawSlot][0].g3 = shadeB;
+                    drawSlot = g_ActiveDrawSlotRecord.slot;
+                    g_BattlePeGauges[drawSlot][0].b3 = rightBlue;
                 }
-                else if (var_v1 == 1) {
-                    var_a2 = 0x25;
-                    var_a1 = 0xC1;
+                else if (phaseSlotOrShade == 1) {
+                    rightRed = 0x25;
+                    shadeB = 0xC1;
                     {
                     asm volatile("");
-                    var_v1 = g_ActiveDrawSlot;
+                    phaseSlotOrShade = g_ActiveDrawSlot;
                     do { } while (0);
-                    var_a0_2 = 0x39;
-                    g_BattlePeGauges[var_v1][0].r0 = var_a2;
+                    rightBlue = 0x39;
+                    g_BattlePeGauges[phaseSlotOrShade][0].r0 = rightRed;
                     }
-                    g_BattlePeGauges[g_ActiveDrawSlot][0].g0 = var_a1;
-                    g_BattlePeGauges[g_ActiveDrawSlot][0].b0 = var_a0_2;
-                    g_BattlePeGauges[g_ActiveDrawSlot][0].r1 = var_a2;
-                    g_BattlePeGauges[g_ActiveDrawSlot][0].g1 = var_a1;
-                    g_BattlePeGauges[g_ActiveDrawSlot][0].b1 = var_a0_2;
-                    g_BattlePeGauges[g_ActiveDrawSlot][0].r2 = var_a2;
-                    g_BattlePeGauges[g_ActiveDrawSlot][0].g2 = var_a1;
-                    g_BattlePeGauges[g_ActiveDrawSlot][0].b2 = var_a0_2;
-                    g_BattlePeGauges[g_ActiveDrawSlot][0].r3 = var_a2;
-                    g_BattlePeGauges[g_ActiveDrawSlot][0].g3 = var_a1;
-                    var_v0_4 = g_ActiveDrawSlotRecord.slot;
-                    g_BattlePeGauges[var_v0_4][0].b3 = var_a0_2;
+                    g_BattlePeGauges[g_ActiveDrawSlot][0].g0 = shadeB;
+                    g_BattlePeGauges[g_ActiveDrawSlot][0].b0 = rightBlue;
+                    g_BattlePeGauges[g_ActiveDrawSlot][0].r1 = rightRed;
+                    g_BattlePeGauges[g_ActiveDrawSlot][0].g1 = shadeB;
+                    g_BattlePeGauges[g_ActiveDrawSlot][0].b1 = rightBlue;
+                    g_BattlePeGauges[g_ActiveDrawSlot][0].r2 = rightRed;
+                    g_BattlePeGauges[g_ActiveDrawSlot][0].g2 = shadeB;
+                    g_BattlePeGauges[g_ActiveDrawSlot][0].b2 = rightBlue;
+                    g_BattlePeGauges[g_ActiveDrawSlot][0].r3 = rightRed;
+                    g_BattlePeGauges[g_ActiveDrawSlot][0].g3 = shadeB;
+                    drawSlot = g_ActiveDrawSlotRecord.slot;
+                    g_BattlePeGauges[drawSlot][0].b3 = rightBlue;
                 }
-                else if (var_v1 == 2) {
-                    var_t0.value = 0x4A;
-                    var_a3 = 0xFF;
-                    var_a2 = 0x3B;
-                    var_a1 = 0x82;
+                else if (phaseSlotOrShade == 2) {
+                    register u8 rightBlue;
+
+                    shadeOrPlayer.value = 0x4A;
+                    leftBlue = 0xFF;
+                    rightRed = 0x3B;
+                    shadeB = 0x82;
                     {
                     asm volatile("");
-                    var_v1 = g_ActiveDrawSlot;
+                    phaseSlotOrShade = g_ActiveDrawSlot;
                     do { } while (0);
-                    var_a0_2 = 0x36;
-                    g_BattlePeGauges[var_v1][0].r0 = var_t0.value;
+                    rightBlue = 0x36;
+                    g_BattlePeGauges[phaseSlotOrShade][0].r0 = shadeOrPlayer.value;
                     }
-                    g_BattlePeGauges[g_ActiveDrawSlot][0].g0 = var_a3;
-                    g_BattlePeGauges[g_ActiveDrawSlot][0].b0 = var_a2;
+                    g_BattlePeGauges[g_ActiveDrawSlot][0].g0 = leftBlue;
+                    g_BattlePeGauges[g_ActiveDrawSlot][0].b0 = rightRed;
                     g_BattlePeGauges[g_ActiveDrawSlot][0].r1 = 0;
-                    g_BattlePeGauges[g_ActiveDrawSlot][0].g1 = var_a1;
-                    g_BattlePeGauges[g_ActiveDrawSlot][0].b1 = var_a0_2;
-                    g_BattlePeGauges[g_ActiveDrawSlot][0].r2 = var_t0.value;
-                    g_BattlePeGauges[g_ActiveDrawSlot][0].g2 = var_a3;
-                    g_BattlePeGauges[g_ActiveDrawSlot][0].b2 = var_a2;
+                    g_BattlePeGauges[g_ActiveDrawSlot][0].g1 = shadeB;
+                    g_BattlePeGauges[g_ActiveDrawSlot][0].b1 = rightBlue;
+                    g_BattlePeGauges[g_ActiveDrawSlot][0].r2 = shadeOrPlayer.value;
+                    g_BattlePeGauges[g_ActiveDrawSlot][0].g2 = leftBlue;
+                    g_BattlePeGauges[g_ActiveDrawSlot][0].b2 = rightRed;
                     g_BattlePeGauges[g_ActiveDrawSlot][0].r3 = 0;
-                    g_BattlePeGauges[g_ActiveDrawSlot][0].g3 = var_a1;
-                    var_v0_4 = g_ActiveDrawSlotRecord.slot;
-                    g_BattlePeGauges[var_v0_4][0].b3 = var_a0_2;
+                    g_BattlePeGauges[g_ActiveDrawSlot][0].g3 = shadeB;
+                    drawSlot = g_ActiveDrawSlotRecord.slot;
+                    g_BattlePeGauges[drawSlot][0].b3 = rightBlue;
                 }
-                else if (var_v1 == 3) {
-                    var_a2 = 0x25;
-                    var_a1 = 0xC1;
+                else if (phaseSlotOrShade == 3) {
+                    rightRed = 0x25;
+                    shadeB = 0xC1;
                     {
                     asm volatile("");
-                    var_v1 = g_ActiveDrawSlot;
+                    phaseSlotOrShade = g_ActiveDrawSlot;
                     do { } while (0);
-                    var_a0_2 = 0x39;
-                    g_BattlePeGauges[var_v1][0].r0 = var_a2;
+                    rightBlue = 0x39;
+                    g_BattlePeGauges[phaseSlotOrShade][0].r0 = rightRed;
                     }
-                    g_BattlePeGauges[g_ActiveDrawSlot][0].g0 = var_a1;
-                    g_BattlePeGauges[g_ActiveDrawSlot][0].b0 = var_a0_2;
-                    g_BattlePeGauges[g_ActiveDrawSlot][0].r1 = var_a2;
-                    g_BattlePeGauges[g_ActiveDrawSlot][0].g1 = var_a1;
-                    g_BattlePeGauges[g_ActiveDrawSlot][0].b1 = var_a0_2;
-                    g_BattlePeGauges[g_ActiveDrawSlot][0].r2 = var_a2;
-                    g_BattlePeGauges[g_ActiveDrawSlot][0].g2 = var_a1;
-                    g_BattlePeGauges[g_ActiveDrawSlot][0].b2 = var_a0_2;
-                    g_BattlePeGauges[g_ActiveDrawSlot][0].r3 = var_a2;
-                    g_BattlePeGauges[g_ActiveDrawSlot][0].g3 = var_a1;
-                    var_v0_4 = g_ActiveDrawSlot;
-                    g_BattlePeGauges[var_v0_4][0].b3 = var_a0_2;
+                    g_BattlePeGauges[g_ActiveDrawSlot][0].g0 = shadeB;
+                    g_BattlePeGauges[g_ActiveDrawSlot][0].b0 = rightBlue;
+                    g_BattlePeGauges[g_ActiveDrawSlot][0].r1 = rightRed;
+                    g_BattlePeGauges[g_ActiveDrawSlot][0].g1 = shadeB;
+                    g_BattlePeGauges[g_ActiveDrawSlot][0].b1 = rightBlue;
+                    g_BattlePeGauges[g_ActiveDrawSlot][0].r2 = rightRed;
+                    g_BattlePeGauges[g_ActiveDrawSlot][0].g2 = shadeB;
+                    g_BattlePeGauges[g_ActiveDrawSlot][0].b2 = rightBlue;
+                    g_BattlePeGauges[g_ActiveDrawSlot][0].r3 = rightRed;
+                    g_BattlePeGauges[g_ActiveDrawSlot][0].g3 = shadeB;
+                    drawSlot = g_ActiveDrawSlot;
+                    g_BattlePeGauges[drawSlot][0].b3 = rightBlue;
                 }
                 if (g_ActiveActor->exp_or_acc < g_ActiveActor->maxAtk) {
                     g_ActiveActor->atbGauge = 0;
@@ -458,80 +468,80 @@ void Menu_MainUpdate(s32 arg0) {
                 g_BattlePeGauges[1][0].b3 = 0x3B;
             }
         }
-        temp_v1_4 = *temp_s2;
-        if (temp_v1_4 & 0x800000) {
-            temp_v0_6 = Battle_GetReactionTimer() - 1;
-            Battle_SetReactionTimer(temp_v0_6);
-            if ((temp_v0_6 << 0x18) <= 0) {
-                *temp_s2 &= 0xFF7FFFFF;
+        reactionFlags = *stateFlagsPtr;
+        if (reactionFlags & 0x800000) {
+            reactionTimer = Battle_GetReactionTimer() - 1;
+            Battle_SetReactionTimer(reactionTimer);
+            if ((reactionTimer << 0x18) <= 0) {
+                *stateFlagsPtr &= 0xFF7FFFFF;
             }
-        } else if (!(temp_v1_4 & 0x180000)) {
-            var_s0 = (BattleEntity *)g_FieldActorListHead;
-            if (var_s0 != NULL) {
+        } else if (!(reactionFlags & 0x180000)) {
+            entity = (BattleEntity *)g_FieldActorListHead;
+            if (entity != NULL) {
                 do {
-                    if (var_s0 != D_8009D254) {
+                    if (entity != g_PlayerActor) {
                         {
-                        register void *entity0;
+                        register void *entityCore;
 
-                        entity0 = var_s0->core;
-                        if ((entity0 != NULL) && !(var_s0->entityFlags & 0x10)) {
-                            temp_v1_5 = entity0;
-                            temp_a0_2 = temp_v1_5->effect;
-                            if ((temp_a0_2 != NULL) && (*temp_s2 & 0x4000)) {
-                                temp_v1_6 = temp_v1_5->coreFlags;
-                                if ((temp_v1_6 < 0) && ((temp_a0_2->state - 1) < 2U)) {
-                                    temp_v1_7 = ((unsigned int)temp_v1_6 >> 0x15) & 7;
-                                    if (temp_v1_7 < 3) {
-                                        Asset_Find08w(temp_v1_5->contactAssetIds[temp_v1_7], 0, var_s0->renderObject.target_x, var_s0->renderObject.target_y, var_s0->renderObject.target_z);
+                        entityCore = entity->core;
+                        if ((entityCore != NULL) && !(entity->entityFlags & 0x10)) {
+                            enemy = entityCore;
+                            enemyEffect = enemy->effect;
+                            if ((enemyEffect != NULL) && (*stateFlagsPtr & 0x4000)) {
+                                enemyCoreFlags = enemy->coreFlags;
+                                if ((enemyCoreFlags < 0) && ((enemyEffect->state - 1) < 2U)) {
+                                    contactAssetIndex = ((unsigned int)enemyCoreFlags >> 0x15) & 7;
+                                    if (contactAssetIndex < 3) {
+                                        Asset_Find08w(enemy->contactAssetIds[contactAssetIndex], 0, entity->renderObject.target_x, entity->renderObject.target_y, entity->renderObject.target_z);
                                     }
-                                    *temp_s2 |= 0x10000000;
-                                    Entity_ResolveDropTable(var_s0);
-                                    D_8009D254->motionX = 0;
-                                    D_8009D254->motionY = 0;
-                                    D_8009D254->motionZ = 0;
+                                    *stateFlagsPtr |= 0x10000000;
+                                    Entity_ResolveDropTable(entity);
+                                    g_PlayerActor->motionX = 0;
+                                    g_PlayerActor->motionY = 0;
+                                    g_PlayerActor->motionZ = 0;
                                     {
-                                    u16 v9c;
-                                    s32 vflags;
+                                    u16 rewardFactorB;
+                                    s32 coreFlags;
 
-                                    v9c = temp_v1_5->rewardFactorB;
-                                    vflags = temp_v1_5->coreFlags;
-                                    v9c = (u16) (v9c + 1);
-                                    vflags &= 0x7FFFFFFF;
-                                    temp_v1_5->coreFlags = vflags;
-                                    temp_v1_5->rewardFactorB = v9c;
+                                    rewardFactorB = enemy->rewardFactorB;
+                                    coreFlags = enemy->coreFlags;
+                                    rewardFactorB = (u16) (rewardFactorB + 1);
+                                    coreFlags &= 0x7FFFFFFF;
+                                    enemy->coreFlags = coreFlags;
+                                    enemy->rewardFactorB = rewardFactorB;
                                     }
                                     {
-                                    s32 s2_flags;
+                                    s32 oldStateFlags;
 
-                                    s2_flags = *temp_s2;
+                                    oldStateFlags = *stateFlagsPtr;
                                     g_AyaStatusEffectTimer = 0x5A;
-                                    *temp_s2 = s2_flags | 0x01000000;
+                                    *stateFlagsPtr = oldStateFlags | 0x01000000;
                                     }
                                 }
                                 {
                                 register Combatant *desc_state;
 
                                 desc_state = g_ActiveActor;
-                                temp_v1_8 = (s16) desc_state->curHP;
-                                if ((s16) desc_state->maxHP >= temp_v1_8) {
-                                    register BattleEntity *d254;
+                                curHpBeforeHit = (s16) desc_state->curHP;
+                                if ((s16) desc_state->maxHP >= curHpBeforeHit) {
+                                    register BattleEntity *player;
 
-                                    d254 = D_8009D254;
-                                    desc_state->panelA_val = (s16) (desc_state->hpMirror - temp_v1_8);
+                                    player = g_PlayerActor;
+                                    desc_state->panelA_val = (s16) (desc_state->hpMirror - curHpBeforeHit);
                                     {
-                                    u16 copy210;
+                                    u16 screenX;
 
-                                    copy210 = (u16)d254->renderObject.projected_x;
-                                    g_ActiveActor->panelA_x = copy210;
+                                    screenX = (u16)player->renderObject.projected_x;
+                                    g_ActiveActor->panelA_x = screenX;
                                     }
                                     {
-                                    u16 copy212;
+                                    u16 screenY;
                                     register Combatant *desc_tail;
 
-                                    copy212 = (u16)d254->renderObject.projected_y;
+                                    screenY = (u16)player->renderObject.projected_y;
                                     g_ActiveActor->panelA_timer = 0x1EU;
                                     desc_tail = g_ActiveActor;
-                                    desc_state->panelA_y = copy212;
+                                    desc_state->panelA_y = screenY;
                                     if (desc_tail->panelA_val == 0) {
                                         desc_tail->panelA_scale = 0;
                                     } else {
@@ -542,40 +552,40 @@ void Menu_MainUpdate(s32 arg0) {
                                 }
                                 }
                             }
-                            if (var_s0->entityFlags & 0x02000000) {
-                                temp_v1_9 = *temp_s2;
-                                if (!(temp_v1_9 & 0x01000000) && (temp_v1_5->hpAlive > 0)) {
-                                    if (!(temp_v1_9 & 0x200)) {
-                                        g_ActiveActor->curHP = (s16) (g_ActiveActor->curHP - temp_v1_5->contactDamage);
+                            if (entity->entityFlags & 0x02000000) {
+                                hitStateFlags = *stateFlagsPtr;
+                                if (!(hitStateFlags & 0x01000000) && (enemy->hpAlive > 0)) {
+                                    if (!(hitStateFlags & 0x200)) {
+                                        g_ActiveActor->curHP = (s16) (g_ActiveActor->curHP - enemy->contactDamage);
                                     }
                                     {
-                                    s32 s2_flags2;
+                                    s32 oldStateFlags;
                                     register Combatant *desc_state;
 
                                     g_AyaStatusEffectTimer = 0x5A;
-                                    s2_flags2 = *temp_s2;
+                                    oldStateFlags = *stateFlagsPtr;
                                     desc_state = g_ActiveActor;
-                                    *temp_s2 = s2_flags2 | 0x01000000;
-                                    temp_v1_10 = (s16) desc_state->curHP;
-                                    if ((s16) desc_state->maxHP >= temp_v1_10) {
-                                        register BattleEntity *d254;
+                                    *stateFlagsPtr = oldStateFlags | 0x01000000;
+                                    curHpAfterHit = (s16) desc_state->curHP;
+                                    if ((s16) desc_state->maxHP >= curHpAfterHit) {
+                                        register BattleEntity *player;
 
-                                        d254 = D_8009D254;
-                                        desc_state->panelA_val = (s16) (desc_state->hpMirror - temp_v1_10);
+                                        player = g_PlayerActor;
+                                        desc_state->panelA_val = (s16) (desc_state->hpMirror - curHpAfterHit);
                                         {
-                                        u16 copy210;
+                                        u16 screenX;
 
-                                        copy210 = (u16)d254->renderObject.projected_x;
-                                        desc_state->panelA_x = copy210;
+                                        screenX = (u16)player->renderObject.projected_x;
+                                        desc_state->panelA_x = screenX;
                                         }
                                         {
-                                        u16 copy212;
+                                        u16 screenY;
                                         register Combatant *desc_tail;
 
-                                        copy212 = (u16)d254->renderObject.projected_y;
+                                        screenY = (u16)player->renderObject.projected_y;
                                         desc_state->panelA_timer = 0x1EU;
                                         desc_tail = g_ActiveActor;
-                                        desc_state->panelA_y = copy212;
+                                        desc_state->panelA_y = screenY;
                                         if (desc_tail->panelA_val == 0) {
                                             desc_tail->panelA_scale = 0;
                                         } else {
@@ -589,48 +599,48 @@ void Menu_MainUpdate(s32 arg0) {
                                     register s32 clear_flags;
 
                                     clear_flags = 0xFFF3FFFF;
-                                    D_8009D254->motionX = 0;
-                                    D_8009D254->motionY = 0;
-                                    D_8009D254->motionZ = 0;
-                                    D_8009D254->entityFlags = D_8009D254->entityFlags & clear_flags;
-                                    g_ActiveActor->knockbackAngle = Entity_ApplyHitAndSetAnim(var_s0);
+                                    g_PlayerActor->motionX = 0;
+                                    g_PlayerActor->motionY = 0;
+                                    g_PlayerActor->motionZ = 0;
+                                    g_PlayerActor->entityFlags = g_PlayerActor->entityFlags & clear_flags;
+                                    g_ActiveActor->knockbackAngle = Entity_ApplyHitAndSetAnim(entity);
                                     }
-                                    g_ActiveActor->knockbackDistance = temp_v1_5->contactKnockback;
+                                    g_ActiveActor->knockbackDistance = enemy->contactKnockback;
                                     g_ActiveActor->knockbackFrames = 6;
                                 }
                             }
                         }
                         }
                     }
-                    var_s0 = var_s0->next;
-                } while (var_s0 != NULL);
+                    entity = entity->next;
+                } while (entity != NULL);
             }
             {
             register Combatant *desc_state;
 
             desc_state = g_ActiveActor;
-            temp_v1_11 = (s16) desc_state->curHP;
-            temp_v0_7 = (s16) desc_state->hpMirror;
-            if (temp_v1_11 < temp_v0_7) {
-                if ((s16) desc_state->maxHP >= temp_v1_11) {
-                    register BattleEntity *d254;
+            curHp = (s16) desc_state->curHP;
+            mirroredHp = (s16) desc_state->hpMirror;
+            if (curHp < mirroredHp) {
+                if ((s16) desc_state->maxHP >= curHp) {
+                    register BattleEntity *player;
 
-                    d254 = D_8009D254;
-                    desc_state->panelA_val = (s16) (temp_v0_7 - temp_v1_11);
+                    player = g_PlayerActor;
+                    desc_state->panelA_val = (s16) (mirroredHp - curHp);
                     {
-                    u16 copy210;
+                    u16 screenX;
 
-                    copy210 = (u16)d254->renderObject.projected_x;
-                    g_ActiveActor->panelA_x = copy210;
+                    screenX = (u16)player->renderObject.projected_x;
+                    g_ActiveActor->panelA_x = screenX;
                     }
                     {
-                    u16 copy212;
+                    u16 screenY;
                     register Combatant *desc_tail;
 
-                    copy212 = (u16)d254->renderObject.projected_y;
+                    screenY = (u16)player->renderObject.projected_y;
                     g_ActiveActor->panelA_timer = 0x1EU;
                     desc_tail = g_ActiveActor;
-                    desc_state->panelA_y = copy212;
+                    desc_state->panelA_y = screenY;
                     if (desc_tail->panelA_val == 0) {
                         desc_tail->panelA_scale = 0;
                     } else {
@@ -643,18 +653,18 @@ void Menu_MainUpdate(s32 arg0) {
             }
             }
         }
-        *temp_s2 &= ~0x4000;
+        *stateFlagsPtr &= ~0x4000;
         if (g_ActiveActor->knockbackFrames != 0) {
-            temp_a0_3 = D_8009D254->entityFlags;
-            if ((temp_a0_3 & 0xC0000) || (g_ActiveActor->knockbackDistance == 0)) {
-                D_8009D254->entityFlags = temp_a0_3 & 0xFFF3FFFF;
+            playerEntityFlags = g_PlayerActor->entityFlags;
+            if ((playerEntityFlags & 0xC0000) || (g_ActiveActor->knockbackDistance == 0)) {
+                g_PlayerActor->entityFlags = playerEntityFlags & 0xFFF3FFFF;
                 g_ActiveActor->knockbackFrames = 0;
                 g_ActiveActor->knockbackDistance = 0U;
             } else {
-                D_8009D254->posX.fixed = D_8009D254->baseX + (g_ActiveActor->knockbackDistance * rsin(g_ActiveActor->knockbackAngle) * 0x10);
-                D_8009D254->posZ.fixed = D_8009D254->baseZ + (g_ActiveActor->knockbackDistance * rcos(g_ActiveActor->knockbackAngle) * 0x10);
-                temp_v1_12 = g_ActiveActor->knockbackDistance;
-                g_ActiveActor->knockbackDistance = (u8) (temp_v1_12 - (temp_v1_12 / g_ActiveActor->knockbackFrames));
+                g_PlayerActor->posX.fixed = g_PlayerActor->baseX + (g_ActiveActor->knockbackDistance * rsin(g_ActiveActor->knockbackAngle) * 0x10);
+                g_PlayerActor->posZ.fixed = g_PlayerActor->baseZ + (g_ActiveActor->knockbackDistance * rcos(g_ActiveActor->knockbackAngle) * 0x10);
+                knockbackDistance = g_ActiveActor->knockbackDistance;
+                g_ActiveActor->knockbackDistance = (u8) (knockbackDistance - (knockbackDistance / g_ActiveActor->knockbackFrames));
                 g_ActiveActor->knockbackFrames = (s8) ((u8) g_ActiveActor->knockbackFrames - 1);
             }
         }
@@ -666,45 +676,48 @@ void Menu_MainUpdate(s32 arg0) {
         g_ActiveActor->panelA_timer = (u8) (g_ActiveActor->panelA_timer - 1);
     }
     {
-    state0 = g_ActiveActor;
-    temp_v0_8 = (s16) state0->hpMirror;
-    temp_v1_13 = (s16) state0->curHP;
-    if (temp_v0_8 < temp_v1_13) {
-        register BattleEntity *d254;
+    actorState = g_ActiveActor;
+    hpBeforeHeal = (s16) actorState->hpMirror;
+    hpAfterHeal = (s16) actorState->curHP;
+    if (hpBeforeHeal < hpAfterHeal) {
+        register u32 screenY;
+        register s32 panelTime;
 
-        d254 = D_8009D254;
-        state0->panelB_val = (s16) (temp_v1_13 - temp_v0_8);
+        register BattleEntity *player;
+
+        player = g_PlayerActor;
+        actorState->panelB_val = (s16) (hpAfterHeal - hpBeforeHeal);
         {
-        u16 copy210;
+        u16 screenX;
 
-        copy210 = (u16)d254->renderObject.projected_x;
-        g_ActiveActor->panelB_x = copy210;
+        screenX = (u16)player->renderObject.projected_x;
+        g_ActiveActor->panelB_x = screenX;
         }
         {
-        var_v0.value = (u16)d254->renderObject.projected_y;
-        var_v1 = 0x1E;
-        g_ActiveActor->panelB_timer = var_v1;
+        screenY = (u16)player->renderObject.projected_y;
+        panelTime = 0x1E;
+        g_ActiveActor->panelB_timer = panelTime;
         { register Combatant *post_state; post_state = g_ActiveActor;
-        state0->panelB_y = (s16) (var_v0.value - 8);
+        actorState->panelB_y = (s16) (screenY - 8);
         post_state->panelB_flag = 1; }
         }
         g_ActiveActor->hpMirror = g_ActiveActor->curHP;
     }
     }
-    temp_a1_2 = g_ActiveActor;
-    if (temp_a1_2->panelB_timer != 0) {
-        Battle_DrawStatusPanel(0, (struct BattleStatusPanel *)&temp_a1_2->panelB_val);
+    actor = g_ActiveActor;
+    if (actor->panelB_timer != 0) {
+        Battle_DrawStatusPanel(0, (struct BattleStatusPanel *)&actor->panelB_val);
         g_ActiveActor->panelB_timer = (u8) (g_ActiveActor->panelB_timer - 1);
-        temp_a1_2 = g_ActiveActor;
+        actor = g_ActiveActor;
     }
-    if (temp_a1_2->panelAux_timer != 0) {
-        Battle_DrawStatusPanel(0, (struct BattleStatusPanel *)&temp_a1_2->panelAux_val);
+    if (actor->panelAux_timer != 0) {
+        Battle_DrawStatusPanel(0, (struct BattleStatusPanel *)&actor->panelAux_val);
         g_ActiveActor->panelAux_timer = (u8) (g_ActiveActor->panelAux_timer - 1);
     }
-    temp_a0_4 = g_ActiveActor->exp_or_acc;
+    expOrAcc = g_ActiveActor->exp_or_acc;
     g_ActiveActor->hpMirror = g_ActiveActor->curHP;
-    if (temp_a0_4 <= 0) {
-        *temp_s2 |= 0x2000;
+    if (expOrAcc <= 0) {
+        *stateFlagsPtr |= 0x2000;
         if (Pad_GetMenuPressedBitOrDisabled() != g_BattleActionIndex) {
             if (g_BattleAttackPmSlot != -1) {
                 Pm_SendCmd(g_BattleAttackPmSlot, 0, 0, 2, 0, 0);
@@ -718,172 +731,176 @@ void Menu_MainUpdate(s32 arg0) {
         Battle_FlushScriptSounds();
     }
     if (g_BattleModeState == 1) {
-        var_a2 = 0x46;
-        var_a1 = 0x82;
-        var_a0 = 0x9F;
-        var_v0.value = 0xFF;
-        var_v1 = 0xF9;
-        g_BattleAtbGauges[0].g0 = var_a2;
-        g_BattleAtbGauges[0].g2 = var_a2;
-        g_BattleAtbGauges[1].g0 = var_a2;
-        g_BattleAtbGauges[1].g2 = var_a2;
-        var_a2 = 0x36;
-        g_BattleAtbGauges[0].r1 = var_a0;
-        g_BattleAtbGauges[0].r3 = var_a0;
-        g_BattleAtbMarkers[0].sprite.color.bytes.r = var_a0;
-        g_BattleAtbGauges[1].r1 = var_a0;
-        g_BattleAtbGauges[1].r3 = var_a0;
-        g_BattleAtbMarkers[1].sprite.color.bytes.r = var_a0;
-        var_a0 = 0x4A;
-        g_BattleAtbGauges[0].b1 = var_v1;
-        g_BattleAtbGauges[0].b3 = var_v1;
-        g_BattleAtbMarkers[0].sprite.color.bytes.b = var_v1;
-        g_BattleAtbGauges[1].b1 = var_v1;
-        g_BattleAtbGauges[1].b3 = var_v1;
-        g_BattleAtbMarkers[1].sprite.color.bytes.b = var_v1;
-        var_v1 = 0x3B;
+        register s32 rightBlue;
+        register u32 rightRed;
+        register s32 leftAccent;
+
+        leftAccent = 0x46;
+        shadeB = 0x82;
+        rightRed = 0x9F;
+        brightOrPlayer.value = 0xFF;
+        rightBlue = 0xF9;
+        g_BattleAtbGauges[0].g0 = leftAccent;
+        g_BattleAtbGauges[0].g2 = leftAccent;
+        g_BattleAtbGauges[1].g0 = leftAccent;
+        g_BattleAtbGauges[1].g2 = leftAccent;
+        leftAccent = 0x36;
+        g_BattleAtbGauges[0].r1 = rightRed;
+        g_BattleAtbGauges[0].r3 = rightRed;
+        g_BattleAtbMarkers[0].sprite.color.bytes.r = rightRed;
+        g_BattleAtbGauges[1].r1 = rightRed;
+        g_BattleAtbGauges[1].r3 = rightRed;
+        g_BattleAtbMarkers[1].sprite.color.bytes.r = rightRed;
+        rightRed = 0x4A;
+        g_BattleAtbGauges[0].b1 = rightBlue;
+        g_BattleAtbGauges[0].b3 = rightBlue;
+        g_BattleAtbMarkers[0].sprite.color.bytes.b = rightBlue;
+        g_BattleAtbGauges[1].b1 = rightBlue;
+        g_BattleAtbGauges[1].b3 = rightBlue;
+        g_BattleAtbMarkers[1].sprite.color.bytes.b = rightBlue;
+        rightBlue = 0x3B;
         g_BattleAtbGauges[0].r0 = 0;
-        g_BattleAtbGauges[0].b0 = var_a1;
-        g_BattleAtbGauges[0].g1 = var_v0.value;
+        g_BattleAtbGauges[0].b0 = shadeB;
+        g_BattleAtbGauges[0].g1 = brightOrPlayer.value;
         g_BattleAtbGauges[0].r2 = 0;
-        g_BattleAtbGauges[0].b2 = var_a1;
-        g_BattleAtbGauges[0].g3 = var_v0.value;
-        g_BattleAtbMarkers[0].sprite.color.bytes.g = var_v0.value;
+        g_BattleAtbGauges[0].b2 = shadeB;
+        g_BattleAtbGauges[0].g3 = brightOrPlayer.value;
+        g_BattleAtbMarkers[0].sprite.color.bytes.g = brightOrPlayer.value;
         g_BattleAtbGauges[1].r0 = 0;
-        g_BattleAtbGauges[1].b0 = var_a1;
-        g_BattleAtbGauges[1].g1 = var_v0.value;
+        g_BattleAtbGauges[1].b0 = shadeB;
+        g_BattleAtbGauges[1].g1 = brightOrPlayer.value;
         g_BattleAtbGauges[1].r2 = 0;
-        g_BattleAtbGauges[1].b2 = var_a1;
-        g_BattleAtbGauges[1].g3 = var_v0.value;
-        g_BattleAtbMarkers[1].sprite.color.bytes.g = var_v0.value;
+        g_BattleAtbGauges[1].b2 = shadeB;
+        g_BattleAtbGauges[1].g3 = brightOrPlayer.value;
+        g_BattleAtbMarkers[1].sprite.color.bytes.g = brightOrPlayer.value;
         g_BattlePeGauges[0][0].r0 = 0;
-        g_BattlePeGauges[0][0].g0 = var_a1;
-        g_BattlePeGauges[0][0].b0 = var_a2;
-        g_BattlePeGauges[0][0].r1 = var_a0;
-        g_BattlePeGauges[0][0].g1 = var_v0.value;
-        g_BattlePeGauges[0][0].b1 = var_v1;
+        g_BattlePeGauges[0][0].g0 = shadeB;
+        g_BattlePeGauges[0][0].b0 = leftAccent;
+        g_BattlePeGauges[0][0].r1 = rightRed;
+        g_BattlePeGauges[0][0].g1 = brightOrPlayer.value;
+        g_BattlePeGauges[0][0].b1 = rightBlue;
         g_BattlePeGauges[0][0].r2 = 0;
-        g_BattlePeGauges[0][0].g2 = var_a1;
-        g_BattlePeGauges[0][0].b2 = var_a2;
-        g_BattlePeGauges[0][0].r3 = var_a0;
-        g_BattlePeGauges[0][0].g3 = var_v0.value;
-        g_BattlePeGauges[0][0].b3 = var_v1;
+        g_BattlePeGauges[0][0].g2 = shadeB;
+        g_BattlePeGauges[0][0].b2 = leftAccent;
+        g_BattlePeGauges[0][0].r3 = rightRed;
+        g_BattlePeGauges[0][0].g3 = brightOrPlayer.value;
+        g_BattlePeGauges[0][0].b3 = rightBlue;
         g_BattlePeGauges[1][0].r0 = 0;
-        g_BattlePeGauges[1][0].g0 = var_a1;
-        g_BattlePeGauges[1][0].b0 = var_a2;
-        g_BattlePeGauges[1][0].r1 = var_a0;
-        g_BattlePeGauges[1][0].g1 = var_v0.value;
-        g_BattlePeGauges[1][0].b1 = var_v1;
+        g_BattlePeGauges[1][0].g0 = shadeB;
+        g_BattlePeGauges[1][0].b0 = leftAccent;
+        g_BattlePeGauges[1][0].r1 = rightRed;
+        g_BattlePeGauges[1][0].g1 = brightOrPlayer.value;
+        g_BattlePeGauges[1][0].b1 = rightBlue;
         g_BattlePeGauges[1][0].r2 = 0;
-        g_BattlePeGauges[1][0].g2 = var_a1;
-        g_BattlePeGauges[1][0].b2 = var_a2;
-        g_BattlePeGauges[1][0].r3 = var_a0;
-        g_BattlePeGauges[1][0].g3 = var_v0.value;
-        g_BattlePeGauges[1][0].b3 = var_v1;
+        g_BattlePeGauges[1][0].g2 = shadeB;
+        g_BattlePeGauges[1][0].b2 = leftAccent;
+        g_BattlePeGauges[1][0].r3 = rightRed;
+        g_BattlePeGauges[1][0].g3 = brightOrPlayer.value;
+        g_BattlePeGauges[1][0].b3 = rightBlue;
     }
     if ((s16) g_ActiveActor->curHP <= 0) {
-        var_a2 = 0x46;
-        var_a1 = 0x82;
-        var_a0 = 0x9F;
-        var_v1 = 0xF9;
-        var_a3 = 0x3D;
+        shadeC = 0x46;
+        shadeB = 0x82;
+        shadeA = 0x9F;
+        phaseSlotOrShade = 0xF9;
+        shadeD = 0x3D;
         {
-        var_v0.entity = D_8009D254;
-        var_v0.entity->motionX = 0;
-        var_v0.entity->motionY = 0;
-        var_v0.entity->motionZ = 0;
+        brightOrPlayer.entity = g_PlayerActor;
+        brightOrPlayer.entity->motionX = 0;
+        brightOrPlayer.entity->motionY = 0;
+        brightOrPlayer.entity->motionZ = 0;
         }
-        var_v0.value = 0xFF;
-        g_BattleAtbGauges[0].g0 = var_a2;
-        g_BattleAtbGauges[0].g2 = var_a2;
-        g_BattleAtbGauges[1].g0 = var_a2;
-        g_BattleAtbGauges[1].g2 = var_a2;
-        g_BattleAtbGauges[0].r1 = var_a0;
-        g_BattleAtbGauges[0].r3 = var_a0;
-        g_BattleAtbMarkers[0].sprite.color.bytes.r = var_a0;
-        g_BattleAtbGauges[1].r1 = var_a0;
-        g_BattleAtbGauges[1].r3 = var_a0;
-        g_BattleAtbMarkers[1].sprite.color.bytes.r = var_a0;
+        brightOrPlayer.value = 0xFF;
+        g_BattleAtbGauges[0].g0 = shadeC;
+        g_BattleAtbGauges[0].g2 = shadeC;
+        g_BattleAtbGauges[1].g0 = shadeC;
+        g_BattleAtbGauges[1].g2 = shadeC;
+        g_BattleAtbGauges[0].r1 = shadeA;
+        g_BattleAtbGauges[0].r3 = shadeA;
+        g_BattleAtbMarkers[0].sprite.color.bytes.r = shadeA;
+        g_BattleAtbGauges[1].r1 = shadeA;
+        g_BattleAtbGauges[1].r3 = shadeA;
+        g_BattleAtbMarkers[1].sprite.color.bytes.r = shadeA;
         g_BattleAtbGauges[0].r0 = 0;
-        g_BattleAtbGauges[0].b0 = var_a1;
-        g_BattleAtbGauges[0].g1 = var_v0.value;
-        g_BattleAtbGauges[0].b1 = var_v1;
+        g_BattleAtbGauges[0].b0 = shadeB;
+        g_BattleAtbGauges[0].g1 = brightOrPlayer.value;
+        g_BattleAtbGauges[0].b1 = phaseSlotOrShade;
         g_BattleAtbGauges[0].r2 = 0;
-        g_BattleAtbGauges[0].b2 = var_a1;
-        g_BattleAtbGauges[0].g3 = var_v0.value;
-        g_BattleAtbGauges[0].b3 = var_v1;
-        g_BattleAtbMarkers[0].sprite.color.bytes.g = var_v0.value;
-        g_BattleAtbMarkers[0].sprite.color.bytes.b = var_v1;
+        g_BattleAtbGauges[0].b2 = shadeB;
+        g_BattleAtbGauges[0].g3 = brightOrPlayer.value;
+        g_BattleAtbGauges[0].b3 = phaseSlotOrShade;
+        g_BattleAtbMarkers[0].sprite.color.bytes.g = brightOrPlayer.value;
+        g_BattleAtbMarkers[0].sprite.color.bytes.b = phaseSlotOrShade;
         g_BattleAtbGauges[1].r0 = 0;
-        g_BattleAtbGauges[1].b0 = var_a1;
-        g_BattleAtbGauges[1].g1 = var_v0.value;
-        g_BattleAtbGauges[1].b1 = var_v1;
+        g_BattleAtbGauges[1].b0 = shadeB;
+        g_BattleAtbGauges[1].g1 = brightOrPlayer.value;
+        g_BattleAtbGauges[1].b1 = phaseSlotOrShade;
         g_BattleAtbGauges[1].r2 = 0;
-        g_BattleAtbGauges[1].b2 = var_a1;
-        g_BattleAtbGauges[1].g3 = var_v0.value;
-        g_BattleAtbGauges[1].b3 = var_v1;
-        g_BattleAtbMarkers[1].sprite.color.bytes.g = var_v0.value;
-        g_BattleAtbMarkers[1].sprite.color.bytes.b = var_v1;
+        g_BattleAtbGauges[1].b2 = shadeB;
+        g_BattleAtbGauges[1].g3 = brightOrPlayer.value;
+        g_BattleAtbGauges[1].b3 = phaseSlotOrShade;
+        g_BattleAtbMarkers[1].sprite.color.bytes.g = brightOrPlayer.value;
+        g_BattleAtbMarkers[1].sprite.color.bytes.b = phaseSlotOrShade;
         {
-        var_a2 = 0x36;
-        var_a0 = 0x4A;
-        var_v1 = 0x3B;
-        g_BattlePeGauges[0][0].b0 = var_a2;
-        g_BattlePeGauges[0][0].b2 = var_a2;
-        g_BattlePeGauges[1][0].b0 = var_a2;
-        g_BattlePeGauges[1][0].b2 = var_a2;
-        var_a2 = 0x81;
-        g_BattlePeGauges[0][0].g0 = var_a1;
-        g_BattlePeGauges[0][0].g2 = var_a1;
-        g_BattlePeGauges[1][0].g0 = var_a1;
-        g_BattlePeGauges[1][0].g2 = var_a1;
-        var_a1 = 0x83;
-        g_BattlePeGauges[0][0].r1 = var_a0;
-        g_BattlePeGauges[0][0].r3 = var_a0;
-        g_BattlePeGauges[1][0].r1 = var_a0;
-        g_BattlePeGauges[1][0].r3 = var_a0;
-        var_a0 = 0x13;
+        shadeC = 0x36;
+        shadeA = 0x4A;
+        phaseSlotOrShade = 0x3B;
+        g_BattlePeGauges[0][0].b0 = shadeC;
+        g_BattlePeGauges[0][0].b2 = shadeC;
+        g_BattlePeGauges[1][0].b0 = shadeC;
+        g_BattlePeGauges[1][0].b2 = shadeC;
+        shadeC = 0x81;
+        g_BattlePeGauges[0][0].g0 = shadeB;
+        g_BattlePeGauges[0][0].g2 = shadeB;
+        g_BattlePeGauges[1][0].g0 = shadeB;
+        g_BattlePeGauges[1][0].g2 = shadeB;
+        shadeB = 0x83;
+        g_BattlePeGauges[0][0].r1 = shadeA;
+        g_BattlePeGauges[0][0].r3 = shadeA;
+        g_BattlePeGauges[1][0].r1 = shadeA;
+        g_BattlePeGauges[1][0].r3 = shadeA;
+        shadeA = 0x13;
         }
-        g_BattlePeGauges[0][0].b1 = var_v1;
-        g_BattlePeGauges[0][0].b3 = var_v1;
-        g_BattlePeGauges[1][0].b1 = var_v1;
-        g_BattlePeGauges[1][0].b3 = var_v1;
-        var_v1 = 1;
+        g_BattlePeGauges[0][0].b1 = phaseSlotOrShade;
+        g_BattlePeGauges[0][0].b3 = phaseSlotOrShade;
+        g_BattlePeGauges[1][0].b1 = phaseSlotOrShade;
+        g_BattlePeGauges[1][0].b3 = phaseSlotOrShade;
+        phaseSlotOrShade = 1;
         g_BattlePeGauges[0][0].r0 = 0;
-        g_BattlePeGauges[0][0].g1 = var_v0.value;
+        g_BattlePeGauges[0][0].g1 = brightOrPlayer.value;
         g_BattlePeGauges[0][0].r2 = 0;
-        g_BattlePeGauges[0][0].g3 = var_v0.value;
+        g_BattlePeGauges[0][0].g3 = brightOrPlayer.value;
         g_BattlePeGauges[1][0].r0 = 0;
-        g_BattlePeGauges[1][0].g1 = var_v0.value;
+        g_BattlePeGauges[1][0].g1 = brightOrPlayer.value;
         g_BattlePeGauges[1][0].r2 = 0;
-        g_BattlePeGauges[1][0].g3 = var_v0.value;
+        g_BattlePeGauges[1][0].g3 = brightOrPlayer.value;
         {
-        g_BattlePeGauges[0][1].r0 = var_v0.value;
-        g_BattlePeGauges[0][1].g0 = var_a3;
-        g_BattlePeGauges[0][1].b0 = var_a2;
-        g_BattlePeGauges[0][1].r1 = var_a1;
-        g_BattlePeGauges[0][1].g1 = var_a0;
-        g_BattlePeGauges[0][1].b1 = var_v1;
-        g_BattlePeGauges[0][1].r2 = var_v0.value;
-        g_BattlePeGauges[0][1].g2 = var_a3;
-        g_BattlePeGauges[0][1].b2 = var_a2;
-        g_BattlePeGauges[0][1].r3 = var_a1;
-        g_BattlePeGauges[0][1].g3 = var_a0;
-        g_BattlePeGauges[0][1].b3 = var_v1;
-        g_BattlePeGauges[1][1].r0 = var_v0.value;
-        g_BattlePeGauges[1][1].g0 = var_a3;
-        g_BattlePeGauges[1][1].b0 = var_a2;
-        g_BattlePeGauges[1][1].r1 = var_a1;
-        g_BattlePeGauges[1][1].g1 = var_a0;
-        g_BattlePeGauges[1][1].b1 = var_v1;
-        g_BattlePeGauges[1][1].r2 = var_v0.value;
-        g_BattlePeGauges[1][1].g2 = var_a3;
-        g_BattlePeGauges[1][1].b2 = var_a2;
-        g_BattlePeGauges[1][1].r3 = var_a1;
-        g_BattlePeGauges[1][1].g3 = var_a0;
-        g_BattlePeGauges[1][1].b3 = var_v1;
+        g_BattlePeGauges[0][1].r0 = brightOrPlayer.value;
+        g_BattlePeGauges[0][1].g0 = shadeD;
+        g_BattlePeGauges[0][1].b0 = shadeC;
+        g_BattlePeGauges[0][1].r1 = shadeB;
+        g_BattlePeGauges[0][1].g1 = shadeA;
+        g_BattlePeGauges[0][1].b1 = phaseSlotOrShade;
+        g_BattlePeGauges[0][1].r2 = brightOrPlayer.value;
+        g_BattlePeGauges[0][1].g2 = shadeD;
+        g_BattlePeGauges[0][1].b2 = shadeC;
+        g_BattlePeGauges[0][1].r3 = shadeB;
+        g_BattlePeGauges[0][1].g3 = shadeA;
+        g_BattlePeGauges[0][1].b3 = phaseSlotOrShade;
+        g_BattlePeGauges[1][1].r0 = brightOrPlayer.value;
+        g_BattlePeGauges[1][1].g0 = shadeD;
+        g_BattlePeGauges[1][1].b0 = shadeC;
+        g_BattlePeGauges[1][1].r1 = shadeB;
+        g_BattlePeGauges[1][1].g1 = shadeA;
+        g_BattlePeGauges[1][1].b1 = phaseSlotOrShade;
+        g_BattlePeGauges[1][1].r2 = brightOrPlayer.value;
+        g_BattlePeGauges[1][1].g2 = shadeD;
+        g_BattlePeGauges[1][1].b2 = shadeC;
+        g_BattlePeGauges[1][1].r3 = shadeB;
+        g_BattlePeGauges[1][1].g3 = shadeA;
+        g_BattlePeGauges[1][1].b3 = phaseSlotOrShade;
         }
-        if (*temp_s2 & 0x10000) {
+        if (*stateFlagsPtr & 0x10000) {
             Battle_ReturnToIdle();
         }
         Draw_ResetTextboxes();
@@ -899,37 +916,37 @@ void Menu_MainUpdate(s32 arg0) {
         }
         Battle_FlushScriptSounds();
         {
-        register s32 tail_mask;
-        register s32 tail_d1ac;
-        register s32 tail_a0;
+        register s32 clearMask;
+        register s32 resultFlags;
+        register s32 assetId;
 
-        tail_a0 = 0x46B;
-        tail_mask = ~0x300;
-        tail_d1ac = g_BattleResultFlags;
-        tail_d1ac &= tail_mask;
-        g_BattleResultFlags = tail_d1ac;
+        assetId = 0x46B;
+        clearMask = ~0x300;
+        resultFlags = g_BattleResultFlags;
+        resultFlags &= clearMask;
+        g_BattleResultFlags = resultFlags;
         {
-            register s32 tail_a1;
-            register s32 tail_a2;
-            register s32 tail_a3;
-            register s32 tail_sp;
+            register s32 assetArg;
+            register s32 playerX;
+            register s32 playerY;
+            register s32 playerZ;
 
             s16 *coordinate;
 
-            var_t0.entity = D_8009D254;
+            shadeOrPlayer.entity = g_PlayerActor;
             /* posX/posY/posZ integer halves, read through a plain halfword
              * pointer: struct member reads let the scheduler hoist the
              * g_BattleModeState store above them. */
-            coordinate = &var_t0.entity->posX.parts.integer;
-            tail_a2 = *coordinate;
-            coordinate = &var_t0.entity->posY.parts.integer;
-            tail_a3 = *coordinate;
+            coordinate = &shadeOrPlayer.entity->posX.parts.integer;
+            playerX = *coordinate;
+            coordinate = &shadeOrPlayer.entity->posY.parts.integer;
+            playerY = *coordinate;
             g_BattleModeState = 3;
-            coordinate = &var_t0.entity->posZ.parts.integer;
-            tail_sp = *coordinate;
-            tail_a1 = 0;
+            coordinate = &shadeOrPlayer.entity->posZ.parts.integer;
+            playerZ = *coordinate;
+            assetArg = 0;
             g_BattleSaveOverlayActive = 0;
-            Asset_Find08Alt(tail_a0, tail_a1, tail_a2, tail_a3, tail_sp);
+            Asset_Find08Alt(assetId, assetArg, playerX, playerY, playerZ);
         }
         }
         g_BattleEnemyEscapeFlag = 0;
@@ -938,8 +955,8 @@ void Menu_MainUpdate(s32 arg0) {
             Render_BeginSceneLoad();
         }
         g_GameStateFlags &= ~4;
-        D_8009D2E8 |= 1;
-        Entity_SetActionMode(D_8009D254, 0x13);
+        g_FieldMoveLockFlags |= 1;
+        Entity_SetActionMode(g_PlayerActor, 0x13);
             g_ActiveActor->curHP = 0;
     }
 }

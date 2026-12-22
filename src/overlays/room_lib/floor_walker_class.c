@@ -256,7 +256,7 @@ void RoomLib_HandlerGFloorWalker(RoomEnt *obj) {
         }
         if (state->turning == 0) {
             state->angle = (FieldFx_VecToAngle((Vec3Fixed *)&core->pos[0],
-                                                (Vec3Fixed *)((RoomFloorWalkerTarget *)D_8009D254)->pos) + 0x800) & 0xFFF;
+                                                (Vec3Fixed *)((RoomFloorWalkerTarget *)g_PlayerActor)->pos) + 0x800) & 0xFFF;
             break;
         }
         {

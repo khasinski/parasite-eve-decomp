@@ -149,8 +149,8 @@ void _padStartCom(void) {
     EnterCriticalSection();
     SysDeqIntRP(2, &g_PadVsyncIntQueueNode);
     SysEnqIntRP(2, &g_PadVsyncIntQueueNode);
-    D_8009B784->status = -2;
-    D_8009B784->mask |= 1;
+    g_MemCardInterruptRegs->status = -2;
+    g_MemCardInterruptRegs->mask |= 1;
     ChangeClearRCnt(3, 0);
     ExitCriticalSection();
     g_MemCardObjResetFn(g_MemCardObjArray);
@@ -174,7 +174,7 @@ void _padStopCom(void) {
 
 void MemCard_WaitStatusBit2(void);
 int _padInitSioMode(CardObj *port) {
-    register MemCardSioRegisters *sio = D_8009B788;
+    register MemCardSioRegisters *sio = g_MemCardSioRegsStable;
     sio->control = 64;
     sio->control = 0;
     sio->mode = 13;
@@ -183,7 +183,7 @@ int _padInitSioMode(CardObj *port) {
     {
         int index = g_PadActivePortIndex;
         {
-            register MemCardSioRegisters *regs = D_8009B788;
+            register MemCardSioRegisters *regs = g_MemCardSioRegsStable;
             register int control = 0x1003;
             if (index)
                 control = 0x3003;
@@ -205,15 +205,14 @@ int _padInitSioMode(CardObj *port) {
                 }
                 {
                     register int index = g_PadActivePortIndex;
-                    register int *table asm("$3");
+                    register int *table;
                     register int *count;
                     table = g_MemCardChannelCounts;
                     count = &table[index];
                     if (*count == 0) {
-                        register int value asm("$3") = -1;
-                        register CardObj *arg asm("$4") = port;
+                        register int value = -1;
+                        register CardObj *arg = port;
                         void (*callback)(CardObj *);
-                        asm("" : : "r"(arg));
                         callback = g_MemCardResponseHandler;
                         *count = value;
                         callback(arg);
@@ -223,7 +222,7 @@ int _padInitSioMode(CardObj *port) {
             }
         }
     }
-    sio = D_8009B788;
+    sio = g_MemCardSioRegsStable;
     if (sio->status & 0x200) {
         {
             register int control = sio->control;
@@ -232,10 +231,10 @@ int _padInitSioMode(CardObj *port) {
         if (sio->status & 0x200) {
             sio->data = 1;
             MemCard_WaitStatusBit2();
-            (void)D_8009B788->data;
+            (void)g_MemCardSioRegsStable->data;
             return 0;
         }
-        D_8009B784->status = ~128;
+        g_MemCardInterruptRegs->status = ~128;
     }
     if (port->pad_50[0] && port->command)
         return 0;
@@ -276,21 +275,21 @@ s32 _padSioRW(CardObj *inObj, s32 inByte) {
     register s32 result asm("$2");
 
     if (outgoing < 0) {
-        received = D_8009B788->data;
+        received = g_MemCardSioRegsStable->data;
         port->response_index = 0xFF;
         port->payload_index = 1;
         *port->statusBuffer = ~outgoing;
         replyByte = received;
-        if (!(D_8009B788->status & 1)) {
+        if (!(g_MemCardSioRegsStable->status & 1)) {
             do {
 
-            } while (!(D_8009B788->status & 1));
+            } while (!(g_MemCardSioRegsStable->status & 1));
         }
         do {
 
         } while (chkRC2wait() == 0);
         result = ~outgoing;
-        D_8009B788->data = result;
+        g_MemCardSioRegsStable->data = result;
         result = replyByte;
         return result;
     }
@@ -309,7 +308,7 @@ s32 _padSioRW(CardObj *inObj, s32 inByte) {
         }
     }
     {
-        register MemCardSioRegisters *registers = D_8009B788;
+        register MemCardSioRegisters *registers = g_MemCardSioRegsStable;
         register u32 timer = *(volatile u16 *)0x1F801120;
         register u32 ready = registers->status;
         register MemCardSioRegisters *cursor;
@@ -323,8 +322,8 @@ s32 _padSioRW(CardObj *inObj, s32 inByte) {
             cursor = registers;
     }
     {
-        register MemCardSioRegisters *sio = D_8009B788;
-        register MemCardInterruptRegisters *irq = D_8009B784;
+        register MemCardSioRegisters *sio = g_MemCardSioRegsStable;
+        register MemCardInterruptRegisters *irq = g_MemCardInterruptRegs;
         received = sio->data;
         replyByte = received;
         sio->baud = baud;
@@ -334,9 +333,9 @@ s32 _padSioRW(CardObj *inObj, s32 inByte) {
                     result = -20;
                     return result;
                 }
-            } while ((D_8009B784->status & 0x80) == 0);
+            } while ((g_MemCardInterruptRegs->status & 0x80) == 0);
         }
-        D_8009B788->data = (u8)outgoing;
+        g_MemCardSioRegsStable->data = (u8)outgoing;
         port->payload_index += 1;
         port->response_3c[port->response_index] = replyByte;
         result = port->response_index;
@@ -370,14 +369,14 @@ int MemCard_WriteByte(CardObj *obj, int value)
         baud = 0x22;
 
     {
-        MemCardSioRegisters *ready_sio = D_8009B788;
+        MemCardSioRegisters *ready_sio = g_MemCardSioRegsStable;
         do {
             poll_status = ready_sio->status;
         } while ((poll_status & 2) == 0);
     }
     setRC2wait(400);
 
-    sio = D_8009B788;
+    sio = g_MemCardSioRegsStable;
     received = sio->data;
     if (obj->response_index != 0 || (received >> 4) != 8) {
     sio->baud = baud;
@@ -385,7 +384,7 @@ int MemCard_WriteByte(CardObj *obj, int value)
     sio->baud = 0x22;
     }
 
-    irq = D_8009B784;
+    irq = g_MemCardInterruptRegs;
     if (!(irq->status & 0x80)) {
         register MemCardInterruptRegisters *poll_irq;
         counter = (volatile u16 *)0x1F801120;
@@ -417,7 +416,7 @@ int MemCard_WriteByte(CardObj *obj, int value)
         while (!chkRC2wait()) { }
     }
 
-    D_8009B788->data = value;
+    g_MemCardSioRegsStable->data = value;
     obj->payload_index++;
     if (obj->response_index != 0xFF) {
         /* The response cursor is read again after the payload update. */

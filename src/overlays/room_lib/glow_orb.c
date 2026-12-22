@@ -35,7 +35,7 @@ void RoomEffect_GlowOrbCaptureOwner(RoomGlowOrbObject *object) {
 
     g_RoomGlowOrbOrigin = g_RoomGlowOrbOwner->matrices[0x31];
 
-    if ((void *)object->link == (void *)D_8009D254) {
+    if ((void *)object->link == (void *)g_PlayerActor) {
         g_RoomGlowOrbOrigin = g_RoomGlowOrbOwner->matrices[0];
     }
 }
@@ -145,11 +145,11 @@ void RoomEffect_GlowOrbDraw(RoomGlowOrbObject *object, u8 *slot, RoomGlowOrb *or
             FieldFx_DrawGlowSprite((FieldGlowSprite *)&g_RoomGlowOrbSprite, &matrix, 0);
         }
 
-        point.x = ((RoomSparkBattleEntity *)D_8009D254)->x.part.integer;
-        point.y = ((RoomSparkBattleEntity *)D_8009D254)->y.part.integer;
-        point.z = ((RoomSparkBattleEntity *)D_8009D254)->z.part.integer;
+        point.x = ((RoomSparkBattleEntity *)g_PlayerActor)->x.part.integer;
+        point.y = ((RoomSparkBattleEntity *)g_PlayerActor)->y.part.integer;
+        point.z = ((RoomSparkBattleEntity *)g_PlayerActor)->z.part.integer;
         if (FieldFx_IsPointInSpriteQuad(&point, &matrix) != 0 && FieldFx_GetStatus(object) == 3) {
-            ((RoomSparkBattleEntity *)D_8009D254)->actor->flags |= 0x4000;
+            ((RoomSparkBattleEntity *)g_PlayerActor)->actor->flags |= 0x4000;
             if (object->link != 0) {
                 *object->link->target |= 0x80000000;
             }

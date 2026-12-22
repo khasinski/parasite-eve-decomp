@@ -6,6 +6,8 @@ import subprocess
 import tempfile
 import unittest
 
+from tools.tests.csource import provide_main_symbols
+
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 # BIOS.OBJ part 4 (bios_4.c) at 0x8007BAC0: unchanged CD_initvol (240 bytes),
@@ -40,7 +42,7 @@ class LibcdInterruptInitTests(unittest.TestCase):
                 subprocess.run(["tools/scripts/cc.sh", f"src/main/psyq/libcd/{name}.c", str(obj)],
                                cwd=ROOT, check=True, capture_output=True)
                 linker_script = work / "code.ld"
-                linker_script.write_text(script)
+                linker_script.write_text(provide_main_symbols() + script)
                 subprocess.run(["mipsel-none-elf-ld", "-T", str(linker_script),
                                 str(obj), "-o", str(elf)], check=True)
                 subprocess.run(["mipsel-none-elf-objcopy", "-O", "binary",

@@ -1,5 +1,5 @@
 /* ASSEMBLER: GNU */
-/* PSY-Q LIBCARD PATCH, part 1 of 4: func_8007E344. */
+/* PSY-Q LIBCARD PATCH, part 1 of 4: LIBCARD_PATCH_1_text_0. */
 /* LIBCARD PATCH stays in four units: parts 1 and 3 are SDK assembler
  * source reported as original_asm, parts 2 and 4 are C, and a unit may not
  * mix the two. */
@@ -14,7 +14,7 @@
 
 PSYQ_ASM_OBJECT(LIBCARD, PATCH)
 
-PSYQ_ASM_FUNCTION(func_8007E344,
+PSYQ_ASM_FUNCTION(LIBCARD_PATCH_1_text_0,
     "    lhu     $t7, 0xA($v1)\n"
     "    lui     $t0, 0x0\n"
     "    or      $t8, $t7, $v0\n"

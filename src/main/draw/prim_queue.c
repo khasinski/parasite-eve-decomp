@@ -20,9 +20,15 @@ u32 Draw_FlushPrimQueue(void) {
     /* Match debt: read architectural zero without emitting an instruction;
      * OR/ORI preserve the original encodings of the return and wrap value. */
     register u32 zero asm("$0");
+#ifdef VERSION_JP
+        base = (u32 *)0x800708F8;
+    head_slot = (u32 *)0x800708F0;
+    tail_slot = (u32 *)0x800708F4;
+#else
         base = (u32 *)0x80070E0C;
     head_slot = (u32 *)0x80070E04;
     tail_slot = (u32 *)0x80070E08;
+#endif
     head = *head_slot;
     tail = *tail_slot;
     /* Keep the base as a register operand rather than a folded constant. */

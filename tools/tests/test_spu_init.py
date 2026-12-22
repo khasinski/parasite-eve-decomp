@@ -20,7 +20,7 @@ class SpuInitTests(unittest.TestCase):
 #include <assert.h>
 unsigned short _spu_voice_centerNote[24];
 SpuReverbState g_SpuReverbState;
-int _spu_rev_flag, _spu_rev_reserve_wa, D_8009B46C;
+int _spu_rev_flag, _spu_rev_reserve_wa, g_SpuReverbWorkAreaWord;
 u32 _spu_rev_offsetaddr;
 int _spu_AllocBlockNum, _spu_AllocLastNum, _spu_trans_mode;
 SPU_MALLOC *_spu_memList;
@@ -59,11 +59,11 @@ int main(void) {
         for (i = 0; i < 8; ++i) *late[i] = 9;
         _spu_memList = &memListSentinel;
         _spu_rev_flag = _spu_rev_reserve_wa = _spu_rev_offsetaddr = 9;
-        D_8009B46C = 0xF800;
+        g_SpuReverbWorkAreaWord = 0xF800;
         g_SpuReverbState.mode = g_SpuReverbState.delay = g_SpuReverbState.feedback = 9;
         g_SpuReverbState.depth.left = g_SpuReverbState.depth.right = 9;
         _SpuInit(mode);
-        assert(phase == 4 && D_8009B46C == 0xF800);
+        assert(phase == 4 && g_SpuReverbWorkAreaWord == 0xF800);
         for (i = 0; i < 8; ++i) assert(*late[i] == 0);
         assert(_spu_memList == 0);
     }

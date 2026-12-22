@@ -140,7 +140,7 @@ int RoomEffect_LineBurstController(int mode, RoomLineBurstState *state,
                     RoomSparkChannel *channel = ANIM_OWNER_AS(RoomSparkChannel);
                     u32 *entry;
                     if ((**(u32 **)channel->pool & 0x3F000000) == 0x01000000) {
-                        ((RoomSparkBattleEntity *)D_8009D254)->actor->flags |= 0x4000;
+                        ((RoomSparkBattleEntity *)g_PlayerActor)->actor->flags |= 0x4000;
                         entry = *(u32 **)channel->pool;
                         *entry = (*entry & 0xC0FFFFFF) | 0x19000000;
                         entry = *(u32 **)channel->pool;

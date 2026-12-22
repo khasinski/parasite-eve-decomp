@@ -69,7 +69,7 @@ PE1_STATIC_ASSERT(PE1_OFFSETOF(RoomMotionState, depth) == 0x180,
 PE1_STATIC_ASSERT(PE1_OFFSETOF(RoomMotionCursor, particle.secondaryZ) == 0x4C,
                   room_motion_cursor_secondary_z_offset);
 
-/* The battle actor word (D_8009D254) as the update pair reads it. */
+/* The battle actor word (g_PlayerActor) as the update pair reads it. */
 typedef struct RoomSharedGlobalState {
     char pad0[0x2A];
     s16 field2A;

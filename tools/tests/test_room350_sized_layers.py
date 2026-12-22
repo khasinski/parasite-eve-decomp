@@ -21,8 +21,8 @@ class SizedLayersTests(unittest.TestCase):
         unit = find_definition(CALLBACK, under=ROOM)
         source = unit.read_text() + r'''
 #define OFF(t,f) ((unsigned long)&((t *)0)->f)
-typedef char a[OFF(Particle,x)==4 ? 1:-1];
-typedef char b[OFF(Particle,size)==10 ? 1:-1];
+typedef char a[OFF(ModelShellLayersParticle,x)==4 ? 1:-1];
+typedef char b[OFF(ModelShellLayersParticle,size)==10 ? 1:-1];
 typedef char c[sizeof(GteSineWord)==4 ? 1:-1];
 '''
         with tempfile.TemporaryDirectory() as directory:
@@ -39,7 +39,7 @@ RenderEffectParameters g_FieldFxSpriteParams;
 u16 g_FieldFxPaletteTable[65536];
 int g_RoomM350OrbHandSparkColor[1];
 RenderColor g_RoomM350BlackColor;
-static Particle particle,afterClut;
+static ModelShellLayersParticle particle,afterClut;
 static int calls,wantSize,wantPalette,nextTimer,lastTimer,nextScale;
 static unsigned short clut;
 static int half(uint32_t x) { x&=65535; return x<32768 ? (int)x:(int)x-65536; }

@@ -6,6 +6,7 @@
 #include "pe1/fieldfx_callback_list.h"
 #include "pe1/fieldfx_calls.h"
 #include "pe1/fieldfx_task_pool.h"
+#include "pe1/player_actor.h"
 #include "pe1/room_m089_spin_model.h"
 #include "pe1/room_swirl_rise.h"
 
@@ -52,8 +53,6 @@ typedef struct RoomM089PulseEvent {
     u8 active;
 } RoomM089PulseEvent;
 
-extern struct BattleEntity *D_8009D254;
-extern struct BattleEntity *D_8009CD10;
 extern u8 *g_RoomM089PulseModel;
 extern u8 g_RoomM089PulseColorTrack[];
 

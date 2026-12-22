@@ -297,11 +297,11 @@ void RoomLib_DrawTwelveElementEffect(void *unused0, void *unused1,
                 ((RoomLibTick12Rec *)element)->state[0] = -1;
             }
 
-            pointX = RW16(D_8009D254, 0x2A);
+            pointX = RW16(g_PlayerActor, 0x2A);
             stack.point[0] = pointX;
-            pointY = RW16(D_8009D254, 0x2E);
+            pointY = RW16(g_PlayerActor, 0x2E);
             stack.point[1] = pointY;
-            pointZ = RW16(D_8009D254, 0x32);
+            pointZ = RW16(g_PlayerActor, 0x32);
             stack.point[2] = pointZ;
             if (FieldFx_IsPointInSpriteQuad(stack.point, secondaryMatrix) != 0) {
                 clock->hit = 1;

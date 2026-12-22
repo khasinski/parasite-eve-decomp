@@ -46,19 +46,17 @@ GteMatrix *RotMatrixZ(s32 angle, GteMatrix *m) {
         temp = packed << 2;
         packed = GTE_SINE_WORD_AT_OFFSET(temp);
         temp = packed << 16;
-        asm volatile("" : "=r"(temp) : "0"(temp));
         negative_sine = temp >> 16;
         cosine = packed >> 16;
-        asm volatile("" : "=r"(cosine) : "0"(cosine));
+        asm volatile("" : "=r"(temp) : "0"(temp));
     }
     x0 = m->m[0][0];
     y0 = m->m[1][0];
     asm volatile("" : : "r"(x0), "r"(y0));
     product = GTE_MULTU(cosine, x0);
     x1 = m->m[0][1];
-    asm volatile("" : : "r"(x1) : "memory");
-    scratch = m->m[1][1];
     asm volatile("" : "=l"(low) : "x"(product));
+    scratch = m->m[1][1];
     temp = low;
     asm volatile("" : "=r"(temp) : "0"(temp));
     x2 = m->m[0][2];

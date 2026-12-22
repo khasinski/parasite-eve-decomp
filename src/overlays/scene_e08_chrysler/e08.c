@@ -1073,7 +1073,7 @@ void SceneE08_UpdateSlotsContext(SceneGrabHead *arg0, RoomFxControl *arg1) {
 
         if (arg1->frame == 0xF0) {
             if (FieldFx_GetStatus(arg0) == 3) {
-                flags = *(int **)D_8009D254;
+                flags = *(int **)g_PlayerActor;
                 flags[0x13] |= 0x4000;
 
                 objectFlags = &arg0->actor->state->core_flags;

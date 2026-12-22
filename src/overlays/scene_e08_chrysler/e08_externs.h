@@ -5,6 +5,7 @@
 #include "pe1/battle.h"
 #include "pe1/field_actor.h"
 #include "pe1/field_glow_sprite.h"
+#include "pe1/player_actor.h"
 #include "pe1/room_fx.h"
 
 typedef struct {
@@ -33,7 +34,6 @@ extern u8 g_SceneE08CentreGlowSprite[];
 extern u8 g_SceneE08CentreGlowSpriteG, g_SceneE08CentreGlowSpriteB, g_SceneE08CentreGlowSpriteCell, g_SceneE08CentreGlowSpriteClut, g_SceneE08CentreGlowSpriteFlip;
 extern s16 g_SceneE08CentreGlowSpriteOffset, g_SceneE08CentreGlowSpriteDepth;
 extern FieldGlowSprite g_SceneE08GlowModelHaloSprite;
-extern struct BattleEntity *D_8009D254;
 extern u8 g_SceneE08RadialRibbonsRamp[];
 extern u16 g_SceneE08RingEffectRing0Mode;
 extern u8 g_SceneE08RingEffectSource[];

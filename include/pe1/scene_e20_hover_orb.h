@@ -11,6 +11,7 @@
 #include "pe1/fieldfx_calls.h"
 #include "pe1/fieldfx_task_pool.h"
 #include "pe1/gte_types.h"
+#include "pe1/player_actor.h"
 #include "pe1/psyq_gpu.h"
 #include "pe1/render_matrix_slot.h"
 #include "pe1/scene_archive.h"
@@ -36,8 +37,6 @@ typedef struct SceneE20Event { u8 reserved[13]; u8 active; } SceneE20Event;
 typedef struct SceneE20Pool { SceneE20Node *node; u8 reserved04[0x264]; SceneE20Vec position; } SceneE20Pool;
 typedef struct SceneE20Channel { int reserved[2]; SceneE20Pool *pool; } SceneE20Channel;
 extern SceneE20Color g_SceneE20OrbBeamColor, g_SceneE20OrbEdgeColor, g_SceneE20OrbFlashColorOdd, g_SceneE20OrbFlashColorEven;
-extern struct BattleEntity *D_8009D254;
-extern struct BattleEntity *D_8009CD10;
 extern void *g_SceneE20HoverOrbModel;
 int SceneE20_HoverOrbController(int mode, SceneE20TrailEffect *effect, SceneEffectSlot *command);
 extern SceneEffectSlot g_SceneE20EffectSlots[];

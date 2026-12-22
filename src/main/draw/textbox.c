@@ -20,6 +20,9 @@ unsigned char g_TextboxKernGlyph0F;
 TextboxRect g_TextboxPendingRect;
 u8 g_DialogueChoiceCursor;
 u8 g_PlayerMovementEnabled;
+#ifdef VERSION_JP
+s8 g_TextboxNameGlyphCount;
+#endif
 
 /* A draw-mode word pair followed by the sprite primitive it prefixes. */
 typedef struct GpuModeSprtPacket {
@@ -346,10 +349,18 @@ void Menu_DrawTextboxEntries(void) {
     u8 backgroundDrawn;
     /* Matching debt: the exit barrier reserves the unused 0x38 stack slot. */
     long long matchingStackSlot;
+#ifdef VERSION_JP
+    /* Matching debt: four register bindings and six empty barriers preserve
+     * the retail allocation. No instruction bodies are embedded in C. */
+    register s32 nameIndex asm("$22");
+    u32 *orderingTable;
+    TextboxFontPage *font;
+#else
     /* Matching debt: seven register bindings and six empty barriers preserve
      * the retail allocation. No instruction bodies are embedded in C. */
     register s32 nameIndex asm("$20");
     u32 *orderingTable;
+#endif
     register u32 *linkOrdering asm("$4");
     TextboxNumber *number;
     u8 stopDrawing;
@@ -362,7 +373,9 @@ void Menu_DrawTextboxEntries(void) {
     s32 divisionHintfb;
     s32 divisionHintfc;
     u8 glyphWidth;
+#ifndef VERSION_JP
     TextboxFontPage *font;
+#endif
     s32 temp_a0;
     void *initialBufferTable;
     s32 selectionOffset;
@@ -384,7 +397,11 @@ void Menu_DrawTextboxEntries(void) {
     s32 temp_a0_3;
     u8 temp_a0_4;
     u8 temp_a0_5;
+#ifdef VERSION_JP
+    u8 nameGlyph;
+#else
     register u32 nameGlyph asm("$6");
+#endif
     u8 temp_v0;
     u8 temp_v0_2;
     u8 temp_v0_5;
@@ -409,11 +426,11 @@ void Menu_DrawTextboxEntries(void) {
     {
         TextboxTableAddress buffers;
 
-        buffers.pointer = &D_800B0E38.other_buffers[1];
+        buffers.pointer = &g_OtBufferPrefix.other_buffers[1];
         buffers.address = buffers.address + temp_a0;
         nextPacket = *buffers.packets;
     }
-    initialBufferTable = &D_800B0E38.other_buffers[1];
+    initialBufferTable = &g_OtBufferPrefix.other_buffers[1];
     asm("" : "=r"(initialBufferTable) : "0"(initialBufferTable), "r"(nextPacket));
     if (g_ScriptCollisionFlag != 0) {
         TextboxTableAddress ordering;
@@ -427,9 +444,13 @@ void Menu_DrawTextboxEntries(void) {
     sectionMask = 0xFFF0FFFF;
     do {
         if (g_TextboxEntries[textboxIndex].state != 0) {
-            orderingTable = ((u32 *)D_800B0E38.ordering[g_ActiveDrawSlot]) + 1;
+            orderingTable = ((u32 *)g_OtBufferPrefix.ordering[g_ActiveDrawSlot]) + 1;
             textbox = &g_TextboxEntries[textboxIndex];
+#ifdef VERSION_JP
+            glyphWidth = 14;
+#else
             glyphWidth = 12;
+#endif
             stopDrawing = 0;
             if (textbox->state == 1) {
                 textbox->control.parts.delay = 0U;
@@ -481,7 +502,7 @@ void Menu_DrawTextboxEntries(void) {
             } else {
                 if ((textbox->background != 0) && (backgroundDrawn == 0) && (g_ScriptCollisionFlag == 0)) {
                     backgroundDrawn = 1;
-                    AddPrim(((u32 *)D_800B0E38.ordering[g_ActiveDrawSlot]) + 2,
+                    AddPrim(((u32 *)g_OtBufferPrefix.ordering[g_ActiveDrawSlot]) + 2,
                             (unsigned int *)((g_ActiveDrawSlot * 0x18) + (u8 *)g_TextboxFogTilePackets));
                 }
             }
@@ -491,7 +512,11 @@ void Menu_DrawTextboxEntries(void) {
             number = numberStart;
             glyphAdvance = glyphWidth;
             currentPacket = nextPacket;
+#ifdef VERSION_JP
+            lineHeight = 14;
+#else
             lineHeight = 12;
+#endif
             for (;;) {
                 font = &g_TextboxFontPages[0];
                 asm("" : "=r"(currentPacket) : "0"(currentPacket));
@@ -525,6 +550,17 @@ void Menu_DrawTextboxEntries(void) {
                     break;
                 case 0xFA:
                     nameIndex = 0;
+#ifdef VERSION_JP
+                    if (g_TextboxNameGlyphCount > 0) {
+                        auxiliaryPacket = nextPacket;
+                        do {
+                            nameGlyph = g_TextboxNameGlyphBuf[(s8)nameIndex];
+
+                            uv.x = (u8)((unsigned int)nameGlyph % 21) * 12;
+                            uv.y = (u8)((unsigned int)nameGlyph / 21) * 12;
+                            if ((u8)(nameGlyph - 0x10) < 0x3C) {
+                                cursor.x -= g_TextboxGlyphSpacing[nameGlyph - 0x10].left;
+#else
                     if (g_TextboxNameGlyphs.count > 0) {
                         auxiliaryPacket = nextPacket;
                         do {
@@ -545,6 +581,7 @@ void Menu_DrawTextboxEntries(void) {
                                 spacing.spacing = g_TextboxGlyphSpacing;
                                 spacing.address = spacing.address + spacingOffset;
                                 cursor.x -= spacing.spacing->left;
+#endif
                             }
                             SetDrawTPage(nextPacket, 0, 1, font->tpage);
                             SetSprt(&nextPacket->sprite);
@@ -568,6 +605,17 @@ void Menu_DrawTextboxEntries(void) {
                             temp_a1_2 = auxiliaryPacket;
                             auxiliaryPacket++;
                             AddPrim(orderingTable, temp_a1_2);
+#ifdef VERSION_JP
+                            if ((u8)(nameGlyph - 0x10) < 0x3C) {
+                                cursor.x += g_TextboxGlyphSpacing[nameGlyph - 0x10].right;
+                            } else {
+                                cursor.x += glyphAdvance;
+                            }
+                            nextNameIndex = nameIndex + 1;
+                            nameIndex = nextNameIndex;
+                            asm("" : "=r"(nextNameIndex) : "0"(nextNameIndex));
+                        } while ((s8)nextNameIndex < g_TextboxNameGlyphCount);
+#else
                             nextNameIndex = nameIndex + 1;
                             nameIndex = nextNameIndex;
                             asm("" : "=r"(nextNameIndex) : "0"(nextNameIndex));
@@ -579,6 +627,7 @@ void Menu_DrawTextboxEntries(void) {
                                 cursor.x += spacing.spacing->right;
                             }
                         } while ((s8)nextNameIndex < g_TextboxNameGlyphs.count);
+#endif
                     }
                     stream += 1;
                     break;
@@ -688,6 +737,9 @@ void Menu_DrawTextboxEntries(void) {
                         if (temp_v0_4 > 0) {
                             auxiliaryPacket = nextPacket;
                             for (; digitIndex > 0; digitIndex--) {
+#ifdef VERSION_JP
+                                asm("" : : : "$20");
+#endif
                                 uv.x = number->digits[digitIndex - 1] * 0xC;
                                 uv.y = 0;
                                 SetDrawTPage(nextPacket, 0, 1, font->tpage);
@@ -752,11 +804,15 @@ void Menu_DrawTextboxEntries(void) {
                             (RenderSpritePacket *)(selectionOffset + (u8 *)&g_TextboxChoiceCursor[0].sprite);
                         selectionSprite->x = selectionCursor->x;
                         selectionBase = (u8 *)g_TextboxChoiceCursor;
+#ifdef VERSION_JP
+                        selectionSprite->y = (s16)(selectionCursor->y + ((s8)g_DialogueChoiceCursor * 0xE));
+#else
                         selectionSprite->y = (s16)(selectionCursor->y + ((s8)g_DialogueChoiceCursor * 0xC));
+#endif
                         {
                             TextboxTableAddress ordering;
 
-                            ordering.ordering = D_800B0E38.ordering;
+                            ordering.ordering = g_OtBufferPrefix.ordering;
                             ordering.address = ordering.address + selectionOrderingOffset;
                             AddPrim(*ordering.ordering + 1, selectionOffset + selectionBase);
                         }
@@ -869,7 +925,13 @@ void Menu_DrawTextboxEntries(void) {
 
                     workingValue = (u8)((unsigned int)temp_v0_7 / 21);
                     uv.y = workingValue * 12;
+#ifdef VERSION_JP
+                    if ((u8)(*stream - 0x10) < 0x3C) {
+                        cursor.x -= g_TextboxGlyphSpacing[*stream - 0x10].left;
+                    }
+#else
                     cursor.x -= g_TextboxGlyphSpacing[*stream].left;
+#endif
                     SetDrawTPage(nextPacket, 0, 1, font->tpage);
                     SetSprt(&nextPacket->sprite);
                     if (MargePrim(nextPacket, &nextPacket->sprite) != 0) {
@@ -889,10 +951,19 @@ void Menu_DrawTextboxEntries(void) {
                     currentPacket->sprite.clut = font->clut;
 
                     AddPrim(orderingTable, (unsigned int *)(currentPacket++));
+#ifdef VERSION_JP
+                    if ((u8)(*stream - 0x10) < 0x3C) {
+                        cursor.x += g_TextboxGlyphSpacing[*stream - 0x10].right;
+                    } else {
+                        cursor.x += glyphAdvance;
+                    }
+                    stream += 1;
+#else
                     temp_v1_11 = g_TextboxGlyphSpacing[*stream].right;
                     stream += 1;
                     var_v0_3 = cursor.x + temp_v1_11;
                     cursor.x = var_v0_3;
+#endif
                     break;
                 }
                 if (stopDrawing != 0)
@@ -905,11 +976,19 @@ void Menu_DrawTextboxEntries(void) {
         }
         textboxIndex += 1;
     } while (textboxIndex < 4U);
+#ifdef VERSION_JP
+    asm volatile(""
+                 : "=g"(matchingStackSlot)
+                 :
+                 : "$2", "$4", "$6", "$8", "$10", "$12", "$14", "$16", "$18", "$19", "$20", "$22",
+                   "$24");
+#else
     asm volatile(""
                  : "=g"(matchingStackSlot)
                  :
                  : "$2", "$4", "$6", "$8", "$10", "$12", "$14", "$16", "$18", "$19", "$21", "$22",
                    "$24");
+#endif
 }
 
 /* Stored only by Draw_SetLightingParams, which nothing calls; no reader. */

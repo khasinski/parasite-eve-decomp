@@ -19,7 +19,7 @@
         RoomFlarePacket *packet;                                             \
         if (((*(RoomFlarePacket **)channel->pool)->code & 0x3F000000) ==     \
             0x01000000) {                                                    \
-            ((RoomFlareBattleEntity *)D_8009D254)->actor->flags |= 0x4000;                              \
+            ((RoomFlareBattleEntity *)g_PlayerActor)->actor->flags |= 0x4000;                              \
             packet = *(RoomFlarePacket **)channel->pool;                     \
             packet->code = (packet->code & 0xC0FFFFFF) | 0x11000000;         \
             packet = *(RoomFlarePacket **)channel->pool;                     \
@@ -237,7 +237,7 @@ int RoomEffect_DroppedFlareEmitter(int mode, RoomDroppedFlareEmitter *emitter,
         case 1:
             {
                 s16 target[4];
-                FieldFx_GetActorPosition((char *)D_8009D254, 0, target);
+                FieldFx_GetActorPosition((char *)g_PlayerActor, 0, target);
                 FieldFx_CalculateLookAngles(emitter, target, &emitter->angles);
                 emitter->angles.x = 0x180;
             }

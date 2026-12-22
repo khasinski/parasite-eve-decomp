@@ -29,17 +29,13 @@ g_SpuReverbEnableHigh = 0x1F801D9A;
 g_CardPatchContinuation = 0x0000DFFC;
 D_A000DFAC = 0xA000DFAC;
 
-/* alias: the old spelling of the view matrix slot, still used by
- * fieldfx/geometry.c. */
-D_800BCFA4 = g_ViewMatrixSlot;
-
-/* alias: the player actor word, defined as D_8009D254 (a BattleEntity
+/* alias: the player actor word, defined as g_PlayerActor (a BattleEntity
  * pointer) in field/actor_collision's .data. g_PlayerEntity is the
  * FieldActor view (main and 21 room overlays), g_PlayerEntityRecord the
  * battle record view (pe1/battle_word_records.h); g_ActiveDrawSlotRecord is
  * the record view of the draw slot word in the same header family. */
-g_PlayerEntity = D_8009D254;
-g_PlayerEntityRecord = D_8009D254;
+g_PlayerEntity = g_PlayerActor;
+g_PlayerEntityRecord = g_PlayerActor;
 g_ActiveDrawSlotRecord = g_ActiveDrawSlot;
 
 /* alias, .sbss object run (wave 2b): second names of one word that the C
@@ -59,9 +55,9 @@ g_GameStateFlagsWord = g_GameState;
 g_DrawEnabledByte = g_DrawEnabled;
 g_SeqElapsedRecord = g_SeqElapsed;
 g_DiscLoadState = g_PeImageBaseLba;
-D_800B0E38 = g_OtBufferTable;
+g_OtBufferPrefix = g_OtBufferTable;
 g_AkaoSequencerTracks = g_AkaoVoiceStateTable;
-D_800BCF88 = g_RenderStateFlags;
+g_RenderStateFlagsVolatile = g_RenderStateFlags;
 g_AyaSaveState = g_AyaSaveTotalExp;
 g_InventoryRuntime = g_AyaEquippedWeaponSlot;
 g_CdRingBufPtr = StRingAddr;
@@ -74,10 +70,10 @@ g_CursorRenderMetadataWindows = g_CursorRenderDataBlock;
  * keep retail's code. */
 g_PmTables = g_PmCmdHandlerTable;
 g_GpuDmaRegisterWindow = g_GpuGp1Ptr;
-D_8009B784 = g_MemCardState;
-D_8009B788 = g_MemCardSioRegs;
-D_80095674 = g_IntrMaskRegPtr;
-D_8009B46C = g_SpuReverbWorkAreaTable;
+g_MemCardInterruptRegs = g_MemCardState;
+g_MemCardSioRegsStable = g_MemCardSioRegs;
+g_IntrMaskRegPtrVolatile = g_IntrMaskRegPtr;
+g_SpuReverbWorkAreaWord = g_SpuReverbWorkAreaTable;
 
 /* alias, small COMMON pool (wave 3b): second names of the blob labels named
  * in configs/USA/sym.main.txt whose declarations differ in type (record and
@@ -88,8 +84,8 @@ g_BattleScanPanel = g_BattleActiveEntity;
 g_BattleResultFlagsRecord = g_BattleResultFlags;
 g_EntityCollisionWallParam = g_WallPolygonVertexCount;
 g_ActiveActorRecord = g_ActiveActor;
-D_8009D2C8 = g_AkaoCurTrack;
-D_8009D2E8 = g_FieldMoveLock;
+g_AkaoCurTickBank = g_AkaoCurTrack;
+g_FieldMoveLockFlags = g_FieldMoveLock;
 g_FieldMoveLockRecord = g_FieldMoveLock;
-D_8009D2F0 = g_CurrentEntity;
+g_CurrentEntityBytes = g_CurrentEntity;
 g_EntityCollisionWallSlot = g_WallPolygonVertices;

@@ -15,7 +15,7 @@ void ER_cbready(int inEvent, u8 *inResult) {
     u8 detail[12];
     register int event;
     register u8 *result = inResult;
-    register DsAsyncReadState *state asm("$17");
+    register DsAsyncReadState *state;
     register int one;
     /* Order prologue saves. This temporary output is used only by the next
      * empty constraint, then replaced with the incoming event. */
@@ -32,10 +32,9 @@ void ER_cbready(int inEvent, u8 *inResult) {
             {
                 register DsCallback cb = DsDataCallback(0);
                 register void *dest asm("$4") = detail;
-                register int count asm("$5") = 3;
-                asm("" : : "r"(dest), "r"(count));
-                event = (int)cb;
+                register int count = 3;
                 DsGetSector(dest, count);
+                event = (int)cb;
             }
             DsDataCallback((DsCallback)event);
             event = DsPosToInt((CdlLOC *)detail);
@@ -79,7 +78,7 @@ void ER_cbready(int inEvent, u8 *inResult) {
         }
     }
     {
-        register int *pending asm("$16") = &g_DsAsyncReadRetryPending;
+        register int *pending = &g_DsAsyncReadRetryPending;
         asm("" : "=r"(pending) : "0"(pending));
         if (*pending == 1) {
             if (ASYNC_FROM_RETRY(pending)->retriesRemaining > 0 ||

@@ -113,14 +113,14 @@ update: {
     switch (temp_v1_2) {                            /* switch 1 */
     case 0:                                         /* switch 1 */
         command->pending = 0;
-        FieldFx_GetActorPosition((char *)D_8009D254, 0, (s16 *)&point);
+        FieldFx_GetActorPosition((char *)g_PlayerActor, 0, (s16 *)&point);
         point.x = (rand() & 0x7FF) - 0x400;
         point.y = ((u16) g_RoomFloorY->y - 0x258) - (rand() & 0x1FF);
         point.z = (rand() & 0x7FF) - 0x400;
         effect->target.x = (s16) (u16) point.x;
         effect->target.y = (s16) (u16) point.y;
         effect->target.z = (s16) (u16) point.z;
-        FieldFx_GetActorPosition((char *)D_8009D254, 1, (s16 *)&effect->endpoint);
+        FieldFx_GetActorPosition((char *)g_PlayerActor, 1, (s16 *)&effect->endpoint);
         effect->duration = (rand() & 0xF) + 6;
         effect->timer = 0;
         effect->phase = 1;
@@ -133,7 +133,7 @@ update: {
         }
         temp_s3 = rsin((effect->timer << 0xA) / effect->duration);
         LoadAverageShort12(&effect->previousPosition, &effect->target, 0x1000 - temp_s3, temp_s3, &effect->position);
-        FieldFx_GetActorPosition((char *)D_8009D254, 1, (s16 *)&effect->endpoint);
+        FieldFx_GetActorPosition((char *)g_PlayerActor, 1, (s16 *)&effect->endpoint);
         if (effect->timer >= effect->duration) {
             effect->phase = 2;
             effect->timer = 0;
@@ -141,7 +141,7 @@ update: {
         break;
     case 2:                                         /* switch 1 */
         effect->timer = (u16) effect->timer + 1;
-        FieldFx_GetActorPosition((char *)D_8009D254, 1, (s16 *)&effect->endpoint);
+        FieldFx_GetActorPosition((char *)g_PlayerActor, 1, (s16 *)&effect->endpoint);
         if (effect->timer >= 4) {
             effect->phase = 0;
             effect->timer = 0;
@@ -244,7 +244,7 @@ update: {
             (&((u8 *)temp_v1_3)[(temp_v1_3->flags >> 17) & 0x70])[0x1C] = 2;
             if (FX_TASK_AS(SceneE20Event)->active != 0) {
                 if ((ANIM_OWNER_AS(SceneE20Channel)->pool->node->flags & 0x3F000000) == 0x01000000) {
-                    temp_v1_4 = *((SceneE20Actor **)D_8009D254);
+                    temp_v1_4 = *((SceneE20Actor **)g_PlayerActor);
                     temp_v1_4->flags |= 0x4000;
                     temp_a0 = ANIM_OWNER_AS(SceneE20Channel)->pool->node;
                     temp_a0->flags = (temp_a0->flags & 0xC0FFFFFF) | 0x2F000000;
@@ -298,7 +298,7 @@ update: {
         return 0;
     }
 render: {
-        register GteMatrix **matrixAddress asm("$5") = &D_800BCFA4.value;
+        register GteMatrix **matrixAddress asm("$5") = &g_ViewMatrixSlot.value;
         {
             u32 *matrixWords;
             asm volatile("" : "=r"(matrixWords) : "0"((u32 *)*matrixAddress) : "$2", "$3", "$4", "$7");

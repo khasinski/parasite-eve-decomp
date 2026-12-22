@@ -55,6 +55,11 @@ Binary matching is only one quality level. A file is finished when it is
 also named, typed, free of hidden fixed addresses and placed in its
 subsystem; [docs/CONVENTIONS.md](docs/CONVENTIONS.md) defines that bar.
 
+The Japanese release (`SLPS-012.30`) builds from the same sources with
+`VERSION=JP`; its differences are in `#ifdef VERSION_JP` blocks. `make
+jp-object-check` guards it without the retail files
+([docs/US_JP_DIFF.md](docs/US_JP_DIFF.md)).
+
 For normal acceptance run `make verify`; it combines the source-policy gates,
 tests, build, and retail checksum. Structural, manifest, toolchain, and shared
 header changes require `make verify-clean`. See [CONTRIBUTING.md](CONTRIBUTING.md)
@@ -116,7 +121,7 @@ The supported compiler path is the native toolchain below. Default local paths:
 
 ```text
 sdk/psyq-4.0/PSX/INCLUDE/
-tools/psyq-gcc-2.7.2/cpp
+tools/old-gcc/cpp
 tools/old-gcc/cc1
 tools/maspsx/maspsx.py
 ```

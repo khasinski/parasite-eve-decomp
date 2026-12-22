@@ -17,8 +17,8 @@ class PeriodicPointerPair(unittest.TestCase):
     def test_target_layout(self):
         unit = find_definition(FUNCTION, ROOM)
         source = unit.read_text() + r'''
-typedef char layout[sizeof(Position)==8 && sizeof(Effect)==4 &&
-    (unsigned long)&((Effect *)0)->position==0 &&
+typedef char layout[sizeof(Position)==8 && sizeof(RoomM273PointerPoolEffect)==4 &&
+    (unsigned long)&((RoomM273PointerPoolEffect *)0)->position==0 &&
     (unsigned long)&((RoomM273PoolContext *)0)->pool==8 ? 1:-1];
 '''
         with tempfile.TemporaryDirectory() as directory:
@@ -35,10 +35,10 @@ int g_FieldFxCurrentAge;
 unsigned short g_FieldFxTpageSlot11,g_FieldFxTpageTable[65536];
 RenderEffectParameters g_FieldFxSpriteParams;
 static RoomM273PoolContext context;
-static Effect outputs[2];
+static RoomM273PointerPoolEffect outputs[2];
 static Position sentinel;
 static int pool,initCalls,initResult,allocs,failAt;
-int RoomM273_SwayPointerCallback(int mode,Effect *p) { assert(0); return 0; }
+int RoomM273_SwayPointerCallback(int mode,RoomM273PointerPoolEffect *p) { assert(0); return 0; }
 int FieldFx_InitCallbackList(char *p,int size,int count,FieldFxCallbackListCallback callback) {
     assert(p==(char *)&pool && size==4 && count==6 &&
            callback==(FieldFxCallbackListCallback)RoomM273_SwayPointerCallback);

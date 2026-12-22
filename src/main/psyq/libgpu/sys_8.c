@@ -165,9 +165,8 @@ int Gpu_SetDisplayBuffer(void) {
                 void (*callback)(void) = *(void (**)(void))(pending + 1);
                 if (callback) {
                     register GpuDebugState *base = (GpuDebugState *)((char *)pending - 8);
-                    asm volatile("" : "=r"(base) : "0"(base));
                     base->syncCallbackPending = 0;
-                    asm volatile("" ::: "memory");
+                    asm volatile("" : "=r"(base) : "0"(base));
                     callback();
                 }
             }

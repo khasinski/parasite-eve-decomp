@@ -162,6 +162,10 @@ void FxCommon_RunFrameLoop(void)
         g_FxCommonFlyerPathPosition = 120000;
 
     while (g_FxCommonExitRequested == 0) {
+#ifdef VERSION_JP
+        if (g_FxCommonViewMode != 10)
+            Field_HandleStateTransition();
+#else
         Field_HandleStateTransition();
         if ((g_FieldPadBits & 0x0F000006) == 0x0F000006) {
             VSync(0);
@@ -170,6 +174,7 @@ void FxCommon_RunFrameLoop(void)
             g_FxCommonExitRequested = 1;
             Boot_Shutdown();
         }
+#endif
         FxCommon_StepEffects();
         if (g_FxCommonResetRequested != 0)
             continue;
@@ -840,13 +845,17 @@ void FxCommon_StepEffects(void)
     /* Raw halfword is loaded before the blend duration, then sign-extended. */
     u16 phase0;
     u16 phase1;
+#ifndef VERSION_JP
     s16 nextMode;
+#endif
     s16 remaining0;
     s16 remaining1;
     s16 motionBase0;
     s16 motionBase1;
     s16 countdown;
+#ifndef VERSION_JP
     s16 mode;
+#endif
     s16 transitionMode;
     s32 accumX0;
     s32 accumX1;
@@ -897,6 +906,22 @@ void FxCommon_StepEffects(void)
     } else {
         g_FxCommonReplayCamera = 0;
     }
+#ifdef VERSION_JP
+    if (g_FxCommonViewMode != 0xA) {
+        if ((g_FxCommonExitCountdown == 0) && (g_FieldPadBits != 0)) {
+            if ((g_FieldPadBits & 0x0F000006) == 0x0F000006) {
+                VSync(0);
+                SetDispMask(0);
+                g_FxCommonResetRequested = 1;
+                g_FxCommonExitRequested = 1;
+                Boot_Shutdown();
+            }
+            if ((g_FieldPadPressed & 2) && (g_FxCommonAutoPlay == -1)) {
+                if (g_FxCommonViewMode != 0xA) {
+                    g_FxCommonViewMode = (s16)(g_FxCommonViewMode + 1) % 3;
+                }
+                if (g_FxCommonViewMode == 0) {
+#else
     mode = g_FxCommonViewMode;
     if (mode != 0xA) {
         if ((g_FxCommonExitCountdown == 0) && (g_FieldPadBits != 0)) {
@@ -904,6 +929,7 @@ void FxCommon_StepEffects(void)
                 nextMode = (s16)(mode + 1) % 3;
                 g_FxCommonViewMode = nextMode;
                 if ((nextMode << 0x10) == 0) {
+#endif
                     g_FxCommonMarkerFade = 1;
                     g_FxCommonPlayAdvance = 0;
                     FxCommon_StartCameraMove(g_FxCommonRoomVariant, 4, 5, 0);

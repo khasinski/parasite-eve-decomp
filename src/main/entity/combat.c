@@ -256,7 +256,7 @@ void Entity_UpdateTimers(void) {
         g_ActiveActor->statusTimer42 = timer42;
         if ((timer42 << 0x10) <= 0) {
             (*state_flags) = ((*state_flags) & ~AYA_CONFUSION_MASK);
-            D_8009D2E8 &= ~FIELD_MOVE_CONFUSED;
+            g_FieldMoveLockFlags &= ~FIELD_MOVE_CONFUSED;
         }
     }
     if (((*state_flags) & AYA_DARKNESS_MASK) == AYA_DARKNESS) {
@@ -271,14 +271,14 @@ void Entity_UpdateTimers(void) {
         timer46 = g_ActiveActor->statusTimer46 - g_ActiveActor->statusStep3C;
         g_ActiveActor->statusTimer46 = timer46;
         if ((timer46 << 0x10) <= 0) {
-            if (((*state_flags) & AYA_STIFFNESS_MASK) == AYA_STIFFNESS_LOCK && D_8009D254->actionMode == 0x11) {
-                Entity_SetActionMode(D_8009D254, g_ActiveActor->actionMode12);
+            if (((*state_flags) & AYA_STIFFNESS_MASK) == AYA_STIFFNESS_LOCK && g_PlayerActor->actionMode == 0x11) {
+                Entity_SetActionMode(g_PlayerActor, g_ActiveActor->actionMode12);
             }
             (*state_flags) = ((*state_flags) & ~AYA_STIFFNESS_MASK);
         } else if (((*state_flags) & AYA_STIFFNESS_MASK) == AYA_STIFFNESS_LOCK) {
-            D_8009D254->motionX = 0;
-            D_8009D254->motionY = 0;
-            D_8009D254->motionZ = 0;
+            g_PlayerActor->motionX = 0;
+            g_PlayerActor->motionY = 0;
+            g_PlayerActor->motionZ = 0;
         }
     }
     if ((*state_flags) & AYA_HASTE) {
@@ -359,8 +359,8 @@ void Entity_UpdateTimers(void) {
                 break;
             } while (1);
             if (consumed_item_snapshot != 0) {
-                Scene_LoadRoomAssets(0x56, D_8009D254);
-                Asset_Find08Alt(0x4B4, 0, D_8009D254->posX.parts.integer, D_8009D254->posY.parts.integer, D_8009D254->posZ.parts.integer);
+                Scene_LoadRoomAssets(0x56, g_PlayerActor);
+                Asset_Find08Alt(0x4B4, 0, g_PlayerActor->posX.parts.integer, g_PlayerActor->posY.parts.integer, g_PlayerActor->posZ.parts.integer);
             }
         }
     }
@@ -370,14 +370,14 @@ void Entity_UpdateTimers(void) {
                 Battle_ApplyDamage(ITEM_CURE_P);
                 status_item_0 = ITEM_CURE_P;
                 Inv_FindItemById(status_item_0);
-                Scene_LoadRoomAssets(0x57, D_8009D254);
-                Asset_Find08Alt(0x4B5, 0, D_8009D254->posX.parts.integer, D_8009D254->posY.parts.integer, D_8009D254->posZ.parts.integer);
+                Scene_LoadRoomAssets(0x57, g_PlayerActor);
+                Asset_Find08Alt(0x4B5, 0, g_PlayerActor->posX.parts.integer, g_PlayerActor->posY.parts.integer, g_PlayerActor->posZ.parts.integer);
             } else if (Inv_CountByValue(ITEM_FULL_CURE) != 0) {
                 Battle_ApplyDamage(ITEM_FULL_CURE);
                 status_item_0 = ITEM_FULL_CURE;
                 Inv_FindItemById(status_item_0);
-                Scene_LoadRoomAssets(0x57, D_8009D254);
-                Asset_Find08Alt(0x4B5, 0, D_8009D254->posX.parts.integer, D_8009D254->posY.parts.integer, D_8009D254->posZ.parts.integer);
+                Scene_LoadRoomAssets(0x57, g_PlayerActor);
+                Asset_Find08Alt(0x4B5, 0, g_PlayerActor->posX.parts.integer, g_PlayerActor->posY.parts.integer, g_PlayerActor->posZ.parts.integer);
             }
         }
         if (((*state_flags) & AYA_CONFUSION_MASK) == AYA_CONFUSION) {
@@ -385,14 +385,14 @@ void Entity_UpdateTimers(void) {
                 Battle_ApplyDamage(ITEM_CURE_C);
                 status_item_1 = ITEM_CURE_C;
                 Inv_FindItemById(status_item_1);
-                Scene_LoadRoomAssets(0x57, D_8009D254);
-                Asset_Find08Alt(0x4B5, 0, D_8009D254->posX.parts.integer, D_8009D254->posY.parts.integer, D_8009D254->posZ.parts.integer);
+                Scene_LoadRoomAssets(0x57, g_PlayerActor);
+                Asset_Find08Alt(0x4B5, 0, g_PlayerActor->posX.parts.integer, g_PlayerActor->posY.parts.integer, g_PlayerActor->posZ.parts.integer);
             } else if (Inv_CountByValue(ITEM_FULL_CURE) != 0) {
                 Battle_ApplyDamage(ITEM_FULL_CURE);
                 status_item_1 = ITEM_FULL_CURE;
                 Inv_FindItemById(status_item_1);
-                Scene_LoadRoomAssets(0x57, D_8009D254);
-                Asset_Find08Alt(0x4B5, 0, D_8009D254->posX.parts.integer, D_8009D254->posY.parts.integer, D_8009D254->posZ.parts.integer);
+                Scene_LoadRoomAssets(0x57, g_PlayerActor);
+                Asset_Find08Alt(0x4B5, 0, g_PlayerActor->posX.parts.integer, g_PlayerActor->posY.parts.integer, g_PlayerActor->posZ.parts.integer);
             }
         }
         if (((*state_flags) & AYA_DARKNESS_MASK) == AYA_DARKNESS) {
@@ -400,14 +400,14 @@ void Entity_UpdateTimers(void) {
                 Battle_ApplyDamage(ITEM_CURE_D);
                 status_item_2 = ITEM_CURE_D;
                 Inv_FindItemById(status_item_2);
-                Scene_LoadRoomAssets(0x57, D_8009D254);
-                Asset_Find08Alt(0x4B5, 0, D_8009D254->posX.parts.integer, D_8009D254->posY.parts.integer, D_8009D254->posZ.parts.integer);
+                Scene_LoadRoomAssets(0x57, g_PlayerActor);
+                Asset_Find08Alt(0x4B5, 0, g_PlayerActor->posX.parts.integer, g_PlayerActor->posY.parts.integer, g_PlayerActor->posZ.parts.integer);
             } else if (Inv_CountByValue(ITEM_FULL_CURE) != 0) {
                 Battle_ApplyDamage(ITEM_FULL_CURE);
                 status_item_2 = ITEM_FULL_CURE;
                 Inv_FindItemById(status_item_2);
-                Scene_LoadRoomAssets(0x57, D_8009D254);
-                Asset_Find08Alt(0x4B5, 0, D_8009D254->posX.parts.integer, D_8009D254->posY.parts.integer, D_8009D254->posZ.parts.integer);
+                Scene_LoadRoomAssets(0x57, g_PlayerActor);
+                Asset_Find08Alt(0x4B5, 0, g_PlayerActor->posX.parts.integer, g_PlayerActor->posY.parts.integer, g_PlayerActor->posZ.parts.integer);
             }
         }
         status_group_again = (*state_flags) & AYA_STIFFNESS_MASK;
@@ -416,21 +416,21 @@ void Entity_UpdateTimers(void) {
                 Battle_ApplyDamage(ITEM_CURE_M);
                 status_item_3 = ITEM_CURE_M;
                 Inv_FindItemById(status_item_3);
-                Scene_LoadRoomAssets(0x57, D_8009D254);
-                Asset_Find08Alt(0x4B5, 0, D_8009D254->posX.parts.integer, D_8009D254->posY.parts.integer, D_8009D254->posZ.parts.integer);
+                Scene_LoadRoomAssets(0x57, g_PlayerActor);
+                Asset_Find08Alt(0x4B5, 0, g_PlayerActor->posX.parts.integer, g_PlayerActor->posY.parts.integer, g_PlayerActor->posZ.parts.integer);
             } else if (Inv_CountByValue(ITEM_FULL_CURE) != 0) {
                 Battle_ApplyDamage(ITEM_FULL_CURE);
                 status_item_3 = ITEM_FULL_CURE;
                 Inv_FindItemById(status_item_3);
-                Scene_LoadRoomAssets(0x57, D_8009D254);
-                Asset_Find08Alt(0x4B5, 0, D_8009D254->posX.parts.integer, D_8009D254->posY.parts.integer, D_8009D254->posZ.parts.integer);
+                Scene_LoadRoomAssets(0x57, g_PlayerActor);
+                Asset_Find08Alt(0x4B5, 0, g_PlayerActor->posX.parts.integer, g_PlayerActor->posY.parts.integer, g_PlayerActor->posZ.parts.integer);
             }
         }
         if (((*state_flags) & 0x1000) && (Inv_CountByValue(ITEM_FULL_CURE) != 0)) {
             Battle_ApplyDamage(ITEM_FULL_CURE);
             Inv_FindItemById(ITEM_FULL_CURE);
-            Scene_LoadRoomAssets(0x57, D_8009D254);
-            Asset_Find08Alt(0x4B5, 0, D_8009D254->posX.parts.integer, D_8009D254->posY.parts.integer, D_8009D254->posZ.parts.integer);
+            Scene_LoadRoomAssets(0x57, g_PlayerActor);
+            Asset_Find08Alt(0x4B5, 0, g_PlayerActor->posX.parts.integer, g_PlayerActor->posY.parts.integer, g_PlayerActor->posZ.parts.integer);
         }
     }
 }

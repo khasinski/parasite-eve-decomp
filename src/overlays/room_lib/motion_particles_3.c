@@ -186,7 +186,7 @@ void RoomEffect_UpdateParticleRenderPair(void *arg0, char *state, char *sys) {
 
     root = FieldFx_GetScriptContext();
     resultp = &result;
-    global = (RoomSharedGlobalState *)D_8009D254;
+    global = (RoomSharedGlobalState *)g_PlayerActor;
     value0 = global->field2A;
     values[0] = value0;
     value1 = global->field2A;

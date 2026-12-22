@@ -27,7 +27,7 @@ void Battle_UpdatePlayerTurn(void)
 {
 
     BattleInitSlot *slot = &g_BattleActionQueue[g_BattleActionIndex];
-    BattleEntity *player = D_8009D254;
+    BattleEntity *player = g_PlayerActor;
     BattleEntity *actor;
     Combatant *active;
     int angle;
@@ -46,14 +46,14 @@ void Battle_UpdatePlayerTurn(void)
                 if (angle < -0xAB) category = 0;
                 else if (angle < 0xE4) category = 1;
                 else category = 2;
-                Entity_SetActionMode(D_8009D254, *(category + g_ActiveActor->targetAngleActionModes));
+                Entity_SetActionMode(g_PlayerActor, *(category + g_ActiveActor->targetAngleActionModes));
                 g_ActiveActor->stateFlags &= ~0x200000;
             }
         }
 
         {
             BattleEntity *angle_actor = slot->actor;
-            D_8009D254->facingAngle = Battle_CalcAngleToTarget(&angle_actor->renderObject, &D_8009D254->posX);
+            g_PlayerActor->facingAngle = Battle_CalcAngleToTarget(&angle_actor->renderObject, &g_PlayerActor->posX);
             step = Battle_StepCharacterAction(slot);
             if (step == 0) return;
             if (step != 1) return;
@@ -92,7 +92,7 @@ void Battle_UpdatePlayerTurn(void)
     if (angle < -0xAB) category = 0;
     else if (angle < 0xE4) category = 1;
     else category = 2;
-    Entity_SetActionMode(D_8009D254, *(category + g_ActiveActor->targetAngleActionModes));
+    Entity_SetActionMode(g_PlayerActor, *(category + g_ActiveActor->targetAngleActionModes));
 }
 
 #define U8_AT(ptr, offset) (*(u8 *)((u8 *)(ptr) + (offset)))
@@ -112,9 +112,9 @@ void Battle_ApplyPlayerHit(void) {
     committed = 0x200000;
     if (g_ActiveActor->stateFlags & committed) {
         unsigned int stateFlags;
-        Entity_SetActionMode(D_8009D254, 0xE);
-        Asset_Find08Alt(0x4B3, 0, D_8009D254->posX.parts.integer,
-                        D_8009D254->posY.parts.integer, D_8009D254->posZ.parts.integer);
+        Entity_SetActionMode(g_PlayerActor, 0xE);
+        Asset_Find08Alt(0x4B3, 0, g_PlayerActor->posX.parts.integer,
+                        g_PlayerActor->posY.parts.integer, g_PlayerActor->posZ.parts.integer);
 
         mask = ~0x200000;
         actor = g_ActiveActor;
@@ -124,13 +124,13 @@ void Battle_ApplyPlayerHit(void) {
         actor->stateFlags = stateFlags & mask;
     }
 
-    if (D_8009D254->animLastFrame == D_8009D254->animPrev.parts.integer) {
-        Entity_SetActionMode(D_8009D254, g_ActiveActor->actionMode12);
+    if (g_PlayerActor->animLastFrame == g_PlayerActor->animPrev.parts.integer) {
+        Entity_SetActionMode(g_PlayerActor, g_ActiveActor->actionMode12);
         index = g_BattleActionIndex;
         g_ActiveActor->stateFlags |= committed;
 
         Battle_ApplyDamage((s16)ACTION_AT(index) - 3);
-        Scene_LoadRoomAssets(0x55, D_8009D254);
+        Scene_LoadRoomAssets(0x55, g_PlayerActor);
 
         {
             unsigned int nextIndex = g_BattleActionIndex + 1;
@@ -138,7 +138,7 @@ void Battle_ApplyPlayerHit(void) {
             g_BattleActionIndex = nextIndex;
         }
 
-        if (action - 3U >= 0x194U || D_8009D254->actionMode < 4) {
+        if (action - 3U >= 0x194U || g_PlayerActor->actionMode < 4) {
             g_GameStateFlags = g_GameStateFlags & ~0x100;
         }
     }

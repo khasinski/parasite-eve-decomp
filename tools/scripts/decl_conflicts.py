@@ -28,6 +28,11 @@ import pathlib
 import re
 import sys
 
+try:
+    from version_view import usa_view
+except ImportError:  # imported as tools.scripts.decl_conflicts by unit tests
+    from tools.scripts.version_view import usa_view
+
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SCAN_DIRS = ("include", "src")
 SUFFIXES = {".h", ".c", ".inc"}
@@ -289,7 +294,7 @@ def scan(excludes):
             rel = path.relative_to(ROOT).as_posix()
             if any(rel.startswith(e) for e in excludes):
                 continue
-            text = strip_preprocessor(strip_comments(path.read_text(errors="replace")))
+            text = strip_preprocessor(strip_comments(usa_view(path.read_text(errors="replace"))))
             for line, stmt in top_level_statements(text):
                 for name, typ in parse_decls(stmt):
                     decls[name][typ].append(f"{rel}:{line}")
@@ -316,7 +321,7 @@ def shared_unit_links():
     """
     links = collections.defaultdict(set)
     for cfg in sorted(OVERLAY_CONFIGS.glob("*.yaml")):
-        for shared, unit in SHARED_UNIT.findall(cfg.read_text(errors="replace")):
+        for shared, unit in SHARED_UNIT.findall(usa_view(cfg.read_text(errors="replace"))):
             links[(shared, unit)].add(cfg.stem)
     return links
 
@@ -350,7 +355,7 @@ def overlay_scopes():
             if path.suffix not in SUFFIXES or not path.is_file():
                 continue
             rel = path.relative_to(ROOT).as_posix()
-            for inc in INCLUDE.findall(path.read_text(errors="replace")):
+            for inc in INCLUDE.findall(usa_view(path.read_text(errors="replace"))):
                 target = resolve_include(path, inc)
                 if target:
                     included_by[target].add(rel)

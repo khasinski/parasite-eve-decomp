@@ -41,7 +41,7 @@ typedef char k[OFF(RoomM350SoundOwner,soundMode)==8 ? 1:-1];
     def test_animation_allocation_and_sound(self):
         source = host_unit(CONTROLLER, path=find_definition(CONTROLLER, under=ROOM))
         harness = '#include <assert.h>\n#include <string.h>\n' + source + r'''
-typedef RoomM350SweepTrap Particle;
+typedef RoomM350SweepTrap FieldFxCallbackListCallbac;
 FieldFxObjectPrefix *g_FieldFxOwner;
 FieldFxTaskSlot *g_FieldFxActiveTaskSlot;
 GteShortVector g_RoomM350HandPoints[2];
@@ -52,7 +52,7 @@ static RoomM350SoundOwner owners[2];
 static Transform transforms[2];
 static RoomM350Emitter emitters[2];
 static int pools[2], calls, sounds, setups, failAt, setupResult;
-static Particle particles[2], expected[2];
+static FieldFxCallbackListCallbac particles[2], expected[2];
 int RoomM350_HandSweepTrapCallback(int e, RoomM350SweepTrap *p) { return 0; }
 int FieldFx_InitCallbackList(char *p,int stride,int count,FieldFxCallbackListCallback cb) {
     assert(p==(char *)&pools[0] && stride==8 && count==2);

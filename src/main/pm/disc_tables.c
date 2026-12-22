@@ -27,6 +27,13 @@
 #include "pe1/scene_dispatch.h"
 #include "pe1/script_queue.h"
 #include "include_asm.h"
+#ifdef VERSION_JP
+
+/* Boot-time disc loads called from boot/main.c: the PE.IMG asset LBA
+ * tables and the boot audio banks. */
+
+void SetDispMask(int arg0);
+#endif
 
 int Draw_InitDisplay(int mode) {
     int mode_reg;
@@ -75,9 +82,15 @@ int Draw_InitDisplay(int mode) {
     g_OtBufferTable[0] = ptr;
     ptr += const_8000;
     g_RenderOtBufferBaseAlt[0] = ptr2;
+#ifdef VERSION_JP
+    ptr2 = ptr + 0x1C00;
+    g_GameState.object_texture_blob = (struct SceneAssetBlob *)ptr;
+    ptr += 0x3800;
+#else
     ptr2 = ptr + 0x2400;
     g_GameState.object_texture_blob = (struct SceneAssetBlob *)ptr;
     ptr += 0x4800;
+#endif
     g_RenderScratchBufferBase[0] = ptr;
     ptr += const_48000;
     g_ObjectTextureBlobMidWriteOnly = ptr2;
@@ -104,7 +117,9 @@ int Draw_InitDisplay(int mode) {
         Draw_RenderFrame();
     } while ((g_ScreenTint.fadeMode & 3) != one);
 
+#ifndef VERSION_JP
     g_SceneInitSubphase = 0;
+#endif
     Menu_ConsumeEquipSlotFlag();
 
     if (mode_reg == 1) {
@@ -152,11 +167,13 @@ void Draw_LoadTimTable(TimRelativeTable *table, int count) {
         Asset_LoadTimImage((TimFile *)&table->bytes[offset]);
     }
 }
+#ifndef VERSION_JP
 
 /* Boot-time disc loads called from boot/main.c: the PE.IMG asset LBA
  * tables and the boot audio banks. */
 
 void SetDispMask(int arg0);
+#endif
 
 int Boot_LoadOverlayTables(void) {
     int status;

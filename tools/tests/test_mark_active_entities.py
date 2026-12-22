@@ -27,7 +27,8 @@ class MarkActiveEntitiesTests(unittest.TestCase):
         self.assertEqual(len(candidate), 0x43C)
         self.assertEqual(candidate, retail)
         syms = {name: int(name[2:], 16) for name in
-                ('D_8009D278', 'D_8009D254', 'D_8009D20C', 'D_8009D2B0')}
+                ('D_8009D278', 'D_8009D20C', 'D_8009D2B0')}
+        syms['g_PlayerActor'] = 0x8009D254
         syms['g_BattleFadeStep'] = 0x8009CE6C
         actors,profiles,table,action=0x80104000,0x80108000,0x80101000,0x80109000
         saved=[getattr(R,f'UC_MIPS_REG_S{i}') for i in range(8)]+[R.UC_MIPS_REG_FP]
@@ -52,7 +53,7 @@ class MarkActiveEntitiesTests(unittest.TestCase):
                     word(address+0x18C,actors+3*0x300)
                     put(address+0x250,struct.pack('<H',0x8100+i))
                 word(actors+0x68,action);word(action+0x10,mode<<6)
-                word(syms['D_8009D278'],actors);word(syms['D_8009D254'],actors+4*0x300)
+                word(syms['D_8009D278'],actors);word(syms['g_PlayerActor'],actors+4*0x300)
                 word(syms['D_8009D20C'],actors+4*0x300 if list_present else 0)
                 put(syms['D_8009D2B0'],bytes([int(enabled)]));put(syms['g_BattleFadeStep'],b'\xAA')
                 table_data=bytearray(b'\x5A'*(384*12))

@@ -21,10 +21,10 @@ class RampedPairTests(unittest.TestCase):
         unit = find_definition(EMITTER, under=ROOM)
         source = unit.read_text() + r'''
 #define OFF(t,f) ((unsigned long)&((t *)0)->f)
-typedef char a[sizeof(Particle)==8 ? 1:-1];
-typedef char b[OFF(Particle,scale)==4 ? 1:-1];
-typedef char c[sizeof(State)==4 ? 1:-1];
-typedef char d[OFF(State,current)==2 ? 1:-1];
+typedef char a[sizeof(RampedPalettePairParticle)==8 ? 1:-1];
+typedef char b[OFF(RampedPalettePairParticle,scale)==4 ? 1:-1];
+typedef char c[sizeof(RampedPalettePairState)==4 ? 1:-1];
+typedef char d[OFF(RampedPalettePairState,current)==2 ? 1:-1];
 typedef char e[OFF(Instance,frame)==22 ? 1:-1];
 typedef char f[OFF(Actor,instance)==8 ? 1:-1];
 typedef char g[OFF(RoomM350Emitter,pool)==8 ? 1:-1];
@@ -47,11 +47,11 @@ u16 g_FieldFxTpageTable[65536];
 static RoomM350Emitter emitters[2];
 static Actor actor;
 static Instance instance;
-static State state,reference;
-static Particle particles[2],expected[2];
+static RampedPalettePairState state,reference;
+static RampedPalettePairParticle particles[2],expected[2];
 static int pools[2],calls,setups,setupResult,failAt,mutate;
 static int half(uint32_t x) { x&=65535; return x<32768 ? (int)x:(int)x-65536; }
-int RoomM350_HandGlowCallback(int e,Particle *p) { return 0; }
+int RoomM350_HandGlowCallback(int e,RampedPalettePairParticle *p) { return 0; }
 int FieldFx_InitCallbackList(char *pool,int size,int count,FieldFxCallbackListCallback cb) {
     assert(pool==(char *)&pools[0] && size==8 && count==6);
     assert(cb==(FieldFxCallbackListCallback)RoomM350_HandGlowCallback);

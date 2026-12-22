@@ -230,7 +230,7 @@ comparisons.
 | LIBGTE PATCHGTE | `psyq/libgte/patchgte.c` (+ `PATCHGTE_templates` data) | `_patch_gte` | PSY-Q 3.5 `patchgte.o`: same static-ra installer, inline B0 call and `.text` instruction templates (`_patch_GTE` to `_patch_GTE_end`, copy loop at assembler label `1$`). |
 | LIBAPI PATCH | `psyq/libapi/patch_2.c` | `_patch_pad` | Static `ra` slot, inline B0 call, trapping `addi`. EnablePAD/DisablePAD of the same object remain C in `psyq/libapi/patch.c`. |
 | LIBAPI CHCLRPAD | `psyq/libapi/chclrpad.c` | `_remove_ChgclrPAD` | Static `ra` slot, inline B0 call, trapping `addi`. |
-| LIBCARD PATCH | `psyq/libcard/patch.c`, `psyq/libcard/patch_3.c` | `func_8007E344`, `func_8007E3C8`, `_patch_card`, `_patch_card2` | Kernel patch image copied to 0xDF80 that runs with BIOS-supplied `v0`/`v1`. The installers use a static `ra` slot and inline C0/B0 calls. CardPatchFunctions, `LIBCARD_PATCH_text_70` and `_copy_memcard_patch` of the same object remain C. |
+| LIBCARD PATCH | `psyq/libcard/patch.c`, `psyq/libcard/patch_3.c` | `LIBCARD_PATCH_1_text_0`, `LIBCARD_PATCH_3_text_84`, `_patch_card`, `_patch_card2` | Kernel patch image copied to 0xDF80 that runs with BIOS-supplied `v0`/`v1`. The installers use a static `ra` slot and inline C0/B0 calls. CardPatchFunctions, `LIBCARD_PATCH_text_70` and `_copy_memcard_patch` of the same object remain C. |
 | LIBCARD END | `psyq/libcard/end.c` (+ `END_templates` data) | `_ExitCard` | Static `ra` slot, inline C0 call; copies a three-NOP template into the C0 table. |
 
 ## Game-side assembler

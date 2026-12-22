@@ -225,7 +225,7 @@ other:
 
 void bzero(void *, int);
 void LIBPAD_PADPORTD_text_388(CardObj *port) {
-    register int limit, i, j, mask asm("$7"), active asm("$6");
+    register int limit, i, j, mask, active;
     register int count;
     register int offset;
     register int one;
@@ -298,9 +298,8 @@ void LIBPAD_PADPORTD_text_388(CardObj *port) {
                     }
                 }
                 count = port->actuatorCount;
-                asm("" : "=r"(i) : "0"(i), "r"(count));
-                i++;
                 offset += 5;
+                i++;
             } while (i < count);
         }
     } else {

@@ -359,6 +359,9 @@ s32 Menu_StepSkillScreen(MenuWidgetNode *panel, s32 flags) {
         panel = MenuWidget_FindByModeAndSelectedBase(1, 6);
         if (panel != NULL) {
             MenuWidget_DestroyNode(panel);
+#ifdef VERSION_JP
+            MenuWidget_DestroyNode(MenuWidget_FindByModeAndSelectedBase(1, 0x1C));
+#endif
             Menu_CreateBonusPointAllocationView();
             Menu_PlayCancelSound();
         }
@@ -499,6 +502,9 @@ int Menu_InventoryPageInputHandler(MenuWidgetNode *root, u32 flags) {
         MenuWidget_NavScrollTo(7);
         MenuWidget_DestroyNode(root);
         MenuWidget_NavScrollTo(5);
+#ifdef VERSION_JP
+        MenuWidget_NavScrollTo(0x1C);
+#endif
         Menu_CreateBonusPointAllocationView();
         Menu_PlayCancelSound();
         return 1;

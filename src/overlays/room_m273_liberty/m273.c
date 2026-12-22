@@ -1303,13 +1303,12 @@ int RoomM273_HandTrailEmitter(int mode) {
                 return 0;
         }
 
-        if (g_RoomM273HandTrailState.spinning == 0)
-            goto deterministicPattern;
-        if (g_RoomM273HandTrailState.spinning == mode)
-            goto randomPattern;
-        goto phasePattern;
-
-deterministicPattern: {
+        if (g_RoomM273HandTrailState.spinning != 0) {
+            if (g_RoomM273HandTrailState.spinning == mode)
+                goto randomPattern;
+            goto phasePattern;
+        }
+        {
             register s16 phase asm("$2") = g_RoomM273HandTrailPhase;
             s16 offset;
             pulse = (u16)phase << 16;

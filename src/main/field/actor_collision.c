@@ -504,8 +504,8 @@ void Entity_UpdateAndRender(BattleEntity *actor)
     oldX = actor->baseX >> 16;
     oldZ = actor->baseZ >> 16;
     if (oldX == x && oldZ == z && actor->posY.fixed == actor->baseY) {
-        if (actor == D_8009D254)
-            D_8009D2E8 &= ~8;
+        if (actor == g_PlayerActor)
+            g_FieldMoveLockFlags &= ~8;
         return;
     }
 
@@ -515,8 +515,8 @@ void Entity_UpdateAndRender(BattleEntity *actor)
     g_CollisionRadius = radius;
     g_CollisionRadius = radius * actor->moveSpeed / 4096;
 
-    if (actor == D_8009D254) {
-        if (D_8009D2E8 & 8) {
+    if (actor == g_PlayerActor) {
+        if (g_FieldMoveLockFlags & 8) {
             int area, oldArea, a, b;
             int sxy;
 
@@ -567,13 +567,13 @@ void Entity_UpdateAndRender(BattleEntity *actor)
                 }
             }
         }
-        D_8009D2E8 &= ~8;
+        g_FieldMoveLockFlags &= ~8;
     }
 
     for (i = 0; i < g_CollisionDb->visitedWordCount; i++)
         g_FloorEdgeVisitedBitmap[i] = 0;
     if (!Geo_ClipToFloorBoundary(x, z, face)) {
-        if (actor != D_8009D254) {
+        if (actor != g_PlayerActor) {
             Entity_RevertMove(actor);
             return;
         }
@@ -1154,7 +1154,7 @@ void Entity_SlideOnRamp(BattleEntity *entity)
     s32 edgeX, edgeZ;
     s32 radius, direction;
 
-    D_8009D2E8 |= 8;
+    g_FieldMoveLockFlags |= 8;
     projection = Math_FixedMul(directionX, deltaX);
     projection += Math_FixedMul(directionZ, entity->posZ.fixed - z);
     x = Math_FixedMul(directionX, projection);
@@ -1407,11 +1407,11 @@ int Geo_FindNearestEdge(int x, int z, PolygonVertex *vertices,
 
 /* Retail data at 0x8009D254; the g_PlayerEntity linker alias names this slot
  * too. Explicit .data preserves the non-GP accesses amid small-data globals. */
-BattleEntity *D_8009D254 __attribute__((section(".data"))) = 0;
+BattleEntity *g_PlayerActor __attribute__((section(".data"))) = 0;
 
 void Entity_ApplyCollisionResponse(struct FieldActor *player)
 {
-    BattleEntity *actor = D_8009D254;
+    BattleEntity *actor = g_PlayerActor;
     int oldX, oldZ;
     short edge;
     int radius = (u16)actor->renderObject.hit_cylinder.radius;
@@ -1426,12 +1426,12 @@ void Entity_ApplyCollisionResponse(struct FieldActor *player)
     if (edge >= 0) {
         BattleEntity *current;
 
-        Entity_SlideOnWall(D_8009D254, g_WallPolygonVertices, g_WallPolygonVertexCount, edge, oldX, oldZ);
-        current = D_8009D254;
+        Entity_SlideOnWall(g_PlayerActor, g_WallPolygonVertices, g_WallPolygonVertexCount, edge, oldX, oldZ);
+        current = g_PlayerActor;
         if ((short)Geo_FindNearestEdge(current->posX.parts.integer,
                                       current->posZ.parts.integer,
                                       g_WallPolygonVertices, g_WallPolygonVertexCount) >= 0) {
-            BattleEntity *restore = D_8009D254;
+            BattleEntity *restore = g_PlayerActor;
             restore->posX.fixed = restore->baseX;
             restore->posY.fixed = restore->baseY;
             restore->posZ.fixed = restore->baseZ;

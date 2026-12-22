@@ -12,7 +12,8 @@ IN="$1"
 OUT="$2"
 shift 2
 
-CPP="${PE_CPP:-$ROOT/tools/psyq-gcc-2.7.2/cpp}"
+# tools/scripts/setup_stock_cc1.sh installs the matching cpp next to cc1.
+CPP="${PE_CPP:-$ROOT/tools/old-gcc/cpp}"
 # Default cc1: native old-gcc 2.7.2-psx; install it with
 # tools/scripts/setup_stock_cc1.sh if missing.
 CC1="${PE_CC1:-$ROOT/tools/scripts/cc1_stock272psx.sh}"
@@ -35,6 +36,8 @@ AS=$(command -v mipsel-none-elf-as)
 INCLUDE="$ROOT/sdk/psyq-4.0/PSX/INCLUDE"
 
 CPP_FLAGS="-undef -D__GNUC__=2 -D__OPTIMIZE__ -Dmips -D__mips__ -D__LITTLE_ENDIAN__ -I$INCLUDE -I$ROOT/include -I$ROOT/tools/m2c $*"
+# The JP target compiles the same sources with VERSION_JP defined.
+if [ "${PE_VERSION:-USA}" = JP ]; then CPP_FLAGS="$CPP_FLAGS -DVERSION_JP"; fi
 CC1_FLAGS="-w -O2 -G0 -funsigned-char -mips1 -mcpu=3000"
 CC1_FLAGS="$CC1_FLAGS ${PE_CC1_EXTRA_FLAGS:-}"
 AS_G_FLAG="-G0"

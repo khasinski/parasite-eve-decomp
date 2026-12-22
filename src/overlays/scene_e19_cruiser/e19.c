@@ -180,7 +180,7 @@ void SceneE19_GrabSequence(SceneE19Selection *selection) {
 
 void SceneE19_ResetPlayerMotion(void *arg0, unsigned char *state) {
     {
-        SceneE19Actor *actor = (SceneE19Actor *)D_8009D254;
+        SceneE19Actor *actor = (SceneE19Actor *)g_PlayerActor;
 
         actor->reset_word = 0;
         actor->reset_halfword = 0;
@@ -190,11 +190,11 @@ void SceneE19_ResetPlayerMotion(void *arg0, unsigned char *state) {
     }
 
     {
-        SceneE19Actor *actor = (SceneE19Actor *)D_8009D254;
+        SceneE19Actor *actor = (SceneE19Actor *)g_PlayerActor;
         int x = actor->pos[0];
         int y = actor->pos[1];
         int z = actor->pos[2];
-        int *flags = (int *)&D_800BCF88;
+        int *flags = (int *)&g_RenderStateFlagsVolatile;
 
         actor->vel[0] = 0;
         actor->vel[1] = 0;
@@ -235,7 +235,7 @@ int SceneE19_GrabRelease(SceneE19ResetTarget *ent) {
     state = (unsigned char *)ent + 0xC;
     if (ent->enabled != 0) {
         {
-            SceneE19ActorChild *child = ((SceneE19Actor *)D_8009D254)->child;
+            SceneE19ActorChild *child = ((SceneE19Actor *)g_PlayerActor)->child;
 
             if (child != 0 && child->h0C > 0) {
                 Battle_ReturnToIdle();
@@ -243,7 +243,7 @@ int SceneE19_GrabRelease(SceneE19ResetTarget *ent) {
         }
 
         {
-            SceneE19Actor *actor = (SceneE19Actor *)D_8009D254;
+            SceneE19Actor *actor = (SceneE19Actor *)g_PlayerActor;
 
             actor->reset_word = 0;
             actor->reset_halfword = 0;
@@ -258,7 +258,7 @@ int SceneE19_GrabRelease(SceneE19ResetTarget *ent) {
             int y;
             int z;
 
-            actor = (SceneE19Actor *)D_8009D254;
+            actor = (SceneE19Actor *)g_PlayerActor;
             x = actor->pos[0];
             y = actor->pos[1];
             z = actor->pos[2];
@@ -271,7 +271,7 @@ int SceneE19_GrabRelease(SceneE19ResetTarget *ent) {
             actor->base_pos[0] = x;
             actor->base_pos[1] = y;
             actor->base_pos[2] = z;
-            D_800BCF88 |= 0x80;
+            g_RenderStateFlagsVolatile |= 0x80;
             state[0x38] = 0;
         }
     }
@@ -288,7 +288,7 @@ s32 SceneE19_ResetGrabTarget(char *obj)
   target->state = 4;
   if (target->enabled != 0)
   {
-    SceneE19ActorChild *node = ((SceneE19Actor *)D_8009D254)->child;
+    SceneE19ActorChild *node = ((SceneE19Actor *)g_PlayerActor)->child;
     if (node != 0)
     {
       if (node->h0C > 0)
@@ -297,12 +297,12 @@ s32 SceneE19_ResetGrabTarget(char *obj)
       }
     }
     ;
-    ((SceneE19Actor *)D_8009D254)->flags &= 0xFFFEFFFF;
-    ((SceneE19Actor *)D_8009D254)->h250 &= 0xFBFF;
-    ((SceneE19Actor *)D_8009D254)->reset_word = 0;
-    ((SceneE19Actor *)D_8009D254)->reset_halfword = 0;
-    Entity_FindFloor(D_8009D254);
-    e = (char *)D_8009D254;
+    ((SceneE19Actor *)g_PlayerActor)->flags &= 0xFFFEFFFF;
+    ((SceneE19Actor *)g_PlayerActor)->h250 &= 0xFBFF;
+    ((SceneE19Actor *)g_PlayerActor)->reset_word = 0;
+    ((SceneE19Actor *)g_PlayerActor)->reset_halfword = 0;
+    Entity_FindFloor(g_PlayerActor);
+    e = (char *)g_PlayerActor;
     *(s32 *)&e[0x68] = 0;
     *(s32 *)&e[0x6C] = 0;
     *(s32 *)&e[0x70] = 0;
@@ -313,7 +313,7 @@ s32 SceneE19_ResetGrabTarget(char *obj)
     *out = *(s32 *)&e[0x28];
     *(s32 *)&e[0x44] = *(s32 *)&e[0x2C];
     *(s32 *)&e[0x48] = *(s32 *)&e[0x30];
-    D_800BCF88 |= 0x80;
+    g_RenderStateFlagsVolatile |= 0x80;
     sub[0x38] = 0;
   }
   return 0;
@@ -470,7 +470,7 @@ int SceneE19_Blast(int mode, SceneE19Blast *blast)
                     || FieldFx_IsPlayerWithinRadius(&blast->position, 0x6A4) == 0)
                 && FX_TASK_AS(SceneE19BlastScript)->active != 0
                 && ((*ANIM_OWNER_AS(SceneE19BlastChannel)->pool)->flags & 0x3F000000) == 0x01000000) {
-                (*((SceneE19BlastPlayer **)D_8009D254))->flags |= 0x4000;
+                (*((SceneE19BlastPlayer **)g_PlayerActor))->flags |= 0x4000;
                 actor = *ANIM_OWNER_AS(SceneE19BlastChannel)->pool;
                 actor->flags = (actor->flags & 0xC0FFFFFF) | 0x2D000000;
                 actor = *ANIM_OWNER_AS(SceneE19BlastChannel)->pool;
@@ -1069,7 +1069,7 @@ int SceneE19_HomingParticleCallback(int mode, SceneE19HomingParticle *particle)
     RenderColor color = g_SceneE19HomingParticleColor;
     GteShortVector floor_position;
     GteRotation floor_rotation;
-    register int divider asm("$16");
+    register int divider;
     int bias, random;
     register int remMagic asm("$5");
     register int test asm("$2");
@@ -1095,8 +1095,8 @@ int SceneE19_HomingParticleCallback(int mode, SceneE19HomingParticle *particle)
         FieldFx_GetTransformLookAngles((struct RoomFxTransformOwner *)g_FieldFxOwner->actor,
                      0, &rotation);
         rotation.x = 0;
-        FieldFx_GetActorPosition((char *)D_8009D254, 1, &particle->target.x);
-        FieldFx_GetActorPosition((char *)D_8009D254, 0, &temporaryPosition.x);
+        FieldFx_GetActorPosition((char *)g_PlayerActor, 1, &particle->target.x);
+        FieldFx_GetActorPosition((char *)g_PlayerActor, 0, &temporaryPosition.x);
 
         test = FieldFx_GetDistanceNonZero(&particle->position.x, &temporaryPosition.x) < 1900;
         test = -test;
@@ -1146,7 +1146,7 @@ int SceneE19_HomingParticleCallback(int mode, SceneE19HomingParticle *particle)
             if (g_FieldFxTaskContext->flags &&
                 (g_FieldFxOwner->actor->state->core_flags & 0x3F000000)
                     == 0x01000000) {
-                ((FieldActor *)D_8009D254)->state->flags |= 0x4000;
+                ((FieldActor *)g_PlayerActor)->state->flags |= 0x4000;
                 g_FieldFxOwner->actor->state->core_flags =
                     (g_FieldFxOwner->actor->state->core_flags & 0xC0FFFFFF)
                     | 0x29000000;
@@ -1169,7 +1169,7 @@ int SceneE19_HomingParticleCallback(int mode, SceneE19HomingParticle *particle)
             g_FieldFxTaskContext->flags &&
             (g_FieldFxOwner->actor->state->core_flags & 0x3F000000)
                 == 0x01000000) {
-            ((FieldActor *)D_8009D254)->state->flags |= 0x4000;
+            ((FieldActor *)g_PlayerActor)->state->flags |= 0x4000;
             g_FieldFxOwner->actor->state->core_flags =
                 (g_FieldFxOwner->actor->state->core_flags & 0xC0FFFFFF)
                 | 0x29000000;
@@ -1270,12 +1270,10 @@ if (floorIndex == 4 && g_FieldFxAltPaletteFlag) palette += 4;
         break;
     case 2:
         divider = 0x2aaa0000;
-asm("" : : "r"(divider));
         g_FieldFxSpriteParams.parameter00 = 64;
         g_FieldFxSpriteParams.parameter02 = 4;
         g_FieldFxSpriteParams.extent_x = 64;
         g_FieldFxSpriteParams.extent_y = 64;
-        asm volatile("" : :);
         intensity = rcos((particle->timer << 10) / 24) / 32;
         scale = rcos((particle->timer << 10) / 24) * 2;
         if (particle->timer & 1)
@@ -2146,7 +2144,7 @@ int SceneE19_OrbitTrailBurst(int mode, RoomOrbitTrailBurst *burst) {
         burst->counterA = 0;
         FieldFx_PlaySoundAtOwner(0x5DF, FieldFx_GetOwnerProgress());
         FieldFx_PlaySoundAtOwner(0x5E0, 0x80);
-        FieldFx_GetActorPosition((char *)D_8009D254, 0, (s16 *)burst);
+        FieldFx_GetActorPosition((char *)g_PlayerActor, 0, (s16 *)burst);
         return FieldFx_InitCallbackList(ANIM_POOL_AS(RoomSparkChannel)->pool, 0x14, 0x3C,
                              (FieldFxCallbackListCallback)SceneE19_OrbitTrailParticleCallback);
     case 1:

@@ -805,9 +805,8 @@ retry:
                 destination.state->bank_rows[0][0] = SceneAsset_ResolveOffset(
                     blob, record->source.offsetAndId & offsetMask);
                 packed = directory->bankRowEntries;
-                asm volatile("" : "=r"(packed) : "0"(packed));
-                ++i;
                 ++record;
+                ++i;
             } while (i < (packed >> 22));
         }
         state->entity_texture_phase = 0;

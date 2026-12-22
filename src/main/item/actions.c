@@ -22,6 +22,13 @@ s16 *g_InvItemPtr;
 s32 g_InvSlotLimit;
 u32 *g_InvSelectionBits;
 s32 g_InvSelectionBitWords;
+#ifdef VERSION_JP
+int g_InvCategoryBaseItemId;
+s32 g_ItemDropRngIndex;
+int g_InvPackedListCursor;
+int g_InvPackedListCount;
+short g_InvPackedList[];
+#else
 s32 g_InvPendingCompactCount;
 int g_InvCategoryBaseItemId;
 s32 g_ItemDropRngIndex;
@@ -265,6 +272,7 @@ return_one:
 return_result:
     return result;
 }
+#endif
 
 static inline int RandomByte(void) {
     int i;
@@ -302,9 +310,11 @@ void Inv_RollRandomItemType(s16 *type, s16 *amount) {
         }
     }
 }
+#ifndef VERSION_JP
 
 int g_InvPackedListCursor;
 int g_InvPackedListCount;
+#endif
 
 void Item_PackParasiteSpells(void) {
     int flags;
@@ -347,12 +357,14 @@ int Aya_UnlockParasiteSpellById(int key)
     return found;
 }
 
+#ifndef VERSION_JP
 int g_InvPackedListCount;
 short g_InvPackedList[];
 
 unsigned int *g_InvSelectionBits;
 int g_InvSelectionBitWords;
 
+#endif
 int Inv_GetPackedListItem(int arg0) {
     if (arg0 >= 0 && arg0 < g_InvPackedListCount) {
         return g_InvPackedList[arg0];
@@ -378,6 +390,9 @@ s32 g_InvOverrideSlotLimit;
 int g_InvActiveListCount;
 int g_MenuBattleEquipMode;
 void Menu_DrawSlotRow(ItemDataRecord *entry, u8 *text);
+#ifdef VERSION_JP
+int Inv_CheckFreeSlotCapacity(int requested_slots);
+#endif
 
 static inline ItemDataRecord *LookupActiveItem(int index) {
     if (index >= 0 && index < g_InvSlotLimit) return Inv_LookupItemRecordScaled(g_InvItemPtr[index]);
@@ -1040,11 +1055,30 @@ int Inv_ClearActiveListSlot(int arg0) {
 s32 Inv_RemoveActiveListItem(s32 arg0) {
     s32 sp10;
     s16 *slot;
+#ifndef VERSION_JP
     s32 selected;
+#endif
     s32 removed;
     s32 offset;
     s32 activeList;
 
+#ifdef VERSION_JP
+    if ((g_InvItemPtr == g_AyaInventoryItems) && (g_EquippedArmorSlot == arg0)) {
+        Inv_GetActiveSlotCount(&sp10);
+        Inv_CheckFreeSlotCapacity(sp10);
+        g_EquippedArmorSlot = -1;
+        Inv_SetActiveList(3, 0);
+    }
+
+    activeList = g_InvItemPtr;
+    offset = arg0 << 1;
+    slot = (s16 *)(offset + activeList);
+    removed = *slot;
+    *slot = 0;
+
+    if (removed >= 0x100) {
+        g_InvItemSlotArray[removed - 0x100].iconId = 0;
+#else
     selected = arg0;
     if ((g_InvItemPtr == g_AyaInventoryItems) && (g_EquippedArmorSlot == selected)) {
         Inv_GetActiveSlotCount(&sp10);
@@ -1066,6 +1100,7 @@ s32 Inv_RemoveActiveListItem(s32 arg0) {
         Inv_CheckFreeSlotCapacity(sp10);
         Inv_CompactActiveListSlots();
         Inv_SetActiveList(3, 0);
+#endif
     }
 
     return removed;

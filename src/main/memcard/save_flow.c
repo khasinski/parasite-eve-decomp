@@ -21,7 +21,7 @@
 
 void Save_SerializeTail(void) {
     SAVE_PUT(SaveBytes800, g_ScriptVariableBank);
-    SAVE_PUT(SaveBytes4, &D_8009D2E8);
+    SAVE_PUT(SaveBytes4, &g_FieldMoveLockFlags);
     SAVE_PUT(SaveBytes4, &g_SceneDispatchToken);
     SAVE_PUT(SaveBytes4, &g_GameStateFlags);
     SAVE_PUT(SaveBytes4, &g_GameState.saved_state_004);
@@ -41,7 +41,7 @@ void Save_SerializeTail(void) {
 
 void Save_DeserializeTail(void) {
     SAVE_GET(SaveBytes800, g_ScriptVariableBank);
-    SAVE_GET(SaveBytes4, &D_8009D2E8);
+    SAVE_GET(SaveBytes4, &g_FieldMoveLockFlags);
     SAVE_GET(SaveBytes4, &g_SceneDispatchToken);
     SAVE_GET(SaveBytes4, &g_GameStateFlags);
     SAVE_GET(SaveBytes4, &g_GameState.saved_state_004);
@@ -54,7 +54,7 @@ void Save_DeserializeTail(void) {
     SAVE_GET(SaveBytes18, &g_SavedBattleStateTail);
     SAVE_GET(SaveBytes8, &g_BattleEquipStateBlock);
     g_GameStateFlags &= 0xFFFF2679;
-    D_8009D2E8 &= ~9;
+    g_FieldMoveLockFlags &= ~9;
 }
 
 void Save_SetTitleStyleFlag(int value) {
@@ -699,7 +699,9 @@ void MemCard_UpdateSaveState(int port) {
     char device[8];
     MemCardDirEntry entry;
     int i;
+#ifndef VERSION_JP
     int blocks;
+#endif
     int fd;
     int count;
     unsigned int candidate;
@@ -784,6 +786,11 @@ void MemCard_UpdateSaveState(int port) {
         if (state->retryCount > 0) {
             break;
         }
+#ifdef VERSION_JP
+        for (i = 0; i < 15; i++) {
+            if (state->slots[i].state == MEMCARD_SLOT_EMPTY) {
+                state->slots[i].metadataReady = 1;
+#else
         blocks = state->sequence;
         for (i = 0; i < 15; i++) {
             if (state->slots[i].state == MEMCARD_SLOT_EMPTY) {
@@ -799,6 +806,7 @@ void MemCard_UpdateSaveState(int port) {
             if (state->slots[i].state == MEMCARD_SLOT_EMPTY) {
                 state->slots[i].state = MEMCARD_SLOT_UNAVAILABLE;
                 blocks--;
+#endif
             }
         }
         state->fileCount = 15;

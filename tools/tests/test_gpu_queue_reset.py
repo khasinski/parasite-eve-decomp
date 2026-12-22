@@ -23,7 +23,7 @@ volatile u32 *g_GpuDmaControlRegPtr = &control;
 volatile u32 g_GpuDmaQueueHead;
 u32 g_GpuSavedIntrMaskDma;
 volatile u32 g_GpuDmaQueueTail;
-unsigned char D_800A3348[256];
+unsigned char g_GpuControlRegMirror[256];
 GpuQueueEntry g_GpuDmaQueue[64];
 static int masks, clears, queries, currentMode;
 int SetIntrMask(int mask) {
@@ -37,7 +37,7 @@ int SetIntrMask(int mask) {
 void GPU_memset(unsigned char *dst, int value, int count) {
     assert(masks == 1 && value == 0);
     assert(chcr == 0x401 && gp1 == 0 && control == 0x812);
-    if (++clears == 1) assert(dst == D_800A3348 && count == 256);
+    if (++clears == 1) assert(dst == g_GpuControlRegMirror && count == 256);
     else assert(clears == 2 && dst == (unsigned char *)g_GpuDmaQueue && count == 6144);
     __builtin_memset(dst, value, count);
 }
@@ -58,7 +58,7 @@ int main(void) {
         control = 0x12;
         g_GpuDmaQueueHead = 17;
         g_GpuDmaQueueTail = 63;
-        __builtin_memset(D_800A3348, 0xA5, sizeof(D_800A3348));
+        __builtin_memset(g_GpuControlRegMirror, 0xA5, sizeof(g_GpuControlRegMirror));
         __builtin_memset(g_GpuDmaQueue, 0xA5, sizeof(g_GpuDmaQueue));
         assert(Gpu_InitDmaQueue(mode) == (kind == 0 ? 73 : 0));
         assert(masks == 2 && clears == (full ? 2 : 0));
@@ -66,8 +66,8 @@ int main(void) {
         assert(chcr == (full || soft ? 0x401 : 0xDEADBEEF));
         assert(control == (full || soft ? 0x812 : 0x12));
         assert(gp1 == (full ? 0 : soft ? 0x01000000 : 0xDEADBEEF));
-        for (i = 0; i < sizeof(D_800A3348); ++i)
-            assert(D_800A3348[i] == (full ? 0 : 0xA5));
+        for (i = 0; i < sizeof(g_GpuControlRegMirror); ++i)
+            assert(g_GpuControlRegMirror[i] == (full ? 0 : 0xA5));
         for (i = 0; i < sizeof(g_GpuDmaQueue); ++i)
             /* Host pointers may widen entries; the retail clear is exactly 6144 bytes. */
             assert(((unsigned char *)g_GpuDmaQueue)[i] == (full && i < 6144 ? 0 : 0xA5));

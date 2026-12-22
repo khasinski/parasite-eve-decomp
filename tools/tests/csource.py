@@ -17,11 +17,14 @@ dropped when static), so a test only has to stub what its subject calls.
 from __future__ import annotations
 
 import functools
+import os
 import pathlib
 import re
 import shutil
 import subprocess
 import unittest
+
+from tools.scripts.version_view import usa_view
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 HOST_PSYQ = ROOT / "tools/tests/host_psyq.h"
@@ -36,8 +39,10 @@ def _c_files(root: str) -> tuple[pathlib.Path, ...]:
 
 
 @functools.lru_cache(maxsize=None)
+
+
 def _read(path: pathlib.Path) -> str:
-    return path.read_text(errors="replace")
+    return usa_view(path.read_text(errors="replace"))
 
 
 def _definition_regex(name: str) -> re.Pattern[str]:
@@ -328,6 +333,7 @@ def host_unit(*names: str, path: pathlib.Path | None = None, prefix: str = "",
     text = _REGISTER_PIN.sub("", text)
     text = _SECTION_ATTR.sub("", text)
     text = _host_barriers(text)
+    text = _host_libc_prototypes(text)
 
     items = list(_items(text))
     functions = {}
@@ -376,9 +382,12 @@ def require_psx_tools() -> None:
     """
     missing = [tool for tool in ("mipsel-none-elf-as", "mipsel-none-elf-ld")
                if shutil.which(tool) is None]
-    if missing or not (ROOT / "tools/psyq-gcc-2.7.2/cpp").exists():
+    cpp = pathlib.Path(os.environ.get("PE_CPP") or ROOT / "tools/old-gcc/cpp")
+    if not cpp.exists():
+        missing.append(str(cpp))
+    if missing:
         raise unittest.SkipTest("PSX cross toolchain unavailable: "
-                                + ", ".join(missing or ["tools/psyq-gcc-2.7.2"]))
+                                + ", ".join(missing))
 
 
 def psx_compile(source: str, out: pathlib.Path, like: pathlib.Path,
@@ -395,6 +404,22 @@ def psx_compile(source: str, out: pathlib.Path, like: pathlib.Path,
         [str(ROOT / "tools/scripts/cc.sh"), str(path), str(out),
          "-I" + str(like.parent), *cflags],
         cwd=ROOT, capture_output=True, text=True, errors="replace")
+
+
+# The PSY-Q prototypes spell size_t as `unsigned int`, which conflicts with the
+# host <string.h> on LP64. Redeclare those functions with the host's types; the
+# parentheses keep a fortified function-like macro from expanding.
+_HOST_LIBC = {
+    "memset": "void *(memset)(void *, int, __SIZE_TYPE__);",
+    "sprintf": "int (sprintf)(char *, const char *, ...);",
+}
+_LIBC_PROTOTYPE = re.compile(
+    r"^[ \t]*(?:extern\s+)?\w+\s*\**\s*\b(" + "|".join(_HOST_LIBC)
+    + r")\s*\([^;{}()]*\)\s*;", re.M)
+
+
+def _host_libc_prototypes(text: str) -> str:
+    return _LIBC_PROTOTYPE.sub(lambda m: _HOST_LIBC[m.group(1)], text)
 
 
 # PSX `long` is 32 bits; on an LP64 host the PSY-Q `u_long` packet words
@@ -453,7 +478,26 @@ def main_symbol_addresses() -> dict[str, int]:
                    (ROOT / "configs/USA/main.yaml").read_text(), re.M)
     if gp:
         known.setdefault("_gp", int(gp.group(1), 16))
+    # Data owned by a C unit has no configured address; a retail-matching
+    # build, when there is one, knows it.
+    elf = ROOT / "build/USA/main.elf"
+    if elf.is_file() and shutil.which("mipsel-none-elf-nm"):
+        out = subprocess.run(["mipsel-none-elf-nm", "--defined-only", str(elf)],
+                             check=True, capture_output=True, text=True).stdout
+        for line in out.splitlines():
+            value, _, name = line.split(maxsplit=2)
+            known.setdefault(name, int(value, 16))
     return known
+
+
+def provide_main_symbols() -> str:
+    """Linker-script lines that supply main's current symbol addresses.
+
+    PROVIDE only takes effect for a reference nothing else defines, so a test
+    script keeps its own addresses and stops depending on symbol renames.
+    """
+    return "".join(f"PROVIDE({name} = {value:#x});\n"
+                   for name, value in sorted(main_symbol_addresses().items()))
 
 
 def _link_unit(name: str, address: int, symbols: str, work: pathlib.Path,

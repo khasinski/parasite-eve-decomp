@@ -10,6 +10,7 @@
 #include "pe1/fieldfx_callback_list.h"
 #include "pe1/fieldfx_task_pool.h"
 #include "pe1/gte_types.h"
+#include "pe1/player_actor.h"
 #include "pe1/psyq_gpu.h"
 #include "pe1/render_object.h"
 #include "pe1/room_floor.h"
@@ -88,13 +89,10 @@ PE1_STATIC_ASSERT(PE1_OFFSETOF(RoomShakeSweepParticle, stretch) == 0x0E,
 PE1_STATIC_ASSERT(sizeof(RoomShakeSweepParticle) == 0x10,
                   room_shake_sweep_particle_size);
 
-extern struct BattleEntity *D_8009D254;
-extern struct BattleEntity *D_8009CD10;
 
 extern int rand(void);
 extern void Battle_HaltOnPositiveX(void);
 extern u8 *D_800F32D8;
-extern u8 *D_800F2D98;
 extern void Battle_InitEntityColors(void);
 
 /* room_m318 particle callbacks and the sweep anchor. */

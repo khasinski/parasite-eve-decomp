@@ -21,10 +21,12 @@ extern DRAWENV g_MemcardListSavedDrawEnv[2];
 extern signed char g_PeImageMountFlags;
 extern s32 g_LogoFadePlayed, g_ActiveDrawSlot;
 extern u8 *g_CdLoadAreaBase;
-extern RenderBufferPrefix D_800B0E38;
+extern RenderBufferPrefix g_OtBufferPrefix;
 extern u8 g_MenuCardCreateFadeImageNodeEntry[];
 
+#ifndef VERSION_JP
 void MenuCard_ShowLogoFade(void);
+#endif
 void Draw_InitBuffers(void);
 void GameTime_InitCounter0(void);
 void GameTime_InitCounter2(void);

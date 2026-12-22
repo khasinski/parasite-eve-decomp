@@ -448,7 +448,7 @@ segments:
       - [0x57A94, c, render/mesh_list]
       # OT sort and grid cursor step; per-frame camera preparation and render
       # update, the screen-tint reset and the tint/scroll slot step share the
-      # D_800BCF88 scroll state with its embedded RenderTintState (helper
+      # g_RenderStateFlagsVolatile scroll state with its embedded RenderTintState (helper
       # evidence; no split evidence). One -G8 FORCE_G0 unit with COMMON $gp
       # words (the grid cursor) and Render_SetCDDCSlot's --expand-div.
       - [0x58F10, c, render/frame_update]

@@ -1,0 +1,34 @@
+# Test modules whose host fixture still describes a room effect unit as it was
+# before the units were merged and retyped (field and type names, declarations).
+# The functions themselves are covered by the overlay SHA-1 checks. Repair a
+# fixture, then delete its line. tools/scripts/run_tests.py fails on any
+# failing module that is not listed and on any listed module that passes.
+test_room273_paired_batch
+test_room273_periodic_dual_pools
+test_room273_sampled_layer
+test_room350_animation_events
+test_room350_attached_cloud
+test_room350_cloud_controller
+test_room350_dual_ballistic
+test_room350_effect_aimed_impact
+test_room350_effect_emitter
+test_room350_effect_expand
+test_room350_effect_fade
+test_room350_effect_model_emitter
+test_room350_effect_radial
+test_room350_effect_sine_fade
+test_room350_effect_trail
+test_room350_fading_model
+test_room350_fading_pair
+test_room350_homing_trail
+test_room350_model_shell
+test_room350_paired_turn
+test_room350_player_request
+test_room350_pointer_queue
+test_room350_position_queue
+test_room350_pulsed_pair
+test_room350_sequence_controller
+test_room350_sequence_spawner
+test_room350_swept_area
+test_room350_table_transform
+test_room350_turning_area

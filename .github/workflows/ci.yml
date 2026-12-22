@@ -75,6 +75,9 @@ jobs:
       - name: Run source-only checks
         run: make ci
 
+      - name: Check that the JP objects did not change
+        run: make jp-object-check
+
   build-and-report:
     # Forks have no access to the assets repository; skipping keeps their
     # first push green instead of red.
@@ -191,6 +194,10 @@ jobs:
 
       - name: Verify the overlays against the retail SHA-1s
         run: make overlay-check-all
+
+      # Modules in tools/tests/stale_fixtures.txt are known to be out of date.
+      - name: Run the unit tests
+        run: make test
 
       # Shiftability ratchet: no fixed program address may be added
       # (tools/shift_baseline.json, docs/CODE_ORGANIZATION.md).

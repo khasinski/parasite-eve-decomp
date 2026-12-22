@@ -31,7 +31,7 @@ u16 *Sys_InitIntrManager(void) {
     }
 
     dst = g_IntrStatusRegPtr;
-    src = D_80095674;
+    src = g_IntrMaskRegPtrVolatile;
     *src = 0;
     *dst = *src;
     *g_IntrDmaControlRegPtr = 0x33333333;
@@ -77,7 +77,7 @@ void Render_InitSceneGeom(void)
         ReturnFromException();
     }
     state->inCallback = 1;
-    bits = (state->enabled & (*g_IntrStatusRegPtr)) & (*((u16 *) D_80095674));
+    bits = (state->enabled & (*g_IntrStatusRegPtr)) & (*((u16 *) g_IntrMaskRegPtrVolatile));
     pending = bits;
     if (bits)
     {
@@ -97,13 +97,13 @@ void Render_InitSceneGeom(void)
                 }
             }
 
-            bits = (g_IntrEnabledMask & (*g_IntrStatusRegPtr)) & (*((u16 *) D_80095674));
+            bits = (g_IntrEnabledMask & (*g_IntrStatusRegPtr)) & (*((u16 *) g_IntrMaskRegPtrVolatile));
             pending = bits;
         }
         while (bits);
     }
 
-    if ((*g_IntrStatusRegPtr) & (*((u16 *) D_80095674)))
+    if ((*g_IntrStatusRegPtr) & (*((u16 *) g_IntrMaskRegPtrVolatile)))
     {
         if ((g_IntrTimeoutCounter++) > 0x800)
         {
@@ -111,9 +111,9 @@ void Render_InitSceneGeom(void)
             /* These equivalent calls let GCC merge the branch after scheduling
               * the format address before the two MMIO reads, as in the SDK. */
             if (g_IntrStatusRegPtr) {
-                printf(format, *g_IntrStatusRegPtr, *((u16 *)D_80095674));
+                printf(format, *g_IntrStatusRegPtr, *((u16 *)g_IntrMaskRegPtrVolatile));
             } else {
-                printf(g_IntrTimeoutFormat, *g_IntrStatusRegPtr, *((u16 *)D_80095674));
+                printf(g_IntrTimeoutFormat, *g_IntrStatusRegPtr, *((u16 *)g_IntrMaskRegPtrVolatile));
             }
             g_IntrTimeoutCounter = 0;
             *g_IntrStatusRegPtr = 0;
@@ -140,8 +140,8 @@ PsyqInterruptHandler Sys_SetIntrCallback(int channel, PsyqInterruptHandler handl
                       PE1_OFFSETOF(InterruptCallbackState, handlers));
 
     if (state->active) {
-        mask = *D_80095674;
-        *D_80095674 = 0;
+        mask = *g_IntrMaskRegPtrVolatile;
+        *g_IntrMaskRegPtrVolatile = 0;
         if (handler) {
             handlers[channel] = handler;
             mask |= 1 << channel;
@@ -163,7 +163,7 @@ PsyqInterruptHandler Sys_SetIntrCallback(int channel, PsyqInterruptHandler handl
             if (channel == 5) ChangeClearRCnt(1, !handler);
             if (channel == 6) ChangeClearRCnt(2, !handler);
         } while (0);
-        *D_80095674 = mask;
+        *g_IntrMaskRegPtrVolatile = mask;
     }
     return old;
 }
@@ -204,7 +204,7 @@ InterruptCallbackState *Sys_RestoreIntr(void) {
     if (!state->active) {
         HookEntryInt(state->entry);
         state->active = 1;
-        *D_80095674 = state->interruptMask;
+        *g_IntrMaskRegPtrVolatile = state->interruptMask;
         *(volatile u32 *)g_IntrDmaControlRegPtr = state->dmaControl;
         ExitCriticalSection();
         result = state;

@@ -20,13 +20,13 @@ s32 RoomM318_PlayerGate(s32 arg0, void *arg1, s32 *arg2) {
         FX_TASK_AS(s16)[11] = 0;
         {
             /* The player battle entity, read as its field actor record. */
-            FieldActorState *actor0 = ((FieldActor *)D_8009D254)->state;
+            FieldActorState *actor0 = ((FieldActor *)g_PlayerActor)->state;
             s32 mask = 0xEFFFFFFF;
             actor0->flags &= mask;
         }
         return 0;
     } else {
-        actor = ((FieldActor *)D_8009D254)->state;
+        actor = ((FieldActor *)g_PlayerActor)->state;
         if (actor->flags & 0x10000000) {
             FX_TASK_AS(s16)[10] = 1;
             FX_TASK_AS(s16)[11] = 1;

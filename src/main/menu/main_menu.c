@@ -498,6 +498,10 @@ void Menu_DrawExpReviewPanel(void) {
     Draw_PrintRawText(Text_LookupTable4(0xC));
     Draw_OffsetCursor(0x74, 0);
     Draw_PrintNumberWidth2(Menu_GetBattleCount());
+#ifdef VERSION_JP
+    Draw_OffsetCursor(2, 0);
+    Draw_PrintRawText(Text_LookupTable4(0xD));
+#endif
     Draw_StatePop();
 }
 
@@ -677,7 +681,11 @@ void Menu_DrawBonusPointAnimFrame(void) {
     }
     temp_v1 = g_BonusPointDisplayValue;
     var_a0_3 = 0x808080;
+#ifdef VERSION_JP
+    if (g_AyaSaveState.bonus_points < temp_v1) {
+#else
     if ((int)g_AyaSaveState.bonus_points < temp_v1) {
+#endif
         var_a0_3 = 0x8080;
     }
     Draw_SetColor(var_a0_3);
@@ -750,7 +758,9 @@ s32 Menu_StepParasiteScreen(MenuWidgetNode *arg0, s32 arg1) {
             Inv_RecalcSlotStats();
             MenuWidget_DestroyNode(arg0);
             MenuWidget_DestroyNode(MenuWidget_FindByModeAndSelectedBase(1, 0x1E));
+#ifndef VERSION_JP
             MenuWidget_NavScrollTo(0x1C);
+#endif
             Akao_FlushBgmVolumeFade();
             var_a0 = 0xA;
             if (Menu_GetBattleCount() != 0) {

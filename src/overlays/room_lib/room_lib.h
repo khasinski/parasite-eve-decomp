@@ -19,6 +19,7 @@
 #include "pe1/gte_sine_table.h"
 #include "pe1/gte_types.h"
 #include "pe1/pe_image.h"
+#include "pe1/player_actor.h"
 #include "pe1/render_object.h"
 #include "pe1/room_floor.h"
 #include "pe1/room_fx.h"
@@ -422,7 +423,6 @@ typedef struct RoomLibHandlerCState {
 } RoomLibHandlerCState;
 
 extern short g_RcossinTblCos[];
-extern struct BattleEntity *D_8009D254;
 struct FieldActorNode;
 extern struct FieldActor *g_FieldActorListHead;
 extern int RoomLib_ResetAndSignal_801914B0(RoomEnt *obj);
@@ -595,10 +595,10 @@ extern void FieldFx_LoopLinkedAnimation(void *state);
 #define ROOMLIB_MOVE_ACTOR_LOCAL(name, finish) \
     void name(RoomEnt *o) { \
         int height; \
-        if (RW8(D_8009D254, 0xE) >= 4) { \
+        if (RW8(g_PlayerActor, 0xE) >= 4) { \
             finish(o); \
-        } else if (RW32(D_8009D254, 0x98) & 0xC0000) { \
-            RW32(D_8009D254, 0x98) &= 0xFFF3FFFF; \
+        } else if (RW32(g_PlayerActor, 0x98) & 0xC0000) { \
+            RW32(g_PlayerActor, 0x98) &= 0xFFF3FFFF; \
             finish(o); \
         } else { \
             volatile short *scratch = (volatile short *)0x1F800000; \
@@ -609,16 +609,16 @@ extern void FieldFx_LoopLinkedAnimation(void *state);
             gte_ldv0((void *)scratch); \
             gte_mvmva(); \
             gte_stmac((void *)&scratch[4]); \
-            RW32(D_8009D254, 0x28) += *(int *)&scratch[4] << 12; \
-            RW32(D_8009D254, 0x30) += *(int *)&scratch[8] << 12; \
+            RW32(g_PlayerActor, 0x28) += *(int *)&scratch[4] << 12; \
+            RW32(g_PlayerActor, 0x30) += *(int *)&scratch[8] << 12; \
             height = o->pos[0] - o->pos[1]; \
             o->pos[0] = height; \
             if (height < 0) { \
                 finish(o); \
             } \
             if (o->h46 != 0) { \
-                RW16(D_8009D254, 0x3A) = FieldFx_TurnToward( \
-                    RW16(D_8009D254, 0x3A), (short)o->h48, (short)o->h46); \
+                RW16(g_PlayerActor, 0x3A) = FieldFx_TurnToward( \
+                    RW16(g_PlayerActor, 0x3A), (short)o->h48, (short)o->h46); \
             } \
         } \
     }

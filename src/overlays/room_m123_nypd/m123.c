@@ -440,7 +440,7 @@ int RoomM123_JointBeacon(int mode, RoomM123Beacon *state) {
         if (FX_TASK_AS(RoomM123BeaconEvent)->active) {
             RoomM123BeaconChannel *channel = ANIM_OWNER_AS(RoomM123BeaconChannel);
             if ((channel->pool->node->flags & 0x3F000000) == 0x01000000) {
-                ((RoomM123BeaconEntity *)D_8009D254)->actor->flags |= 0x4000;
+                ((RoomM123BeaconEntity *)g_PlayerActor)->actor->flags |= 0x4000;
                 channel->pool->node->flags =
                     (channel->pool->node->flags & 0xC0FFFFFF) | 0x11000000;
                 channel->pool->node->flags |= 0x80000000;
@@ -729,14 +729,10 @@ int RoomM123_JointSwirl(int mode)
         outY = output.y;
         outZ = output.z;
         context = ANIM_OWNER_AS(RoomM123Pool);
-        /* Keep the context load ahead of the texture address. */
-        asm volatile("" : : "r"(context));
         texture = g_RoomM123SwirlAngles;
         g_RoomM123SwirlOrigin[0] = outX;
         g_RoomM123SwirlOrigin[1] = outY;
         g_RoomM123SwirlOrigin[2] = outZ;
-        /* Finish the position writes before reducing the signed scale. */
-        asm volatile("" : : : "memory");
         g_RoomM123SwirlBrightness = scale >> 5;
         FieldFx_GetTransformLookAngles(context->pool, 0, texture);
         g_FieldFxSpriteParams.parameter00 = 16;
@@ -835,7 +831,7 @@ int RoomM123_PulseRing(int mode, RoomPulseParticle *particle)
         if (g_FieldFxCurrentAge == 32 && FX_TASK_AS(u8)[13]) {
             context = ANIM_OWNER_AS(RoomM123Pool);
             if ((((RoomPulsePool *)context->pool)->object->flags & 0x3F000000) == 0x01000000) {
-                (*((RoomPulseGlobal **)D_8009D254))->flags |= 0x4000;
+                (*((RoomPulseGlobal **)g_PlayerActor))->flags |= 0x4000;
                 ((RoomPulsePool *)context->pool)->object->flags =
                     (((RoomPulsePool *)context->pool)->object->flags & 0xC0FFFFFF) | 0x21000000;
                 ((RoomPulsePool *)context->pool)->object->flags |= 0x80000000;
